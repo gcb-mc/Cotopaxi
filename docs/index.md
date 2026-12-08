@@ -1,7 +1,9 @@
+---
+title: Cotopaxi
+---
+
 <div class="expedition" markdown>
 <p class="eyebrow">An evidence-first expedition</p>
-
-# Cotopaxi
 
 ## Better agent decisions start with better evidence.
 

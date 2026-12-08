@@ -13,4 +13,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .route a { text-decoration: underline; }
 table { display: block; max-width: 100%; overflow-x: auto; }
 pre { max-width: 100%; overflow-x: auto; }
+#page-header { flex-wrap: wrap; gap: .75rem; }
+#page-header > h1 { flex-basis: 100%; overflow-wrap: normal; }
+[data-slot="sidebar-menu-button"] { height: auto; min-height: 30px; width: 100%; line-height: 1.4; }
+@media (max-width: 640px) {
+  #page-header > h1 { font-size: 1.8rem; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
