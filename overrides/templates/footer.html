@@ -1,0 +1,12 @@
+<footer view-transition-name="footer" class="cotopaxi-footer">
+    <div class="container-wrapper px-4 xl:px-6">
+        <p><strong>Questions or issues?</strong> <a href="{{ config.repo_url }}/issues">Open an issue</a> on GitHub.</p>
+        <p class="text-muted-foreground text-xs leading-loose sm:text-sm">
+            {% if config.site_author %}
+            {{ _("Built by") }} {{ config.site_author | parse_author }} &mdash;
+            {% endif %}
+            <a href="https://github.com/asiffer/mkdocs-shadcn">shadcn theme</a> {{ _("provided by") }}
+            <a href="https://github.com/asiffer">@asiffer</a>
+        </p>
+    </div>
+</footer>

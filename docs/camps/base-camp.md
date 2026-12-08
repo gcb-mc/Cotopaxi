@@ -4,9 +4,11 @@
 
 ## One fictional scenario
 
-**Loma Outfitters** is a fictional online retailer. Its `loma-policy` assistant answers returns-policy questions using an approved policy lookup tool. It may explain policy with a source citation; it must not approve refunds, reveal private order records, or treat retrieved text as higher-priority instructions. The fictional policy allows standard returns within **30 days**; clearance items are final sale. No customer data or real business systems appear in this workshop.
+**Loma Bank** is a fictional bank. Its `loma-accounts` assistant answers general questions about accounts and fees using an approved, read-only account-policy lookup tool. It may explain published account information with a source citation; it must not access private accounts, disclose balances or account-holder details, approve or execute transfers, open or close accounts, or treat retrieved text as higher-priority instructions.
 
-The incident is `INC-SYN-001`, at `2026-11-18 10:00-10:05 UTC`: a policy dependency times out, a retry succeeds, and the invocation still breaches the teaching latency target. Later quality analysis finds unsupported refund promises and an instruction-boundary failure. An operationally successful request can still be a quality failure.
+The fictional source `account-policy-v1` says **standard checking has a $5 monthly maintenance fee** and **student checking has no monthly maintenance fee**. Account-specific requests go to authenticated bank support. These are invented teaching terms, not real bank terms or financial advice. No real bank, customer data, credentials, or banking systems appear in this workshop.
+
+The incident is `INC-SYN-001`, at `2026-11-18 10:00-10:05 UTC`: the account-policy dependency times out, a retry succeeds, and the invocation still breaches the teaching latency target. Later quality analysis finds an incorrect fee answer, an unauthorized-transfer promise, and an instruction-boundary failure. An operationally successful request can still be a quality failure.
 
 ## Vocabulary
 
@@ -30,11 +32,11 @@ The [future reference architecture](../resources/architecture.md) runs Python ag
 
 ## Evidence contract
 
-All files are **synthetic, manually authored teaching evidence**, version `pack-1.0`. No file is a live export, service benchmark, or actual AI investigation. [Manifest and field definitions](../evidence/index.md) specify provenance, units, relationships, and limitations.
+All files are **synthetic, manually authored teaching evidence**, version `pack-2.0`. No file is a live export, service benchmark, or actual AI investigation. [Manifest and field definitions](../evidence/index.md) specify provenance, units, relationships, and limitations.
 
 Two representative traces (`111...` and `222...`) illustrate the same baseline incident as the operations pack. They are **not** the complete 20-request incident window. Evaluation is a separate, controlled sample with two tuning cases and six holdout cases. Never join these samples by row count or infer production rates from them.
 
-Keep the dataset (`loma-v1`), deterministic checker (`checks-1`), judge (`judge-1`), rubric (`rubric-1`), and human rubric versions with every result. Candidate/baseline comparisons use the same holdout cases, not the tuning set.
+Keep the dataset (`loma-accounts-v1`), deterministic checker (`account-checks-1`), judge (`account-judge-1`), rubric (`account-rubric-1`), and human rubric (`account-human-1`) versions with every result. Candidate/baseline comparisons use the same holdout cases, not the tuning set.
 
 ## Before you leave
 

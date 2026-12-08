@@ -14,14 +14,44 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.links = []
+        self.header_links = []
+        self.in_header = False
+        self.header_link = None
+        self.footer_links = []
+        self.footer_text = ""
+        self.in_footer = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "header":
+            self.in_header = True
+        if tag == "a" and self.in_header and attrs.get("href"):
+            self.header_link = [attrs["href"], ""]
+        if tag == "footer":
+            self.in_footer = True
+        if tag == "a" and self.in_footer and attrs.get("href"):
+            self.footer_links.append(attrs["href"])
         if attrs.get("id"):
             self.ids.add(attrs["id"])
         for attribute in ("href", "src"):
             if attrs.get(attribute):
                 self.links.append(attrs[attribute])
+
+    def handle_data(self, data):
+        if self.header_link is not None:
+            self.header_link[1] += data
+        if self.in_footer:
+            self.footer_text += data
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.header_link is not None:
+            href, text = self.header_link
+            self.header_links.append((href, " ".join(text.split())))
+            self.header_link = None
+        if tag == "header":
+            self.in_header = False
+        if tag == "footer":
+            self.in_footer = False
 
 
 def main():
@@ -34,8 +64,31 @@ def main():
         raise ValueError("Build site before checking links")
     errors = []
     checked = 0
+    topbar = {
+        "Prerequisites": "prerequisites/",
+        "The Journey": "camps/base-camp/",
+        "Field Kit": "evidence/",
+        "Resources": "resources/architecture/",
+    }
     for path, page in pages.items():
         relative = path.relative_to(SITE.resolve()).as_posix()
+        if (
+            "Questions or issues? Open an issue on GitHub."
+            not in " ".join(page.footer_text.split())
+            or "https://github.com/gcb-mc/Cotopaxi/issues" not in page.footer_links
+        ):
+            errors.append(f"{relative}: missing repository issue footer")
+        labels = [text for _, text in page.header_links]
+        if "Prerequisites" not in labels:
+            errors.append(f"{relative}: missing Prerequisites top-banner link")
+        else:
+            start = labels.index("Prerequisites")
+            banner_links = page.header_links[start:start + len(topbar)]
+            if [text for _, text in banner_links] != list(topbar):
+                errors.append(f"{relative}: incorrect top-banner link order")
+            for href, text in banner_links:
+                if text in topbar and urljoin(BASE + relative, href) != BASE + topbar[text]:
+                    errors.append(f"{relative}: incorrect {text} top-banner target: {href}")
         for link in page.links:
             if link.startswith(("mailto:", "tel:", "data:", "javascript:")):
                 continue

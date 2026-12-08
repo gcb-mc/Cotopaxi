@@ -7,6 +7,7 @@ edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2026 Cotopaxi contributors. Independent community workshop.
 theme:
   name: shadcn
+  custom_dir: overrides
   icon: assets/cotopaxi.svg
   favicon: assets/cotopaxi.svg
   language: en
@@ -36,7 +37,8 @@ extra_css:
   - stylesheets/cotopaxi.css
 nav:
   - Home: index.md
-  - Prerequisites: prerequisites.md
+  - Prerequisites:
+      - Workshop prerequisites: prerequisites.md
   - The Journey:
       - Base Camp: camps/base-camp.md
       - Camp 1 - Instrument and Trace: camps/camp1-tracing/index.md

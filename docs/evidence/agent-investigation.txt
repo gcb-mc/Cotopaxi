@@ -1,10 +1,10 @@
 # SYNTHETIC authored agent-assisted investigation
 
-Pack: pack-1.0. Incident: INC-SYN-001.
+Pack: pack-2.0. Incident: INC-SYN-001.
 This is deliberately authored teaching text, not actual Azure Copilot output.
 No live service was queried. One claim below is intentionally unsupported.
 
-User: Compare 09:55-10:00 and 10:00-10:05 UTC on 2026-11-18 for loma-policy.
+User: Compare 09:55-10:00 and 10:00-10:05 UTC on 2026-11-18 for loma-accounts.
 Use only the supplied query results. Separate facts, hypotheses, and next checks.
 
 Fictional investigator:

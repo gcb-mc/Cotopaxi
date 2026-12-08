@@ -1,6 +1,9 @@
 :root { --cotopaxi-ink: #163b3b; --cotopaxi-rust: #9c3d20; }
 html { scroll-behavior: auto; }
 body { overflow-wrap: anywhere; }
+.cotopaxi-footer { padding-block: 1.5rem; text-align: center; }
+.cotopaxi-footer p { margin-block: .5rem; }
+.cotopaxi-footer a { text-decoration: underline; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 3px solid #d45d2f; outline-offset: 4px;
 }
