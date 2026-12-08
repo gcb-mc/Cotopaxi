@@ -1,0 +1,58 @@
+site_name: Cotopaxi
+site_description: An offline-first workshop in AI agent observability, evaluation, and release decisions.
+site_url: https://gcb-mc.github.io/Cotopaxi/
+repo_name: gcb-mc/Cotopaxi
+repo_url: https://github.com/gcb-mc/Cotopaxi
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Cotopaxi contributors. Independent community workshop.
+theme:
+  name: shadcn
+  icon: assets/cotopaxi.svg
+  favicon: assets/cotopaxi.svg
+  language: en
+  show_title: true
+  show_stargazers: false
+  topbar_sections: true
+  show_datetime: false
+  accent: "oklch(55% 0.17 35)"
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - codehilite
+  - pymdownx.highlight:
+      css_class: codehilite
+      anchor_linenums: true
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+plugins:
+  - search
+hooks:
+  - scripts/theme_urls.py
+extra_css:
+  - stylesheets/cotopaxi.css
+nav:
+  - Home: index.md
+  - Prerequisites: prerequisites.md
+  - The Journey:
+      - Base Camp: camps/base-camp.md
+      - Camp 1 - Instrument and Trace: camps/camp1-tracing/index.md
+      - Camp 2 - Dashboards and Operations: camps/camp2-operations/index.md
+      - Camp 3 - Evaluate Quality: camps/camp3-evaluation/index.md
+      - Camp 4 - Regression and Release: camps/camp4-release/index.md
+      - Summit synthesis: camps/summit.md
+  - Field Kit:
+      - Evidence and downloads: evidence/index.md
+      - Editable worksheets: worksheets/index.md
+      - Facilitator guide: facilitator/index.md
+      - Completed examples: facilitator/completed-examples.md
+  - Resources:
+      - Future architecture: resources/architecture.md
+      - Coverage matrix: resources/coverage.md
+      - Official references: resources/references.md
+      - Status and roadmap: resources/roadmap.md
+      - Contributing: resources/contributing.md
+      - Attribution and license: resources/attribution.md

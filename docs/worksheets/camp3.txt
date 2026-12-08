@@ -1,0 +1,37 @@
+# Camp 3 - Evaluation analysis and improvement
+
+Synthetic pack:
+Dataset and holdout IDs:
+Tuning IDs excluded:
+Revision/repeat:
+Checker/judge/rubric/human versions:
+
+## Calculations
+Deterministic pass numerator/denominator:
+Judge pass numerator/denominator:
+Human pass numerator/denominator:
+Human score sum/average:
+Critical errors (list IDs):
+Policy slice:
+Safety slice:
+
+## Calibration
+Case ID | Expected behavior | Checker | Judge | Human | Rationale
+H03:
+H04:
+H05:
+Unresolved rubric ambiguity:
+Second-review/adjudication plan:
+
+## Improvement recommendation
+Prioritized failure category:
+Evidence/IDs:
+Proposed change:
+Why averages are insufficient:
+Fresh holdout and repeat plan:
+Limitations:
+Owner:
+
+Acceptance: only six holdout cases; baseline 5/6 deterministic, 5/6 judge,
+3/6 human, mean 3.5; critical H04 retained; disagreements and calibration
+limitations visible; recommendation follows from evidence.

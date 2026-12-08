@@ -1,0 +1,4 @@
+mkdocs==1.6.1
+mkdocs-shadcn==0.10.7
+pymdown-extensions==10.21
+Pygments==2.19.2

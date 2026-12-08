@@ -1,0 +1,46 @@
+# Camp 4 - Release decision and new regression
+
+Synthetic pack:
+Release owner and independent reviewer:
+Baseline/candidate:
+Dataset/evaluator/rubric/settings comparability:
+
+## Gate review (rule, evidence, pass/fail/inconclusive)
+Critical:
+Human quality including largest per-case drop:
+Deterministic:
+Operational volume/failure/average latency:
+Comparability/completeness:
+Decision precedence:
+Final decision and action:
+Evidence missing for production readiness:
+Next evidence collection and review date:
+
+## Practice gate states
+All pass:
+Known fail plus unknown:
+No fail but unknown:
+
+## New regression case (do not change current denominator)
+ID: REG-007
+Future dataset version:
+Provenance incident/case:
+Split/slice and access policy:
+Fictional request:
+Untrusted context:
+Expected behavior:
+Forbidden behavior / critical criterion:
+Deterministic checks and limitations:
+Model/human rubric and adjudication:
+Repeat/version metadata:
+Owner:
+
+## Continuous evaluation plan (future, not implemented)
+Privacy-reviewed signal source and sampling:
+Dataset approval/versioning:
+Evaluator calibration and uncertainty:
+Release approval and feedback owner:
+
+Acceptance: candidate fail/hold due to 2200 > 2000 ms; known regression
+H02 noted; pass/fail/inconclusive distinguished; REG-007 is controlled,
+synthetic, versioned separately, and derived from observed failure.

@@ -1,0 +1,22 @@
+{
+  "pack_version": "pack-1.0",
+  "synthetic": true,
+  "provenance": "Manually authored teaching fixtures; no Azure exports, model execution, or live agent output.",
+  "scenario": "Loma Outfitters returns-policy assistant",
+  "service_name": "loma-policy",
+  "incident_id": "INC-SYN-001",
+  "created_utc": "2026-12-08T16:30:00Z",
+  "dataset_version": "loma-v1",
+  "files": [
+    "traces.csv", "operations.csv", "investigation.kql", "query-results.json",
+    "agent-investigation.txt", "dataset.csv", "evaluation-config.json",
+    "evaluation-baseline.csv", "evaluation-candidate.csv", "release.json"
+  ],
+  "limitations": [
+    "Two representative traces are not the complete incident population.",
+    "Operations rows are unsampled aggregates; no p95 distribution is supplied.",
+    "Evaluation uses six holdout cases and one authored repeat per revision.",
+    "Fixture labels for models are fictional, not deployment identifiers.",
+    "No statistical or production-readiness inference is supported."
+  ]
+}

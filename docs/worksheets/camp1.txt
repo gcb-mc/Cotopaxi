@@ -1,0 +1,30 @@
+# Camp 1 - Trace evidence and operational finding
+
+Synthetic pack version:
+Reviewer:
+Trace IDs:
+
+## Parent-child tree
+Successful trace (span -> parent, kind, start/end ms):
+Problematic trace:
+Recovered error span and retry span:
+Root outcome versus dependency outcome:
+
+## Calculations (show numerator, denominator and unit)
+Successful root:
+Problematic root:
+Root increase:
+Problematic tool share:
+Non-double-counted critical path:
+Gaps or unexplained time:
+
+## One finding
+Observation with row/span citations:
+Inference:
+Alternative explanation:
+What this evidence cannot establish:
+Next read-only check and owner:
+Telemetry privacy/sampling caveat:
+
+Acceptance: correct trees; 4000 ms increase; 82 percent tool share; no
+double-counting; observation distinct from inference; uncertainty and next check.

@@ -1,0 +1,16 @@
+:root { --cotopaxi-ink: #163b3b; --cotopaxi-rust: #9c3d20; }
+html { scroll-behavior: auto; }
+body { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid #d45d2f; outline-offset: 4px;
+}
+.expedition { padding: clamp(1.25rem, 4vw, 3rem); background: #163b3b; color: #fff9ee; border-radius: 1rem; margin-block: 1.5rem; }
+.expedition h1, .expedition h2, .expedition p { color: #fff9ee; }
+.expedition a { color: #ffe0ad; text-decoration: underline; }
+.expedition .eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
+.route { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.route > div { border: 1px solid #8a9696; border-radius: .75rem; padding: 1rem; }
+.route a { text-decoration: underline; }
+table { display: block; max-width: 100%; overflow-x: auto; }
+pre { max-width: 100%; overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

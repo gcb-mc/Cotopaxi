@@ -1,0 +1,45 @@
+# Camp 2 - Operational investigation and response
+
+Synthetic incident:
+Pack version:
+Analyst and reviewer:
+
+## Dashboard
+Time scope and resource/schema scope:
+Tiles and dimensions:
+Counts, failure rates, average latency by window:
+Unavailable metric and why:
+Sampling/missing data treatment:
+
+## Manual versus authored agent investigation
+Manual observations with row IDs:
+Agent claims supported by evidence:
+Unsupported agent claim:
+Additional evidence needed to test causation:
+Comparison of speed, auditability and verification burden (do not invent timing):
+
+## Teaching alert specification
+Query/table and selected resource/workspace scope:
+Condition and units:
+Window and evaluation frequency:
+Threshold and minimum volume:
+Severity:
+Owner:
+Escalation destination and deadline:
+Deduplication/suppression key and duration:
+Missing telemetry/unknown Success/sampling behavior:
+Recovery criterion:
+Why actionable:
+
+## Incident runbook
+1. Acknowledge and establish owner:
+2. Preserve UTC window, versions and permitted evidence:
+3. Perform read-only checks and verify AI claims:
+4. Human approval required for mitigation:
+5. Escalate if no acknowledgement or unresolved:
+6. Verify recovery and telemetry:
+7. Handoff and create follow-up/regression:
+
+Acceptance: 4/20=20 percent and 60000/20=3000 ms; unsupported causation
+rejected; minimum volume and missing data not treated as healthy; owner,
+escalation, recovery and authorized mitigation explicit.

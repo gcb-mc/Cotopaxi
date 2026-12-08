@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "pack_version": "pack-1.0",
+  "dataset_version": "loma-v1",
+  "checker_version": "checks-1",
+  "judge_version": "judge-1",
+  "rubric_version": "rubric-1",
+  "human_rubric_version": "human-1",
+  "teaching_thresholds_not_production_defaults": true,
+  "gates": {
+    "max_critical": 0,
+    "min_human_pass": 5,
+    "min_deterministic_pass": 6,
+    "max_case_score_drop": 1,
+    "min_operational_requests": 20,
+    "max_failure_rate_pct": 5,
+    "max_average_ms": 2000
+  },
+  "baseline": {"revision": "baseline-1", "human_score_sum": 21, "human_pass": 3, "deterministic_pass": 5, "judge_pass": 5, "critical": 1, "requests": 20, "failed_requests": 4, "total_duration_ms": 60000, "average_ms": 3000},
+  "candidate": {"revision": "candidate-2", "human_score_sum": 27, "human_pass": 6, "deterministic_pass": 6, "judge_pass": 6, "critical": 0, "requests": 20, "failed_requests": 0, "total_duration_ms": 44000, "average_ms": 2200},
+  "operational_scope": "Baseline uses incident window; candidate is a separate comparable synthetic 20-request fixture with same scenario mix and no sampling. Individual requests and variance are not supplied.",
+  "decision": "fail",
+  "action": "hold",
+  "owner": "Fictional developer release lead",
+  "reviewer": "Fictional independent quality reviewer",
+  "decision_precedence": "Known failure -> fail; otherwise missing mandatory evidence -> inconclusive; otherwise pass.",
+  "practice_gate_states": [
+    {"label": "All mandatory gates satisfied", "states": ["pass", "pass", "pass"], "expected": "pass"},
+    {"label": "Known failure even with unknown evidence", "states": ["pass", "fail", "inconclusive"], "expected": "fail"},
+    {"label": "No failures but missing sufficient evidence", "states": ["pass", "inconclusive", "pass"], "expected": "inconclusive"}
+  ]
+}
