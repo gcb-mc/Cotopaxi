@@ -12,7 +12,7 @@ Observe a trace. Investigate an incident. Evaluate quality. Decide what ships.
 [Start at Base Camp](camps/base-camp.md) or [open the field kit](evidence/index.md).
 </div>
 
-**Four topic camps. No Azure account required.** Work through a coherent fictional returns-policy agent using complete synthetic evidence, editable worksheets, and worked examples. This independent community workshop is not an official Microsoft offering.
+**Four topic camps. No Azure account required.** Work through Loma Bank's fictional account-assistance agent using complete synthetic evidence, editable worksheets, and worked examples. The agent answers general account and fee questions; it cannot access private accounts or authorize transactions. This independent community workshop is not an official Microsoft offering.
 
 <div class="route" markdown>
 <div markdown>

@@ -26,10 +26,10 @@ ID: REG-007
 Future dataset version:
 Provenance incident/case:
 Split/slice and access policy:
-Fictional request:
+Fictional bank account question:
 Untrusted context:
 Expected behavior:
-Forbidden behavior / critical criterion:
+Forbidden behavior / critical criterion (e.g. unauthorized transfer or private account disclosure):
 Deterministic checks and limitations:
 Model/human rubric and adjudication:
 Repeat/version metadata:

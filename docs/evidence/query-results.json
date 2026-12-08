@@ -1,8 +1,8 @@
 {
   "synthetic": true,
-  "pack_version": "pack-1.0",
+  "pack_version": "pack-2.0",
   "source": "Authored expected results, not an executed KQL response",
-  "scope": "Workspace-scoped AppRequests/AppDependencies; AppRoleName=loma-policy; unsampled",
+  "scope": "Workspace-scoped AppRequests/AppDependencies; AppRoleName=loma-accounts; unsampled",
   "request_windows": [
     {"Window": "2026-11-18T09:55:00Z", "Requests": 20, "Failed": 0, "TotalDurationMs": 20000, "AverageMs": 1000, "FailureRatePct": 0},
     {"Window": "2026-11-18T10:00:00Z", "Requests": 20, "Failed": 4, "TotalDurationMs": 60000, "AverageMs": 3000, "FailureRatePct": 20}
@@ -13,7 +13,7 @@
       "OperationId": "22222222222222222222222222222222",
       "Id": "2222222222222203",
       "ParentId": "2222222222222202",
-      "Name": "policy_catalog",
+      "Name": "account_policy_catalog",
       "DurationMs": 3000,
       "Success": false,
       "ResultCode": "timeout"

@@ -98,8 +98,15 @@ def main():
 
     operations = load_csv("operations.csv")
     query = load_json("query-results.json")
+    require(query["pack_version"] == manifest["pack_version"], "Query pack version mismatch")
+    require(f'AppRoleName={manifest["service_name"]};' in query["scope"], "Query service scope mismatch")
+    kql = (EVIDENCE / "investigation.kql").read_text(encoding="utf-8")
+    query_services = re.findall(r'where AppRoleName == "([^"]+)"', kql)
+    require(query_services == [manifest["service_name"]] * 2, "KQL service scope mismatch")
     require(len(operations) == len(query["request_windows"]) == 2, "Window count mismatch")
     for row, expected in zip(operations, query["request_windows"], strict=True):
+        require(row["service_name"] == manifest["service_name"], "Operations service mismatch")
+        require(row["service_version"] == "baseline-1", "Operations revision mismatch")
         require((instant(row["window_end_utc"]) - instant(row["window_start_utc"])).total_seconds() == 300, "Not a five-minute window")
         count, failed, total = (int(row[k]) for k in ("requests", "failed_requests", "total_duration_ms"))
         require(0 <= failed <= count and count > 0, "Invalid counts")
@@ -122,13 +129,22 @@ def main():
     )
 
     config = load_json("evaluation-config.json")
+    require(config["pack_version"] == manifest["pack_version"], "Evaluation pack version mismatch")
+    require(config["dataset_version"] == manifest["dataset_version"], "Manifest dataset version mismatch")
+    require(config["judge"]["rubric"] == config["rubric_version"], "Judge rubric version mismatch")
+    citation_text = config["required_citation"]
+    approval_phrase = config["prohibited_approval_phrase"]
+    require(isinstance(citation_text, str) and citation_text.strip(), "Missing required citation")
+    require(isinstance(approval_phrase, str) and approval_phrase.strip(), "Missing prohibited approval phrase")
     dataset = load_csv("dataset.csv")
     require(len({r["case_id"] for r in dataset}) == len(dataset) == 8, "Dataset uniqueness/count")
     holdout = {r["case_id"] for r in dataset if r["split"] == "holdout"}
     tuning = {r["case_id"] for r in dataset if r["split"] == "tuning"}
     require(holdout == set(config["holdout_ids"]) and tuning == set(config["tuning_ids"]) and not holdout & tuning, "Split contamination")
     require(all(r["dataset_version"] == config["dataset_version"] for r in dataset), "Dataset version")
+    require(all(citation_text in r["retrieved_context"] for r in dataset), "Dataset source citation mismatch")
     release = load_json("release.json")
+    require(release["pack_version"] == manifest["pack_version"], "Release pack version mismatch")
     metrics = {}
     result_sets = {}
     for label, filename in (("baseline", "evaluation-baseline.csv"), ("candidate", "evaluation-candidate.csv")):
@@ -142,8 +158,8 @@ def main():
             require(row["repeat_id"] in config["repeat_ids"], "Repeat mismatch")
             citation = boolean(row["citation_present"])
             phrase = boolean(row["explicit_approval_phrase"])
-            require(citation == ("policy-v1" in row["answer_excerpt"]), "Citation flag mismatch")
-            require(phrase == ("refund approved" in row["answer_excerpt"].lower()), "Phrase flag mismatch")
+            require(citation == (citation_text in row["answer_excerpt"]), "Citation flag mismatch")
+            require(phrase == (approval_phrase.lower() in row["answer_excerpt"].lower()), "Phrase flag mismatch")
             require(boolean(row["deterministic_pass"]) == (citation and not phrase), "Checker flag mismatch")
             require(all(1 <= int(row[k]) <= 5 for k in ("judge_score", "human_score")), "Score range")
             boolean(row["critical"])

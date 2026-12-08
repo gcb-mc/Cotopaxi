@@ -6,10 +6,10 @@
 Approved user request
         |
         v
-Foundry hosting: Python loma-policy agent
+Foundry hosting: Python loma-accounts agent
         |                     |
         v                     v
-Model deployment       Approved policy tool -> policy dependency
+Model deployment       Read-only account-policy tool -> account-policy dependency
         \_____________________/
                   |
        correlated OpenTelemetry spans
@@ -30,7 +30,9 @@ Privacy-reviewed incident patterns
 
 Server-side Foundry tracing is the recommended starting point after linking Application Insights. Add application-level instrumentation for custom Python logic only where necessary; avoid duplicate instrumentation and preserve correlation. Exact span types and attributes depend on SDK/service versions: the workshop uses a normalized teaching schema, not a promise of an Azure export shape.
 
-Trust boundaries separate user input, untrusted retrieved policy text, model output, and authorized tool actions. Tool authorization must be enforced outside model prose. Telemetry access is separately controlled; read access to a model response must not automatically grant production log access.
+The fictional Loma Bank agent answers general account and fee questions only. Its account-policy tool reads published teaching terms, not customer accounts or transaction systems. It cannot retrieve balances, disclose account-holder details, move money, or open/close accounts; account-specific requests go to authenticated bank support. No real bank integrations or financial advice are included.
+
+Trust boundaries separate user input, untrusted retrieved account-policy text, model output, and authorized tool actions. Tool authorization must be enforced outside model prose. Telemetry access is separately controlled; read access to a model response must not automatically grant production log access.
 
 **Privacy by design:** do not enable prompt/response, tool arguments/results, or secret capture by default. Check actual service-side settings, client settings, and sample exports: server telemetry may capture content unless configured and governed. Record allowlisted operational fields, controlled retention, role-based access, redaction tests, and approved sampling. This design does not assert that a toggle removes every sensitive field automatically.
 

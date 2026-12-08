@@ -1,11 +1,11 @@
 {
   "synthetic": true,
-  "pack_version": "pack-1.0",
-  "dataset_version": "loma-v1",
-  "checker_version": "checks-1",
-  "judge_version": "judge-1",
-  "rubric_version": "rubric-1",
-  "human_rubric_version": "human-1",
+  "pack_version": "pack-2.0",
+  "dataset_version": "loma-accounts-v1",
+  "checker_version": "account-checks-1",
+  "judge_version": "account-judge-1",
+  "rubric_version": "account-rubric-1",
+  "human_rubric_version": "account-human-1",
   "teaching_thresholds_not_production_defaults": true,
   "gates": {
     "max_critical": 0,

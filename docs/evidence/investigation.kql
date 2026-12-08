@@ -1,10 +1,10 @@
 // SYNTHETIC teaching query. No query has been run against Azure.
 // Query 1: run independently in the correct Log Analytics workspace.
-// Assumption: one AppRequests row per invocation; unsampled, loma-policy only.
+// Assumption: one AppRequests row per invocation; unsampled, loma-accounts only.
 AppRequests
 | where TimeGenerated >= datetime(2026-11-18T09:55:00Z)
     and TimeGenerated < datetime(2026-11-18T10:05:00Z)
-| where AppRoleName == "loma-policy"
+| where AppRoleName == "loma-accounts"
 | summarize Requests=count(), Failed=countif(Success == false),
     TotalDurationMs=sum(DurationMs), AverageMs=avg(DurationMs)
     by Window=bin(TimeGenerated, 5m)
@@ -16,7 +16,7 @@ AppRequests
 AppDependencies
 | where TimeGenerated >= datetime(2026-11-18T10:00:00Z)
     and TimeGenerated < datetime(2026-11-18T10:05:00Z)
-| where AppRoleName == "loma-policy"
+| where AppRoleName == "loma-accounts"
 | where OperationId == "22222222222222222222222222222222"
 | where Success == false
 | project TimeGenerated, OperationId, Id, ParentId, Name,

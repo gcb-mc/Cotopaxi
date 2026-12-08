@@ -28,7 +28,7 @@ The query file contains two independently runnable queries: request-window summa
 
 First investigate manually. Then read [agent-investigation.txt](../../evidence/agent-investigation.txt), an **authored fictional transcript, not Azure Copilot output**. It deliberately contains one unsupported claim.
 
-Ask an on-demand investigator: "For loma-policy, compare the two supplied UTC windows. Cite query scope, counts and failed dependency spans. Separate observations from hypotheses and do not recommend unapproved changes." Verify every claim against the underlying rows. An AI summary is not a new independent source.
+Ask an on-demand investigator: "For loma-accounts, compare the two supplied UTC windows. Cite query scope, counts and failed dependency spans. Separate observations from hypotheses and do not recommend unapproved changes." Verify every claim against the underlying rows. An AI summary is not a new independent source.
 
 ### Availability and access
 

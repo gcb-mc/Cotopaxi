@@ -1,12 +1,12 @@
 {
-  "pack_version": "pack-1.0",
+  "pack_version": "pack-2.0",
   "synthetic": true,
   "provenance": "Manually authored teaching fixtures; no Azure exports, model execution, or live agent output.",
-  "scenario": "Loma Outfitters returns-policy assistant",
-  "service_name": "loma-policy",
+  "scenario": "Loma Bank account-assistance agent",
+  "service_name": "loma-accounts",
   "incident_id": "INC-SYN-001",
   "created_utc": "2026-12-08T16:30:00Z",
-  "dataset_version": "loma-v1",
+  "dataset_version": "loma-accounts-v1",
   "files": [
     "traces.csv", "operations.csv", "investigation.kql", "query-results.json",
     "agent-investigation.txt", "dataset.csv", "evaluation-config.json",
