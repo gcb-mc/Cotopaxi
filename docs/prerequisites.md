@@ -148,6 +148,54 @@ Continue with the [tracing guide](guides/foundry-agent-tracing.md) and follow th
 | Endpoint check keeps failing | Wait a few minutes for role propagation, then re-run |
 | Package install fails with `metadata-generation-failed` on `pandas` (or `pgcc`/`meson` errors) | Your Python version has no prebuilt `pandas` wheel, so pip tries to compile it. Install the wheel directly with `.venv\Scripts\python -m pip install --only-binary=:all: pandas`, then re-run the script. If that finds no wheel, delete `.venv` and re-run with Python 3.11 or 3.12 (`py -3.12 scripts\setup_foundry.py`) |
 
+#### Library, package, or dependency errors: switch to Python 3.12
+
+Many install errors come from a Python version that is too new for some packages. Use Python 3.12.
+
+**1. Check what's installed**
+
+```powershell
+python --version
+py -0p
+```
+
+If `python --version` already shows **3.12.x**, run the setup script again:
+
+```powershell
+python scripts\setup_foundry.py
+```
+
+**2. Otherwise, install Python 3.12**
+
+```powershell
+winget install Python.Python.3.12
+```
+
+Open a **new PowerShell terminal**, then verify:
+
+```powershell
+py -3.12 --version
+```
+
+**3. Create a fresh 3.12 environment**
+
+From the repository folder, use a different name to preserve your existing environment:
+
+```powershell
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\Activate.ps1
+```
+
+Reinstall the required dependencies in this new environment, then run the setup script:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements-foundry.txt
+python scripts\setup_foundry.py
+```
+
+!!! note
+    An existing virtual environment cannot be switched to a different Python version. You must create a new one.
 ## Preview this site locally (authors only)
 
 ```powershell
