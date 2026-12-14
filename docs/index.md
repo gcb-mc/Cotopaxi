@@ -10,7 +10,7 @@ title: Cotopaxi
 Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Govern what ships.
 </div>
 
-The workshop content is being rewritten. In the meantime, start with the [guide to setting up tracing for a Foundry agent](guides/foundry-agent-tracing.md).
+The workshop content is being rewritten. In the meantime, start with the [guide to setting up tracing for a Foundry prompt agent](guides/foundry-agent-tracing.md).
 
 This independent community workshop is not an official Microsoft offering.
 
