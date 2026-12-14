@@ -16,7 +16,7 @@ You will use traces to find an agent failure, change the agent to fix it, and va
 | | |
 |---|---|
 | Tech stack | Python, VS Code or a terminal, Azure CLI |
-| Agent type | Hosted agent (`bank-assistant`, Responses protocol) |
+| Agent type | Hosted agent (`bank_assistant`, Responses protocol) |
 | Primary risk | An agent returns HTTP 200 but gives an incomplete or wrong answer, and nothing alerts you |
 | Data | Synthetic bank accounts only |
 
@@ -109,7 +109,7 @@ Work through them in order. Each builds on the last.
 
 ## Waypoint 1: Set up tracing of the agent
 
-Create the `bank-assistant` hosted agent, test it, and turn on tracing.
+Create the `bank_assistant` hosted agent, test it, and turn on tracing.
 
 ### 1.1 Create the agent
 
@@ -142,10 +142,10 @@ Robert H.,   Checking, 09527138,  2765, active
     The portal can't create a hosted agent from a container. Do the **one-time deploy** from a terminal (the next tab), then continue in the portal:
 
     1. Open [Foundry](https://ai.azure.com), select your project, then **Build → Agents**.
-    2. Confirm `bank-assistant` appears with its version and a status of **active**.
+    2. Confirm `bank_assistant` appears with its version and a status of **active**.
     3. Select it and choose **Open in playground**.
 
-    📷 **IMAGE:** Agents list showing `bank-assistant` (hosted).
+    📷 **IMAGE:** Agents list showing `bank_assistant` (hosted).
 
 === "Terminal / VS Code"
 

@@ -1,5 +1,5 @@
 site_name: Cotopaxi
-site_description: An offline-first workshop in AI agent observability, evaluation, and release decisions.
+site_description: A workshop in tracing, evaluating, and governing AI agents built on Microsoft Foundry.
 site_url: https://gcb-mc.github.io/Cotopaxi/
 repo_name: gcb-mc/Cotopaxi
 repo_url: https://github.com/gcb-mc/Cotopaxi

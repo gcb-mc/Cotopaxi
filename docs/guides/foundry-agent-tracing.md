@@ -1,6 +1,6 @@
 # Set up tracing for a Foundry agent
 
-Build a small banking agent (`bank-assistant`), run one scenario, connect Application Insights, then re-run and confirm traces. Every step has a **Portal** path and a **Terminal (CLI)** path. Pick one per step.
+Build a small banking agent (`bank_assistant`), run one scenario, connect Application Insights, then re-run and confirm traces. Every step has a **Portal** path and a **Terminal (CLI)** path. Pick one per step.
 
 !!! note "Editing this page"
     Blocks marked `📷 IMAGE` and `📄 SAMPLE OUTPUT` are placeholders. Replace them with real screenshots (save under `docs/assets/guides/`) and pasted output. Code uses the `azure-ai-projects` SDK (agents/responses API). Confirm package versions against the [official references](../resources/references.md#tracing-and-telemetry) before publishing.
@@ -41,7 +41,7 @@ PowerShell: `$env:PROJECT_ENDPOINT = "..."`.
 !!! warning "Guest users"
     If you are a guest in the resource tenant, use `AzureCliCredential(tenant_id="<tenant-id>")` instead of `DefaultAzureCredential()` in the scripts below to avoid "token tenant does not match resource" errors.
 
-## Step 1: Create the `bank-assistant` agent
+## Step 1: Create the `bank_assistant` agent
 
 System prompt (synthetic data only):
 
@@ -66,7 +66,7 @@ Robert H., Checking, 09527138, 2765, active
 
     1. Open the [Foundry portal](https://ai.azure.com) and select your project.
     2. Go to **Agents** and select **Create agent**.
-    3. Name it `bank-assistant`, choose your deployed model, and paste the system prompt into **Instructions**.
+    3. Name it `bank_assistant`, choose your deployed model, and paste the system prompt into **Instructions**.
     4. Select **Save**.
 
     📷 **IMAGE:** _Agent creation page with name, model, and instructions filled in._
@@ -76,14 +76,14 @@ Robert H., Checking, 09527138, 2765, active
     Create `agent-definition/src/server.py`:
 
     ```python
-    """Create (or version) the bank-assistant agent in a Foundry project."""
+    """Create (or version) the bank_assistant agent in a Foundry project."""
     import os
 
     from azure.ai.projects import AIProjectClient
     from azure.ai.projects.models import PromptAgentDefinition
     from azure.identity import DefaultAzureCredential
 
-    AGENT_NAME = "bank-assistant"
+    AGENT_NAME = "bank_assistant"
 
     INSTRUCTIONS = """You are a banking assistant agent that provides customers answers about their accounts.
     This is the information you have, with columns: name of account owner, type of account,
@@ -131,7 +131,7 @@ Robert H., Checking, 09527138, 2765, active
     📄 **SAMPLE OUTPUT:**
 
     ```text
-    <paste output here, e.g. "Created agent bank-assistant version 1">
+    <paste output here, e.g. "Created agent bank_assistant version 1">
     ```
 
 ## Step 2: Test with a scenario
@@ -140,7 +140,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
 
 === "Portal"
 
-    1. In **Agents**, open `bank-assistant` to launch the playground.
+    1. In **Agents**, open `bank_assistant` to launch the playground.
     2. Send: `Michelle C. What is my current balance?`
 
 === "Terminal (CLI)"
@@ -148,7 +148,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
     Create `agent-definition/src/run_scenario.py`:
 
     ```python
-    """Send one customer question to bank-assistant."""
+    """Send one customer question to bank_assistant."""
     import os
     import sys
 
@@ -165,7 +165,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
 
     response = openai_client.responses.create(
         input=PROMPT,
-        extra_body={"agent": {"name": "bank-assistant", "type": "agent_reference"}},
+        extra_body={"agent": {"name": "bank_assistant", "type": "agent_reference"}},
     )
     print(f"User: {PROMPT}")
     print(f"Agent: {response.output_text}")
@@ -249,7 +249,7 @@ Re-run Step 2 (playground or `uv run --project .. python -m src.run_scenario`). 
 
 Open **Tracing** (or the agent's **Traces** tab) and select the newest trace.
 
-📷 **IMAGE:** _Traces list with the new `bank-assistant` run._
+📷 **IMAGE:** _Traces list with the new `bank_assistant` run._
 
 📷 **IMAGE:** _Trace detail: root invocation span, model call span, durations._
 
@@ -278,7 +278,7 @@ dependencies
 |---|---|
 | No traces after 10 minutes | Connection saved? Correct Application Insights resource? RBAC? |
 | Tenant mismatch / `401` | Use `AzureCliCredential(tenant_id=...)` for guest accounts |
-| Agent not found | Name is `bank-assistant`; endpoint matches the project |
+| Agent not found | Name is `bank_assistant`; endpoint matches the project |
 | Prompts and responses visible in traces | Content recording is a privacy risk; keep content recording off in production |
 
 !!! warning "Privacy"
