@@ -44,7 +44,7 @@ nav:
   - Camps:
       - Base Camp: camps/base-camp.md
   - Guides:
-      - Set up tracing for a Foundry agent: guides/foundry-agent-tracing.md
+      - Set up tracing for a Foundry prompt agent: guides/foundry-agent-tracing.md
       - Server-side vs client-side tracing: guides/server-vs-client-tracing.md
   - Resources:
       - Official references: resources/references.md
