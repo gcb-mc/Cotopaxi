@@ -7,7 +7,7 @@ title: Cotopaxi
 
 ## Better agent decisions start with better evidence.
 
-Observe a trace. Investigate an incident. Evaluate quality. Decide what ships.
+Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Govern what ships.
 </div>
 
 The workshop content is being rewritten. In the meantime, start with the [guide to setting up tracing for a Foundry agent](guides/foundry-agent-tracing.md).

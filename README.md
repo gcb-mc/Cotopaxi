@@ -1,8 +1,8 @@
 # Cotopaxi
 
-**Observe. Investigate. Evaluate. Decide.**
+**Instrument. Trace. Diagnose. Evaluate. Govern.**
 
-An independent, offline-first AI agent observability and evaluation workshop for developers and platform engineers.
+An independent AI agent observability and evaluation workshop for developers and platform engineers. It uses Microsoft Foundry, so you need an Azure subscription.
 
 [Read the site](https://gcb-mc.github.io/Cotopaxi/) · [Foundry tracing guide](docs/guides/foundry-agent-tracing.md)
 
