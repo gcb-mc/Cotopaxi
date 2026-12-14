@@ -147,8 +147,15 @@ def step_venv(args) -> Path:
     proc = run([str(py), "-m", "pip", "install", "--upgrade", "--pre", "-q", "pip"])
     proc = run([str(py), "-m", "pip", "install", "--pre", "-q", "-r", str(REQUIREMENTS)])
     if proc.returncode:
-        fail("Package install", proc.stderr.strip()[-600:],
-             "Check network/proxy access to pypi.org and re-run")
+        err = proc.stderr
+        if "metadata-generation-failed" in err or "Failed building wheel" in err:
+            hint = ("A package has no prebuilt wheel for Python "
+                    f"{sys.version.split()[0]} and tried to compile from source. "
+                    "Re-run with Python 3.11 or 3.12 (py -3.12 scripts\\setup_foundry.py), "
+                    "and delete the .venv folder first")
+        else:
+            hint = "Check network/proxy access to pypi.org and re-run"
+        fail("Package install", err.strip()[-600:], hint)
     check = "import azure.ai.projects, azure.identity, azure.monitor.opentelemetry, azure.monitor.query, azure.ai.evaluation, opentelemetry.sdk"
     proc = run([str(py), "-c", check])
     if proc.returncode:
