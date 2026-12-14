@@ -1,33 +1,19 @@
 # Prerequisites
 
-Choose **one** way to run the workshop. Both end with the same things: a Foundry project, a deployed model, Application Insights for traces, and the roles needed to build agents, view traces, and evaluate them.
+Run one setup script, then do everything else from the Foundry portal. The script creates or validates the Foundry project, model deployment and Application Insights, installs your Python packages, and checks roles. You then deploy the agent from a terminal and use the Foundry portal to test, trace and evaluate it.
 
-| | Option A: Foundry portal | Option B: Azure CLI / VS Code |
-|---|---|---|
-| Best for | Point-and-click, no local tools | Repeatable, scripted setup |
-| Local tools | Browser only | Python 3.10+, Azure CLI, VS Code (recommended) |
-| Setup | Manual, in the portal | One script, `scripts/setup_foundry.py`, with validation between steps |
-| Guide steps | Use the **Portal** tabs | Use the **Terminal (CLI)** tabs |
-
-## What you need either way
+## What you need
 
 - An Azure subscription where you can create resources (**Contributor** or **Owner**), or an existing Foundry project where you have **Azure AI User**.
 - Permission to read Application Insights (for example **Log Analytics Reader**) to view traces.
 - Synthetic data only. Never use real customer data.
 
-## Option A: Foundry portal
+!!! tip "Ask your admin"
+    In many financial services tenants a platform or security team controls subscriptions and roles. If you can't create resources yourself, ask them for either:
 
-1. Sign in to the [Foundry portal](https://ai.azure.com) with your work account.
-2. Create a project (or select an existing one): **Create new** and choose a name, subscription, resource group and region.
-3. Open **Models + endpoints** (or **Model catalog**), choose a chat model, and select **Deploy**. Note the deployment name.
-4. Confirm access: in the Azure portal, open the Foundry resource, then **Access control (IAM)** and **Check access** for yourself. You need **Azure AI User** or higher.
-5. Create or pick an Application Insights resource in the Azure portal. You connect it to the project in the [tracing guide](guides/foundry-agent-tracing.md).
-
-📷 **IMAGE:** _Foundry portal project overview showing the project endpoint._
-
-Then continue with the [tracing guide](guides/foundry-agent-tracing.md) and follow the **Portal** tabs.
-
-## Option B: Azure CLI / VS Code
+    - **A pre-provisioned project:** a Foundry project with a deployed chat model and an Application Insights resource connected. Run the script with the **existing project** option and give it the project endpoint and model deployment name.
+    - **These roles:** **Contributor** on the resource group (to create resources), **Azure AI User** on the Foundry resource, and **Log Analytics Reader** on the Application Insights workspace.
+## Set up with the script
 
 The setup script installs your Python packages into a local `.venv`, signs you in, creates or validates the Foundry project and model, and checks roles. Each step is validated before the next runs, and a failure stops with a suggested fix.
 
@@ -133,7 +119,7 @@ New role assignments can take a few minutes to take effect; the script waits and
 
 In VS Code, run **Python: Select Interpreter** and choose the `.venv` interpreter.
 
-Continue with the [tracing guide](guides/foundry-agent-tracing.md) and follow the **Terminal (CLI)** tabs. The guide's scripts read `PROJECT_ENDPOINT` and `MODEL_DEPLOYMENT_NAME` from the environment; load them from `.env` or export them.
+Continue with [Base Camp](camps/base-camp.md) (or the [tracing guide](guides/foundry-agent-tracing.md)). Deploy from the terminal, then use the Foundry portal to test, trace and evaluate. The guide's scripts read `PROJECT_ENDPOINT` and `MODEL_DEPLOYMENT_NAME` from the environment; load them from `.env` or export them.
 
 ### Troubleshooting
 
