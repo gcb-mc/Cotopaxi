@@ -20,6 +20,8 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - codehilite
   - pymdownx.highlight:
       css_class: codehilite
@@ -39,22 +41,12 @@ nav:
   - Home: index.md
   - Prerequisites:
       - Workshop prerequisites: prerequisites.md
-  - The Journey:
+  - Camps:
       - Base Camp: camps/base-camp.md
-      - Camp 1 - Instrument and Trace: camps/camp1-tracing/index.md
-      - Camp 2 - Dashboards and Operations: camps/camp2-operations/index.md
-      - Camp 3 - Evaluate Quality: camps/camp3-evaluation/index.md
-      - Camp 4 - Regression and Release: camps/camp4-release/index.md
-      - Summit synthesis: camps/summit.md
-  - Field Kit:
-      - Evidence and downloads: evidence/index.md
-      - Editable worksheets: worksheets/index.md
-      - Facilitator guide: facilitator/index.md
-      - Completed examples: facilitator/completed-examples.md
+  - Guides:
+      - Set up tracing for a Foundry agent: guides/foundry-agent-tracing.md
+      - Server-side vs client-side tracing: guides/server-vs-client-tracing.md
   - Resources:
-      - Future architecture: resources/architecture.md
-      - Coverage matrix: resources/coverage.md
       - Official references: resources/references.md
-      - Status and roadmap: resources/roadmap.md
       - Contributing: resources/contributing.md
       - Attribution and license: resources/attribution.md

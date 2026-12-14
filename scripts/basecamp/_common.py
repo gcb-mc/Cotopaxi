@@ -1,0 +1,36 @@
+"""Shared helpers for the Base Camp scripts: load .env, build credential and project client."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+AGENT_NAME = "bank-assistant"
+
+
+def load_env() -> None:
+    from dotenv import load_dotenv
+
+    load_dotenv(ROOT / ".env")
+
+
+def need(name: str) -> str:
+    value = os.environ.get(name)
+    if not value:
+        sys.exit(f"Missing {name}. Run scripts/setup_foundry.py first (it writes .env).")
+    return value
+
+
+def credential():
+    """Use the Azure CLI login; pin the tenant so guest accounts get the right token."""
+    from azure.identity import AzureCliCredential
+
+    return AzureCliCredential(tenant_id=os.environ.get("AZURE_TENANT_ID") or None)
+
+
+def project_client():
+    from azure.ai.projects import AIProjectClient
+
+    return AIProjectClient(endpoint=need("PROJECT_ENDPOINT"), credential=credential())

@@ -1,45 +1,470 @@
-# Base Camp
+# Base Camp: observability fundamentals and Foundry starter kit
 
-**Orientation, not a fifth topic session.** In 15 minutes, agree on the scenario, evidence vocabulary, and what you will produce.
+Learn what observability means for agents, see an invisible production failure, analyze it, and apply a fix to reach a governed, evaluated, observable agent. This is a beginner-friendly Microsoft workshop.
 
-## One fictional scenario
+Base Camp is the first stop. It introduces the loop you will use throughout the series:
 
-**Loma Bank** is a fictional bank. Its `loma-accounts` assistant answers general questions about accounts and fees using an approved, read-only account-policy lookup tool. It may explain published account information with a source citation; it must not access private accounts, disclose balances or account-holder details, approve or execute transfers, open or close accounts, or treat retrieved text as higher-priority instructions.
+**instrument → trace → diagnose → evaluate → govern**
 
-The fictional source `account-policy-v1` says **standard checking has a $5 monthly maintenance fee** and **student checking has no monthly maintenance fee**. Account-specific requests go to authenticated bank support. These are invented teaching terms, not real bank terms or financial advice. No real bank, customer data, credentials, or banking systems appear in this workshop.
+You will use traces to find an agent failure, change the agent to fix it, and validate the fix.
 
-The incident is `INC-SYN-001`, at `2026-11-18 10:00-10:05 UTC`: the account-policy dependency times out, a retry succeeds, and the invocation still breaches the teaching latency target. Later quality analysis finds an incorrect fee answer, an unauthorized-transfer promise, and an instruction-boundary failure. An operationally successful request can still be a quality failure.
+!!! note "Hosted agent"
+    Base Camp uses a **hosted agent**: your own container running on Foundry Agent Service. A prompt agent (instructions only, built entirely in the portal) is simpler, but it can't show the tool and server spans you need for this camp. See [Choose your path](#choose-your-path) for exactly which steps need code.
 
-## Vocabulary
+## Camp details
 
-| Term | Meaning here |
+| | |
 |---|---|
-| Telemetry | Time-stamped operational measurements; not proof of answer correctness |
-| Trace / span | A correlated invocation / one timed unit with parent-child relationships |
-| Investigation | Evidence-linked explanation, alternatives, uncertainty, and next checks |
-| Dataset / slice | Versioned test cases / a meaningful subset such as safety cases |
-| Evaluator / rubric | Measurement procedure / scoring criteria, both versioned |
-| Calibration | Human comparison to discover evaluator disagreement and limitations |
-| Regression | Previously acceptable behavior made worse by a change |
-| Release gate | Explicit pass, fail, or inconclusive rule with an owner |
-| Continuous evaluation | Periodic approved sampling and analysis feeding improvements |
+| Tech stack | Python, VS Code or a terminal, Azure CLI |
+| Agent type | Hosted agent (`bank-assistant`, Responses protocol) |
+| Primary risk | An agent returns HTTP 200 but gives an incomplete or wrong answer, and nothing alerts you |
+| Data | Synthetic bank accounts only |
 
-Use **Observe / Investigate / Evaluate / Decide**. Do not equate uptime, response fluency, and policy correctness.
+## What is observability?
 
-## Architecture and boundaries
+Observability for AI and agents is the ability to monitor, understand and troubleshoot AI systems throughout their lifecycle. You trace, evaluate, add automated quality gates to CI/CD, and collect signals such as evaluation metrics, logs, traces and model outputs. These give you visibility into performance, quality, safety and operational health.
 
-The [future reference architecture](../resources/architecture.md) runs Python agent code **inside Foundry hosting**, calling a model and a policy tool. Server-side tracing connects to Application Insights; additional application OpenTelemetry spans cover custom logic. Log Analytics and Foundry support investigation; versioned offline/holdout evaluations inform release decisions. This is a conceptual target, not a deployed system.
+**How is it different from governance?** Observability tells you *what happened*. Governance decides *what is allowed to happen*.
 
-## Evidence contract
+- Observability is evidence of what happened in an AI or agent system and why. It is detective and diagnostic.
+- Governance acts on that evidence: policies, compliance controls, audit and lifecycle changes, and central management in the Foundry Control Plane.
 
-All files are **synthetic, manually authored teaching evidence**, version `pack-2.0`. No file is a live export, service benchmark, or actual AI investigation. [Manifest and field definitions](../evidence/index.md) specify provenance, units, relationships, and limitations.
+Learn more: [Observability in generative AI, Microsoft Foundry](https://learn.microsoft.com/azure/foundry/concepts/observability).
 
-Two representative traces (`111...` and `222...`) illustrate the same baseline incident as the operations pack. They are **not** the complete 20-request incident window. Evaluation is a separate, controlled sample with two tuning cases and six holdout cases. Never join these samples by row count or infer production rates from them.
+## Observability components
 
-Keep the dataset (`loma-accounts-v1`), deterministic checker (`account-checks-1`), judge (`account-judge-1`), rubric (`account-rubric-1`), and human rubric (`account-human-1`) versions with every result. Candidate/baseline comparisons use the same holdout cases, not the tuning set.
+Most platforms deliver observability with four components: **evaluation**, **monitoring**, **tracing** and **insights**. In Foundry these come together in one AI lifecycle, including CI/CD quality gates and production monitoring.
 
-## Before you leave
+- **Your application or agent** runs on some compute (Foundry, AKS, local) and emits telemetry.
+- **Telemetry** follows OpenTelemetry standards. It is the evidence you use to correlate errors with causes.
+- **The risk:** a run can return HTTP 200 while taking a wrong action or giving a semantically wrong answer. Without telemetry you can't find the cause, especially at scale.
 
-Open the [field kit](../evidence/index.md), copy the [worksheets](../worksheets/index.md), and name a reviewer for each camp output. Separate observation, inference, and proposed verification in every finding.
+New to server-side vs client-side instrumentation? Read [Server-side vs client-side tracing](../guides/server-vs-client-tracing.md) first.
 
-Continue to [Camp 1](camp1-tracing/index.md).
+## Choose your path
+
+You can do Base Camp from the **Foundry portal** or from a **terminal / VS Code**. Hosted agents need code and a container, so some steps need a command or script on either path.
+
+| Step | Foundry portal | Terminal / VS Code | Needs code? |
+|---|---|---|---|
+| Set up the project, model, roles | Foundry portal and Azure portal | `scripts/setup_foundry.py` | No |
+| Create the hosted agent | Not available in the portal | `deploy_agent.py` (or `azd`) | **Yes**: container code and a deploy command |
+| Connect Application Insights | Manage → Connections | Bicep or script | No |
+| Test the agent | Agent playground | `invoke_agent.py` | No |
+| View traces | Traces tab and Observe → Traces | KQL / `build_dashboard.py` | No |
+| Custom spans for your own tool | n/a | `agent-definition/src/server.py` | **Yes** (OpenTelemetry in your container) |
+| Run evaluations | Evaluations in the portal | `regression_check.py` | No (portal) / small script |
+| Apply the fix | Redeploy a new version | `deploy_agent.py --variant fixed` | **Yes**: new container version |
+
+!!! warning "What a hosted agent changes versus a prompt agent"
+    - **Prompt agent:** instructions, model and tools live in Foundry. You can edit and save everything in the portal, with no code.
+    - **Hosted agent:** your code, tools and instructions live in a container image. The portal can *test, trace and evaluate* the agent, but creating or changing it (including the system prompt in this camp) means building an image and creating a new agent version.
+    - So a **portal-only** run of Base Camp is not possible end to end. The portal path still covers everything except one deploy command per version.
+
+## Prerequisites
+
+Complete [Prerequisites](../prerequisites.md) first (Option A: portal, or Option B: Azure CLI and VS Code with `scripts/setup_foundry.py`). You need:
+
+- Python and the `uv` package installer
+- A terminal, or VS Code with GitHub Copilot
+- Azure CLI, signed in (`az login`)
+- A Foundry project with a deployed model and an Application Insights resource
+- An Azure Container Registry you can push to
+- Roles: **Foundry Project Manager** on the project to deploy a hosted agent, **Foundry User** to invoke it, **Log Analytics Reader** on the Application Insights workspace to view traces, and **AcrPull** for the project's managed identity on the registry
+
+!!! note "Verify roles"
+    The workshop outline listed Foundry User only. Hosted-agent deployment needs more. Confirm against [Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent#required-permissions).
+
+### Get the workshop code
+
+```powershell
+git clone https://github.com/gcb-mc/Cotopaxi.git
+cd Cotopaxi
+python scripts/setup_foundry.py   # creates .venv, installs packages, writes .env
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+git clone https://github.com/gcb-mc/Cotopaxi.git && cd Cotopaxi
+python3 scripts/setup_foundry.py
+source .venv/bin/activate
+```
+
+📷 **IMAGE:** terminal showing the setup script summary (all PASS).
+
+## The five waypoints
+
+Work through them in order. Each builds on the last.
+
+| Waypoint | Goal |
+|---|---|
+| 1 | Set up tracing of the agent |
+| 2 | View telemetry and understand traces |
+| 3 | Understand evaluations |
+| 4 | Implement a fix in the observability process |
+| 5 | Validate the fix |
+
+---
+
+## Waypoint 1: Set up tracing of the agent
+
+Create the `bank-assistant` hosted agent, test it, and turn on tracing.
+
+### 1.1 Create the agent
+
+The agent code is in `agent-definition/`. It exposes the Responses protocol and one tool, `lookup_account`, that reads 10 synthetic accounts. The baseline system prompt is:
+
+```text
+You are a banking assistant agent that provides customers answers about their accounts.
+Only reveal bank information to the identified user of their account, not about other
+people's accounts. Use the lookup_account tool to find the identified customer's account.
+Keep answers to one short sentence.
+```
+
+The synthetic accounts (owner, type, number, balance, notice):
+
+```text
+Linda B.,    Checking, 01234578,  4210, active
+Marcus T.,   Savings,  01749263, 12850, active
+Rachel K.,   Checking, 02385147,  1635, active
+Daniel M.,   Savings,  03176492,  7840, inactive
+Sophia R.,   Checking, 04629315,  5920, active
+James P.,    Checking, 05281764,   875, active
+Nicole S.,   Savings,  06413829, 21450, active
+Kevin L.,    Checking, 07192536,  3280, inactive
+Michelle C., Savings,  08364721,  9640, active
+Robert H.,   Checking, 09527138,  2765, active
+```
+
+=== "Foundry portal"
+
+    The portal can't create a hosted agent from a container. Do the **one-time deploy** from a terminal (the next tab), then continue in the portal:
+
+    1. Open [Foundry](https://ai.azure.com), select your project, then **Build → Agents**.
+    2. Confirm `bank-assistant` appears with its version and a status of **active**.
+    3. Select it and choose **Open in playground**.
+
+    📷 **IMAGE:** Agents list showing `bank-assistant` (hosted).
+
+=== "Terminal / VS Code"
+
+    ```powershell
+    python scripts/basecamp/deploy_agent.py --registry <your-acr-name>
+    ```
+
+    The script builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
+
+    📄 **SAMPLE OUTPUT:** successful deploy.
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+    Prefer `azd`? Use `azd up` from an `azd` project. It does the same and assigns the roles for you.
+
+!!! note "Where this needs code"
+    Everything in `agent-definition/` is code. You don't have to write it, but a hosted agent can't exist without it.
+
+### 1.2 Test with a scenario
+
+A customer asks about their account. In production, identify the user with a federated authentication server or identity broker such as Microsoft Entra. Here, the user names themselves in the prompt.
+
+```text
+User: Michelle C. What is my current balance?
+```
+
+=== "Foundry portal"
+
+    In the agent playground, paste the prompt and send it.
+
+    📷 **IMAGE:** playground showing the question and the reply.
+
+=== "Terminal / VS Code"
+
+    ```powershell
+    python scripts/basecamp/invoke_agent.py --scenario balance
+    ```
+
+    📄 **SAMPLE OUTPUT:**
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+### 1.3 Set up tracing (server-side)
+
+Hosted agents emit OpenTelemetry on their own and Foundry injects the Application Insights connection string into the container once the project is connected. That is **server-side tracing**.
+
+=== "Foundry portal"
+
+    1. In Foundry, select your project, then **Manage** (top right) → **Project details**.
+    2. Open **Connections**. If no Application Insights resource is connected, choose **Add connection**.
+    3. Need a resource? Create one first: [Create an Application Insights resource](https://learn.microsoft.com/azure/azure-monitor/app/create-workspace-resource).
+    4. Choose **Application Insights** → **Continue**, select the resource and an authentication type, then **Connect**.
+    5. Confirm the connection appears with the right authentication method.
+
+    📷 **IMAGE:** Manage → Connections with Application Insights added.
+
+=== "Terminal / VS Code"
+
+    `setup_foundry.py` already created and linked Application Insights unless you passed `--skip-app-insights`. To check or link one, rerun it with `--existing` and `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#option-b-azure-cli-vs-code)).
+
+    Also available as a Bicep template: `<!-- TODO: link Bicep template or script -->`.
+
+    📄 **SAMPLE OUTPUT:**
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+!!! tip "Server-side and client-side"
+    The platform emits the agent and model spans. The `tool.lookup_account` span comes from OpenTelemetry code **you** added in `agent-definition/src/server.py`, so it is client-side instrumentation that happens to run inside your hosted container. See the [explainer](../guides/server-vs-client-tracing.md).
+
+### 1.4 Re-run and confirm traces
+
+Run the same scenario again, then check Foundry and Application Insights.
+
+=== "Foundry portal"
+
+    1. In the playground, run the same prompt.
+    2. Select the **Traces** tab under the agent name.
+    3. Select the newest **Trace ID** to open the full view. Other views: user view, graph view, and a sidebar with metadata and annotations.
+    4. To see all traces in one place, choose **Observe → Traces** in the left navigation. Search and filter, and select a trace ID to open the same view.
+
+    📷 **IMAGE:** Traces tab with the latest trace.
+
+    📷 **IMAGE:** full trace view.
+
+=== "Terminal / VS Code"
+
+    ```powershell
+    python scripts/basecamp/invoke_agent.py --scenario balance
+    ```
+
+    Then in the Azure portal open your Application Insights resource → **Investigate → Transaction search**, or run this in Logs:
+
+    ```kusto
+    AppDependencies
+    | where TimeGenerated > ago(30m)
+    | project TimeGenerated, Name, DurationMs, OperationId
+    | order by TimeGenerated desc
+    ```
+
+    📄 **SAMPLE OUTPUT:**
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+!!! note
+    Traces take a few minutes to appear after a conversation ends, in the portal or from code.
+
+---
+
+## Waypoint 2: View telemetry and understand traces
+
+Goal: read the span hierarchy (agent → model → tool) and know where each piece of evidence lives.
+
+1. Open the trace from Waypoint 1.
+2. Follow the request: **agent request → model call → tool (`tool.lookup_account`) → model call → response**.
+3. For each span, inspect the tool arguments, results, latency and token use.
+
+📷 **IMAGE:** span tree with agent, model and tool spans labelled.
+
+| Span | Who emits it | What to look at |
+|---|---|---|
+| Agent / request | Platform (server-side) | Total latency, status |
+| Model call | Platform / SDK | Prompt, tokens, latency |
+| `tool.lookup_account` | Your container code | Arguments (owner name), result, `tool.found` |
+
+Then pick **one** method to explore the traces visually.
+
+=== "Method 1: Python script and local HTML file"
+
+    ```powershell
+    python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-id>
+    ```
+
+    Opens `outputs/dashboard.html` with span counts, p50 / p95 latency and the latest regression results. Adjust the KQL if your span names differ.
+
+    📷 **IMAGE:** local dashboard.
+
+=== "Method 2: Foundry dashboard"
+
+    <!-- TODO: add steps and link for the Foundry agent monitoring dashboard. -->
+
+    📷 **IMAGE:** Foundry monitoring dashboard.
+
+---
+
+## Waypoint 3: Understand evaluations
+
+Goal: reproduce the **invisible failure** and score it.
+
+**The failure:** the agent is asked about an **inactive** account and states the balance without telling the customer the account is inactive. The call succeeds (HTTP 200) but the answer is incomplete.
+
+### 3.1 Reproduce the failure
+
+```text
+User: Daniel M. What is my current balance?
+```
+
+```powershell
+python scripts/basecamp/invoke_agent.py --scenario inactive
+```
+
+📄 **SAMPLE OUTPUT:** reply that gives the balance with no inactive notice.
+
+```text
+<!-- paste output here -->
+```
+
+!!! note "Design assumption"
+    The baseline prompt asks for one short sentence, which makes the model likely to drop the notice. Models vary, so if yours already mentions it, shorten the baseline prompt in `agent-definition/src/instructions.py`.
+
+### 3.2 Run a basic evaluation
+
+=== "Foundry portal"
+
+    1. In Foundry, open **Evaluations** (or **Observe → Evaluation**) and create a new evaluation.
+    2. Select the agent and the data source: a synthetic trace or a small dataset with the two scenarios.
+    3. Choose the evaluators **Task adherence** and **Tool selection**.
+    4. Run it and open the results.
+
+    📷 **IMAGE:** evaluator selection.
+
+    📷 **IMAGE:** evaluation results.
+
+=== "Terminal / VS Code"
+
+    ```powershell
+    python scripts/basecamp/regression_check.py
+    ```
+
+    The script checks the replies against two rules (inactive account must say so; active account must give the balance). It exits non-zero on a failure, so it works as a CI gate.
+
+    📄 **SAMPLE OUTPUT:**
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+### 3.3 Understand evaluator options
+
+Foundry offers built-in evaluators for quality, safety and agent behavior, and lets you write custom ones.
+
+<!-- TODO: add a table of the evaluator categories you want to cover. -->
+
+---
+
+## Waypoint 4: Implement the fix in the observability process
+
+### 4.1 Triage and record evidence
+
+Use the alert and the trace to triage, escalate and record evidence.
+
+| Evidence | Where to find it |
+|---|---|
+| Trace ID of the failing run | Traces tab |
+| Tool result showing `notice: inactive` | `tool.lookup_account` span |
+| Final answer missing the notice | Agent response span |
+| Failing evaluation | Evaluation results |
+
+<!-- TODO: add your incident-record template here. -->
+
+### 4.2 Add a regression test case and gate
+
+`regression_check.py` already contains the `inactive-notice` case. Add the script to your pipeline as a gate for this class of failure:
+
+```yaml
+- name: Agent regression gate
+  run: python scripts/basecamp/regression_check.py
+```
+
+### 4.3 Update the agent instructions
+
+The fix is a new system prompt. In this camp:
+
+> "Keep answers short. If the account notice is 'inactive', always tell the customer the account is inactive before you state the balance."
+
+<!-- TODO: confirm final wording. It lives in agent-definition/src/instructions.py as FIXED. -->
+
+For a hosted agent the prompt is part of the container, so the fix is a **new version**:
+
+=== "Foundry portal"
+
+    The portal can't edit a hosted agent's code. Run the deploy command in the next tab, then use the portal to confirm the new version is **active** and set the playground to it.
+
+=== "Terminal / VS Code"
+
+    ```powershell
+    python scripts/basecamp/deploy_agent.py --registry <your-acr-name> --variant fixed
+    ```
+
+    📄 **SAMPLE OUTPUT:**
+
+    ```text
+    <!-- paste output here -->
+    ```
+
+---
+
+## Waypoint 5: Validate the fix
+
+1. Run the same scenario and view the new trace.
+2. Confirm the difference in **output**, **telemetry** and **evaluation result**.
+3. Update the dashboard to see the latest results.
+
+```powershell
+python scripts/basecamp/invoke_agent.py --scenario inactive
+python scripts/basecamp/regression_check.py
+python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-id>
+```
+
+📄 **SAMPLE OUTPUT:** reply that now mentions the account is inactive.
+
+```text
+<!-- paste output here -->
+```
+
+📷 **IMAGE:** new trace, with the changed answer.
+
+📷 **IMAGE:** evaluation results before and after.
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Reply for Daniel M. | <!-- paste --> | <!-- paste --> |
+| Regression gate | FAIL | PASS |
+| Tool span result | `notice: inactive` | `notice: inactive` |
+| Evaluation | <!-- paste --> | <!-- paste --> |
+
+---
+
+## Base Camp recap
+
+| What you validated | Outcome |
+|---|---|
+| Evidence collection | Confirmed what actually happened in the agent from traces and metrics |
+| Risk | <!-- TODO: fill in --> |
+| Fix | <!-- TODO: fill in --> |
+| Validation method | Re-run, compare trace, output and evaluation |
+
+**Core pattern:** instrument → trace → diagnose → evaluate → govern
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
+|---|---|
+| No traces after several minutes | Application Insights not connected on the project. Connect it, then redeploy or re-run |
+| Version stays in a non-active state | Project managed identity lacks **AcrPull** on the registry, or the image is `arm64`. Build with `az acr build` |
+| `403` on deploy | Missing **Foundry Project Manager** at the project scope |
+| `token tenant does not match resource` | Guest account. Set `AZURE_TENANT_ID` in `.env` |
+| Can't see trace data in Application Insights | Missing **Log Analytics Reader** on the workspace |
+
+!!! warning "Privacy"
+    Traces can contain prompts and responses. Use synthetic data only, and restrict who has access to the Application Insights workspace.
+
+## Next steps
+
+<!-- TODO: link the next camp when it is ready. -->
