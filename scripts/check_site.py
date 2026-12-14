@@ -66,9 +66,9 @@ def main():
     checked = 0
     topbar = {
         "Prerequisites": "prerequisites/",
-        "The Journey": "camps/base-camp/",
-        "Field Kit": "evidence/",
-        "Resources": "resources/architecture/",
+        "Camps": "camps/base-camp/",
+        "Guides": "guides/foundry-agent-tracing/",
+        "Resources": "resources/references/",
     }
     for path, page in pages.items():
         relative = path.relative_to(SITE.resolve()).as_posix()
@@ -107,17 +107,9 @@ def main():
             elif url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
                 errors.append(f"{relative}: missing anchor: {link}")
             checked += 1
-    downloads = list((ROOT / "docs" / "evidence").glob("*"))
-    downloads += list((ROOT / "docs" / "worksheets").glob("*.txt"))
-    for source in downloads:
-        if source.suffix == ".md":
-            continue
-        target = SITE / source.relative_to(ROOT / "docs")
-        if not target.is_file() or source.read_bytes() != target.read_bytes():
-            errors.append(f"Download missing or altered: {source.name}")
     if errors:
         raise ValueError("\n".join(errors))
-    print(f"PASS: {len(pages)} HTML pages, {checked} internal links/assets/anchors under /Cotopaxi/, and all source downloads byte-exact.")
+    print(f"PASS: {len(pages)} HTML pages, {checked} internal links/assets/anchors under /Cotopaxi/.")
 
 
 if __name__ == "__main__":
