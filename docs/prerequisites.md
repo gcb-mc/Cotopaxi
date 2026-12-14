@@ -140,6 +140,7 @@ Continue with the [tracing guide](guides/foundry-agent-tracing.md) and follow th
 | Role could not be granted | Ask an Owner to assign **Azure AI User** on the Foundry resource (and **Log Analytics Reader** on Application Insights) |
 | Tenant mismatch or `401` | Re-run with `--tenant <tenant-id>` (guest accounts) |
 | Endpoint check keeps failing | Wait a few minutes for role propagation, then re-run |
+| Package install fails with `metadata-generation-failed` on `pandas` (or `pgcc`/`meson` errors) | Your Python version has no prebuilt `pandas` wheel, so pip tries to compile it. Install the wheel directly with `.venv\Scripts\python -m pip install --only-binary=:all: pandas`, then re-run the script. If that finds no wheel, delete `.venv` and re-run with Python 3.11 or 3.12 (`py -3.12 scripts\setup_foundry.py`) |
 
 ## Preview this site locally (authors only)
 
