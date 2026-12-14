@@ -1,0 +1,7 @@
+azure-ai-projects
+azure-identity
+azure-ai-evaluation
+azure-monitor-opentelemetry
+azure-monitor-query
+opentelemetry-sdk
+python-dotenv

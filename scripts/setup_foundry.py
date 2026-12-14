@@ -1,0 +1,531 @@
+"""Baseline setup for building, tracing, and evaluating Foundry agents.
+
+Run from a terminal or VS Code (stdlib only, Python 3.10+):
+
+    python scripts/setup_foundry.py                 # interactive
+    python scripts/setup_foundry.py --existing      # reuse a project + model
+    python scripts/setup_foundry.py --help
+
+Steps (each is validated before the next one runs):
+  1. Local tools        Python version, Azure CLI
+  2. Virtual env        .venv + packages from requirements-foundry.txt
+  3. Azure sign-in      existing session, device code, or service principal
+  4. Subscription       choose and select; check provider registration
+  5. Foundry project    create new, or validate an existing project/model
+  6. Model deployment   create (new) or confirm (existing)
+  7. Observability      Application Insights for traces (optional)
+  8. Role checks        verify (and try to grant) the roles each task needs
+  9. Data-plane check   call the project endpoint from the venv
+ 10. Write .env         non-secret settings for the guide's scripts
+
+No secrets are written to disk. A service principal secret is read only from
+the AZURE_CLIENT_SECRET environment variable, never from command-line args.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIREMENTS = ROOT / "requirements-foundry.txt"
+ENV_FILE = ROOT / ".env"
+API_VERSION = "2025-06-01"
+NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,22}[a-z0-9]$")
+
+RESULTS: list[tuple[str, str, str]] = []
+
+
+# ----------------------------------------------------------------- helpers
+def say(msg: str = "") -> None:
+    print(msg, flush=True)
+
+
+def record(status: str, name: str, detail: str = "") -> None:
+    RESULTS.append((status, name, detail))
+    icon = {"PASS": "[ok]  ", "WARN": "[warn]", "FAIL": "[FAIL]", "INFO": "[..]  "}[status]
+    say(f"{icon} {name}" + (f": {detail}" if detail else ""))
+
+
+def fail(name: str, detail: str, fix: str = "") -> None:
+    record("FAIL", name, detail)
+    if fix:
+        say(f"       Fix: {fix}")
+    summary()
+    sys.exit(1)
+
+
+def ask(prompt: str, default: str | None = None, args=None) -> str:
+    if args is not None and args.yes:
+        if default is None:
+            fail("Input needed", f"'{prompt}' has no default in --yes mode", "Pass it as a flag.")
+        return default
+    suffix = f" [{default}]" if default else ""
+    value = input(f"{prompt}{suffix}: ").strip()
+    return value or (default or "")
+
+
+def confirm(prompt: str, default: bool, args) -> bool:
+    if args.yes:
+        return default
+    value = input(f"{prompt} [{'Y/n' if default else 'y/N'}]: ").strip().lower()
+    return default if not value else value.startswith("y")
+
+
+def run(cmd: list[str], check: bool = False, **kw) -> subprocess.CompletedProcess:
+    proc = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    if check and proc.returncode:
+        raise RuntimeError((proc.stderr or proc.stdout).strip())
+    return proc
+
+
+AZ = shutil.which("az") or shutil.which("az.cmd")
+
+
+def az(*args: str, parse: bool = True):
+    """Run an az command. Returns (ok, parsed output or error text)."""
+    proc = run([AZ, *args, "--only-show-errors", *(["-o", "json"] if parse else [])])
+    if proc.returncode:
+        return False, (proc.stderr or proc.stdout).strip()
+    out = proc.stdout.strip()
+    if parse and out:
+        try:
+            return True, json.loads(out)
+        except json.JSONDecodeError:
+            pass
+    return True, out
+
+
+def token_claims() -> dict:
+    ok, tok = az("account", "get-access-token", "--resource", "https://management.azure.com/",
+                 "--query", "accessToken", "-o", "tsv", parse=False)
+    if not ok:
+        return {}
+    try:
+        payload = tok.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        return json.loads(base64.urlsafe_b64decode(payload))
+    except (IndexError, ValueError):
+        return {}
+
+
+# ------------------------------------------------------------------ steps
+def step_tools(args) -> None:
+    say("\n== 1. Local tools ==")
+    if sys.version_info < (3, 10):
+        fail("Python", f"{sys.version.split()[0]} found; 3.10+ required",
+             "Install Python 3.10+ from https://www.python.org/downloads/")
+    record("PASS", "Python", sys.version.split()[0])
+    if not AZ:
+        fail("Azure CLI", "'az' not found on PATH",
+             "Install from https://learn.microsoft.com/cli/azure/install-azure-cli, then reopen the terminal")
+    ok, ver = az("version")
+    record("PASS", "Azure CLI", ver.get("azure-cli", "unknown") if ok and isinstance(ver, dict) else "installed")
+
+
+def step_venv(args) -> Path:
+    say("\n== 2. Virtual environment and packages ==")
+    venv = Path(args.venv).resolve()
+    py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not py.exists():
+        say(f"Creating {venv} ...")
+        proc = run([sys.executable, "-m", "venv", str(venv)])
+        if proc.returncode:
+            fail("venv", proc.stderr.strip(), "On Debian/Ubuntu: sudo apt install python3-venv")
+    record("PASS", "Virtual environment", str(venv))
+    if args.skip_install:
+        record("INFO", "Package install", "skipped (--skip-install)")
+        return py
+    say("Installing packages (this can take a few minutes) ...")
+    proc = run([str(py), "-m", "pip", "install", "--upgrade", "--pre", "-q", "pip"])
+    proc = run([str(py), "-m", "pip", "install", "--pre", "-q", "-r", str(REQUIREMENTS)])
+    if proc.returncode:
+        fail("Package install", proc.stderr.strip()[-600:],
+             "Check network/proxy access to pypi.org and re-run")
+    check = "import azure.ai.projects, azure.identity, azure.monitor.opentelemetry, azure.monitor.query, azure.ai.evaluation, opentelemetry.sdk"
+    proc = run([str(py), "-c", check])
+    if proc.returncode:
+        fail("Package import check", proc.stderr.strip()[-600:])
+    record("PASS", "Packages installed and importable", REQUIREMENTS.name)
+    return py
+
+
+def step_login(args) -> dict:
+    say("\n== 3. Azure sign-in ==")
+    ok, acct = az("account", "show")
+    wants_sp = bool(os.environ.get("AZURE_CLIENT_ID") and os.environ.get("AZURE_CLIENT_SECRET")) or args.service_principal
+    if wants_sp:
+        cid, secret = os.environ.get("AZURE_CLIENT_ID"), os.environ.get("AZURE_CLIENT_SECRET")
+        tenant = args.tenant or os.environ.get("AZURE_TENANT_ID")
+        if not (cid and secret and tenant):
+            fail("Service principal", "Need AZURE_CLIENT_ID, AZURE_CLIENT_SECRET (env) and --tenant/AZURE_TENANT_ID",
+                 "Set the environment variables and re-run")
+        proc = run([AZ, "login", "--service-principal", "-u", cid, "-p", secret, "--tenant", tenant,
+                    "--only-show-errors", "-o", "json"])
+        if proc.returncode:
+            fail("Service principal login", proc.stderr.strip()[-400:], "Verify the client ID, secret and tenant")
+        record("PASS", "Signed in as service principal", cid)
+    elif ok and isinstance(acct, dict) and (not args.tenant or acct.get("tenantId") == args.tenant):
+        record("PASS", "Existing az session", acct.get("user", {}).get("name", "unknown"))
+    else:
+        say("No usable Azure CLI session; signing in ...")
+        cmd = [AZ, "login", "--only-show-errors", "-o", "json"]
+        if args.tenant:
+            cmd += ["--tenant", args.tenant]
+        if args.use_device_code:
+            cmd.append("--use-device-code")
+        proc = subprocess.run(cmd)  # interactive; inherit the terminal
+        if proc.returncode:
+            fail("az login", "Sign-in did not complete",
+                 "Retry with --use-device-code, or use a service principal via env vars")
+        record("PASS", "az login completed")
+    ok, acct = az("account", "show")
+    if not ok:
+        fail("Azure session", "Could not read the signed-in account after login")
+    return acct
+
+
+def step_subscription(args) -> dict:
+    say("\n== 4. Subscription ==")
+    ok, subs = az("account", "list", "--query", "[?state=='Enabled']")
+    if not ok or not subs:
+        fail("Subscriptions", "No enabled subscriptions visible to this identity",
+             "Check the tenant (--tenant) or ask an admin for access")
+    choice = args.subscription
+    if not choice:
+        current = next((s for s in subs if s.get("isDefault")), subs[0])
+        say("Available subscriptions:")
+        for i, s in enumerate(subs, 1):
+            say(f"  {i}. {s['name']} ({s['id']})" + ("  <- current" if s.get("isDefault") else ""))
+        raw = ask("Subscription number, name, or ID", current["id"], args)
+        choice = subs[int(raw) - 1]["id"] if raw.isdigit() and 0 < int(raw) <= len(subs) else raw
+    match = next((s for s in subs if choice.lower() in (s["id"].lower(), s["name"].lower())), None)
+    if not match:
+        fail("Subscription", f"'{choice}' not found among enabled subscriptions", "Run: az account list -o table")
+    ok, msg = az("account", "set", "--subscription", match["id"], parse=False)
+    if not ok:
+        fail("Subscription", msg)
+    record("PASS", "Subscription selected", f"{match['name']} ({match['id']})")
+    for provider in ("Microsoft.CognitiveServices", "Microsoft.Insights", "Microsoft.OperationalInsights"):
+        ok, state = az("provider", "show", "-n", provider, "--query", "registrationState", "-o", "tsv", parse=False)
+        if ok and state == "Registered":
+            record("PASS", f"Provider {provider}", "Registered")
+        elif args.existing:
+            record("WARN", f"Provider {provider}", state or "unknown")
+        else:
+            ok, msg = az("provider", "register", "-n", provider, "--wait", parse=False)
+            if ok:
+                record("PASS", f"Provider {provider}", "Registered now")
+            else:
+                fail(f"Provider {provider}", msg,
+                     "Needs Contributor/Owner on the subscription to register resource providers")
+    return match
+
+
+def principal(claims: dict, account: dict) -> tuple[str, str]:
+    oid = claims.get("oid", "")
+    is_sp = account.get("user", {}).get("type") == "servicePrincipal"
+    return oid, "ServicePrincipal" if is_sp else "User"
+
+
+def has_role(oid: str, scope: str, names: set[str]) -> set[str]:
+    ok, rows = az("role", "assignment", "list", "--assignee", oid, "--scope", scope,
+                  "--include-inherited", "--query", "[].roleDefinitionName")
+    return names & set(rows) if ok and isinstance(rows, list) else set()
+
+
+def step_project(args, sub: dict, account: dict) -> dict:
+    say("\n== 5. Foundry project ==")
+    sid = sub["id"]
+    claims = token_claims()
+    oid, ptype = principal(claims, account)
+    cfg = {"subscription": sid, "tenant": sub["tenantId"], "oid": oid, "ptype": ptype}
+
+    if not oid:
+        record("WARN", "Signed-in identity", "Could not read object ID; role checks will be limited")
+
+    if args.existing:
+        endpoint = args.project_endpoint or ask(
+            "Existing project endpoint (https://<account>.services.ai.azure.com/api/projects/<project>)", args=args)
+        m = re.match(r"https://([^./]+)\.services\.ai\.azure\.com/api/projects/([^/?#]+)", endpoint or "")
+        if not m:
+            fail("Project endpoint", f"'{endpoint}' is not a Foundry project endpoint",
+                 "Copy it from the Foundry portal: project Overview > Endpoints")
+        cfg["account"], cfg["project"], cfg["endpoint"] = m.group(1), m.group(2), endpoint.rstrip("/")
+        ok, found = az("cognitiveservices", "account", "list", "--query",
+                       f"[?name=='{cfg['account']}'].{{id:id,rg:resourceGroup,loc:location}}")
+        if not ok or not found:
+            fail("Foundry resource", f"Account '{cfg['account']}' not found in this subscription",
+                 "Select the subscription that contains it (--subscription)")
+        cfg["rg"], cfg["location"], cfg["account_id"] = found[0]["rg"], found[0]["loc"], found[0]["id"]
+        record("PASS", "Existing Foundry resource", f"{cfg['account']} / {cfg['project']} ({cfg['rg']})")
+        return cfg
+
+    # new project
+    name = args.name or ask("Base name for new resources (lowercase, 3-24 chars)", "cotopaxi-foundry", args)
+    if not NAME_RE.match(name):
+        fail("Name", f"'{name}' invalid", "Use lowercase letters, digits and hyphens; start with a letter")
+    cfg["rg"] = args.resource_group or ask("Resource group", f"rg-{name}", args)
+    cfg["location"] = args.location or ask("Azure region (must support your model)", "eastus2", args)
+    cfg["account"] = f"{name}-ai"
+    cfg["project"] = f"{name}-project"
+
+    ok, msg = az("group", "create", "-n", cfg["rg"], "-l", cfg["location"], "--query", "name", "-o", "tsv", parse=False)
+    if not ok:
+        fail("Resource group", msg, "You need Contributor (or Owner) on the subscription to create resource groups")
+    record("PASS", "Resource group", cfg["rg"])
+
+    base = f"https://management.azure.com/subscriptions/{sid}/resourceGroups/{cfg['rg']}/providers/Microsoft.CognitiveServices/accounts/{cfg['account']}"
+    acct_body = {"location": cfg["location"], "kind": "AIServices", "sku": {"name": "S0"},
+                 "identity": {"type": "SystemAssigned"},
+                 "properties": {"allowProjectManagement": True, "customSubDomainName": cfg["account"]}}
+    proj_body = {"location": cfg["location"], "identity": {"type": "SystemAssigned"},
+                 "properties": {"displayName": cfg["project"], "description": "Cotopaxi tracing guide"}}
+    for label, url, body in (("Foundry resource", base, acct_body),
+                             ("Foundry project", f"{base}/projects/{cfg['project']}", proj_body)):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump(body, f)
+        ok, msg = az("rest", "--method", "put", "--url", f"{url}?api-version={API_VERSION}",
+                     "--body", f"@{f.name}", parse=False)
+        os.unlink(f.name)
+        if not ok:
+            hint = "Name may be taken globally; try --name <other>" if "already" in msg.lower() or "exist" in msg.lower() \
+                else "Needs Contributor on the resource group (and Microsoft.CognitiveServices registered)"
+            fail(label, msg[-500:], hint)
+        record("PASS", f"{label} requested", cfg["account"] if label == "Foundry resource" else cfg["project"])
+
+    say("Waiting for provisioning ...")
+    import time
+    for _ in range(40):
+        ok, state = az("rest", "--method", "get", "--url", f"{base}/projects/{cfg['project']}?api-version={API_VERSION}",
+                       "--query", "properties.provisioningState", "-o", "tsv", parse=False)
+        if ok and state == "Succeeded":
+            break
+        if ok and state in ("Failed", "Canceled"):
+            fail("Provisioning", f"Project state: {state}", "Check the Activity log in the Azure portal")
+        time.sleep(15)
+    else:
+        fail("Provisioning", "Timed out after 10 minutes", "Check the resource in the Azure portal, then re-run with --existing")
+    cfg["account_id"] = base.replace("https://management.azure.com", "")
+    cfg["endpoint"] = f"https://{cfg['account']}.services.ai.azure.com/api/projects/{cfg['project']}"
+    record("PASS", "Foundry project ready", cfg["endpoint"])
+    return cfg
+
+
+def step_model(args, cfg: dict) -> None:
+    say("\n== 6. Model deployment ==")
+    model = args.model or ask("Model name to deploy/use", "gpt-4.1", args)
+    cfg["model"] = args.deployment or ask("Deployment name", model, args)
+    ok, deps = az("cognitiveservices", "account", "deployment", "list", "-g", cfg["rg"], "-n", cfg["account"],
+                  "--query", "[].{n:name,m:properties.model.name}")
+    if not ok:
+        fail("Deployment list", deps, "Needs Reader on the Foundry resource")
+    existing = {d["n"] for d in deps}
+    if cfg["model"] in existing:
+        record("PASS", "Model deployment exists", cfg["model"])
+        return
+    if args.existing and not confirm(f"Deployment '{cfg['model']}' not found. Create it?", False, args):
+        fail("Model deployment", f"'{cfg['model']}' not found",
+             "Existing deployments: " + (", ".join(sorted(existing)) or "none"))
+    version = args.model_version or ask("Model version", "2025-04-14", args)
+    sku = args.sku
+    capacity = str(args.capacity)
+    ok, msg = az("cognitiveservices", "account", "deployment", "create", "-g", cfg["rg"], "-n", cfg["account"],
+                 "--deployment-name", cfg["model"], "--model-name", model, "--model-version", version,
+                 "--model-format", "OpenAI", "--sku-name", sku, "--sku-capacity", capacity, parse=False)
+    if not ok:
+        hint = ("Quota exhausted: lower --capacity, change --location, or request quota in the Foundry portal"
+                if "quota" in msg.lower() or "capacity" in msg.lower()
+                else "Check the model name/version is available in this region and --sku (try Standard)")
+        fail("Model deployment", msg[-500:], hint)
+    record("PASS", "Model deployed", f"{model} {version} as '{cfg['model']}' ({sku}, capacity {capacity})")
+
+
+def step_observability(args, cfg: dict) -> None:
+    say("\n== 7. Observability (Application Insights) ==")
+    cfg["appinsights_id"] = ""
+    if args.skip_app_insights:
+        record("INFO", "Application Insights", "skipped (--skip-app-insights)")
+        return
+    if args.app_insights:
+        ok, ai = az("monitor", "app-insights", "component", "show", "--ids", args.app_insights)
+        if not ok:
+            ok, ai = az("monitor", "app-insights", "component", "show", "-a", args.app_insights, "-g", cfg["rg"])
+        if not ok:
+            fail("Application Insights", "Could not read the resource you specified",
+                 "Pass the full resource ID, or add the extension: az extension add --name application-insights")
+        cfg["appinsights_id"] = ai["id"]
+        record("PASS", "Existing Application Insights", ai["name"])
+        return
+    az("extension", "add", "--name", "application-insights", "--yes", parse=False)
+    name = f"{cfg['account']}-appi"
+    ok, ai = az("monitor", "app-insights", "component", "create", "-a", name, "-g", cfg["rg"], "-l", cfg["location"],
+                "--kind", "web", "--application-type", "web")
+    if not ok:
+        record("WARN", "Application Insights", f"Could not create ({str(ai)[-200:]}); create/connect it in the portal")
+        return
+    cfg["appinsights_id"] = ai["id"]
+    record("PASS", "Application Insights created", name)
+    record("INFO", "Next", "Connect it to the project (Foundry portal > Tracing), as described in the guide")
+
+
+def step_roles(args, cfg: dict, claims: dict) -> None:
+    say("\n== 8. Role checks ==")
+    oid, ptype = cfg["oid"], cfg["ptype"]
+    if not oid:
+        record("WARN", "Roles", "Skipped (identity object ID unavailable)")
+        return
+    scope = cfg["account_id"]
+    admin = {"Owner", "Contributor", "User Access Administrator", "Role Based Access Control Administrator"}
+    # Create/run agents in the project
+    agent_roles = {"Azure AI User", "Azure AI Project Manager", "Azure AI Account Owner", "Owner", "Contributor"}
+    found = has_role(oid, scope, agent_roles)
+    if "Azure AI User" in found or found & {"Azure AI Project Manager", "Azure AI Account Owner", "Owner"}:
+        record("PASS", "Build/run agents", f"via {', '.join(sorted(found))}")
+    else:
+        record("WARN", "Build/run agents", "No Azure AI User (or higher) at the Foundry resource; attempting to grant")
+        ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid, "--assignee-principal-type", ptype,
+                     "--role", "Azure AI User", "--scope", scope, parse=False)
+        if ok:
+            record("PASS", "Granted Azure AI User", scope.split("/")[-1])
+        else:
+            record("FAIL", "Build/run agents",
+                   "Could not grant Azure AI User. Ask an Owner to assign 'Azure AI User' on "
+                   f"{scope.split('/')[-1]} to {oid}")
+    # View traces: read Application Insights / Log Analytics
+    if cfg.get("appinsights_id"):
+        trace_roles = {"Log Analytics Reader", "Monitoring Reader", "Reader", "Contributor", "Owner",
+                       "Log Analytics Contributor", "Monitoring Contributor"}
+        found = has_role(oid, cfg["appinsights_id"], trace_roles)
+        if found:
+            record("PASS", "View traces", f"via {', '.join(sorted(found))}")
+        else:
+            ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid, "--assignee-principal-type",
+                         ptype, "--role", "Log Analytics Reader", "--scope", cfg["appinsights_id"], parse=False)
+            record("PASS" if ok else "FAIL", "View traces",
+                   "Granted Log Analytics Reader" if ok else
+                   "No read access to Application Insights; ask an Owner for 'Log Analytics Reader' on it")
+    else:
+        record("INFO", "View traces", "No Application Insights resource yet; role check skipped")
+    # Evaluate: evaluations run through the project with the same data-plane role
+    record("INFO", "Evaluate", "Uses the project identity; Azure AI User is sufficient to run cloud evaluations")
+    if not found and not has_role(oid, f"/subscriptions/{cfg['subscription']}", admin):
+        record("INFO", "Admin rights", "No Owner/Contributor detected; creating resources would have required them")
+
+
+def step_dataplane(args, cfg: dict, py: Path) -> None:
+    say("\n== 9. Data-plane validation (from the venv) ==")
+    if args.skip_install and not py.exists():
+        record("INFO", "Data-plane check", "skipped")
+        return
+    code = (
+        "import os,sys\n"
+        "from azure.identity import AzureCliCredential\n"
+        "from azure.ai.projects import AIProjectClient\n"
+        "c=AIProjectClient(endpoint=os.environ['E'],credential=AzureCliCredential(tenant_id=os.environ['T']))\n"
+        "names=[d.name for d in c.deployments.list()]\n"
+        "print('\\n'.join(names))\n"
+    )
+    env = {**os.environ, "E": cfg["endpoint"], "T": cfg["tenant"]}
+    import time
+    last = ""
+    for attempt in range(6):  # role assignments can take a few minutes to propagate
+        proc = run([str(py), "-c", code], env=env)
+        if proc.returncode == 0:
+            names = proc.stdout.split()
+            if cfg["model"] in names:
+                record("PASS", "Endpoint reachable; model visible", cfg["model"])
+            else:
+                record("WARN", "Endpoint reachable", f"'{cfg['model']}' not listed (found: {', '.join(names) or 'none'})")
+            return
+        last = (proc.stderr or proc.stdout).strip().splitlines()[-1] if (proc.stderr or proc.stdout).strip() else ""
+        if "401" in last or "403" in last or "PermissionDenied" in last:
+            say(f"  waiting for role propagation ({attempt + 1}/6) ...")
+            time.sleep(30)
+            continue
+        break
+    hint = ("Missing 'Azure AI User' on the Foundry resource, or the token tenant differs from the resource tenant"
+            if any(x in last for x in ("401", "403", "Permission", "tenant")) else "See the error above")
+    record("FAIL", "Data-plane call", last[-300:])
+    say(f"       Fix: {hint}")
+
+
+def step_env(args, cfg: dict) -> None:
+    say("\n== 10. Writing .env ==")
+    lines = [
+        "# Generated by scripts/setup_foundry.py. Contains no secrets; do not commit.",
+        f"AZURE_SUBSCRIPTION_ID={cfg['subscription']}",
+        f"AZURE_TENANT_ID={cfg['tenant']}",
+        f"AZURE_RESOURCE_GROUP={cfg['rg']}",
+        f"FOUNDRY_ACCOUNT={cfg['account']}",
+        f"FOUNDRY_PROJECT={cfg['project']}",
+        f"PROJECT_ENDPOINT={cfg['endpoint']}",
+        f"MODEL_DEPLOYMENT_NAME={cfg['model']}",
+        f"APPINSIGHTS_RESOURCE_ID={cfg.get('appinsights_id', '')}",
+    ]
+    if ENV_FILE.exists() and not confirm(f"{ENV_FILE.name} exists. Overwrite?", True, args):
+        record("INFO", ".env", "left unchanged")
+        return
+    ENV_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    record("PASS", ".env written", str(ENV_FILE))
+
+
+def summary() -> None:
+    say("\n== Summary ==")
+    for status, name, detail in RESULTS:
+        if status in ("WARN", "FAIL"):
+            say(f"[{status}] {name}: {detail}")
+    counts = {s: sum(1 for r in RESULTS if r[0] == s) for s in ("PASS", "WARN", "FAIL")}
+    say(f"{counts['PASS']} passed, {counts['WARN']} warnings, {counts['FAIL']} failures")
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--existing", action="store_true", help="reuse an existing Foundry project and model")
+    p.add_argument("--project-endpoint", help="existing project endpoint (with --existing)")
+    p.add_argument("--subscription", help="subscription name or ID")
+    p.add_argument("--tenant", help="Entra tenant ID (needed for guest accounts)")
+    p.add_argument("--use-device-code", action="store_true", help="az login with a device code")
+    p.add_argument("--service-principal", action="store_true",
+                   help="sign in with AZURE_CLIENT_ID / AZURE_CLIENT_SECRET / --tenant (env vars)")
+    p.add_argument("--name", help="base name for new resources")
+    p.add_argument("--resource-group")
+    p.add_argument("--location", help="Azure region for new resources")
+    p.add_argument("--model", help="model name, e.g. gpt-4.1")
+    p.add_argument("--model-version")
+    p.add_argument("--deployment", help="deployment name (default: model name)")
+    p.add_argument("--sku", default="GlobalStandard", help="deployment SKU (default GlobalStandard)")
+    p.add_argument("--capacity", type=int, default=50, help="deployment capacity in thousands of TPM")
+    p.add_argument("--app-insights", help="existing Application Insights name or resource ID")
+    p.add_argument("--skip-app-insights", action="store_true")
+    p.add_argument("--venv", default=str(ROOT / ".venv"))
+    p.add_argument("--skip-install", action="store_true", help="do not install packages")
+    p.add_argument("--yes", "-y", action="store_true", help="non-interactive; accept defaults")
+    args = p.parse_args()
+
+    step_tools(args)
+    py = step_venv(args)
+    account = step_login(args)
+    sub = step_subscription(args)
+    account = az("account", "show")[1] or account
+    cfg = step_project(args, sub, account)
+    step_model(args, cfg)
+    step_observability(args, cfg)
+    step_roles(args, cfg, {})
+    step_dataplane(args, cfg, py)
+    step_env(args, cfg)
+    summary()
+    activate = r".venv\Scripts\Activate.ps1" if os.name == "nt" else "source .venv/bin/activate"
+    say(f"\nNext: activate the environment ({activate}) and continue with the tracing guide.")
+    return 1 if any(r[0] == "FAIL" for r in RESULTS) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
