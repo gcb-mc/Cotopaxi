@@ -2,9 +2,14 @@
 
 Run from a terminal or VS Code (stdlib only, Python 3.10+):
 
-    python scripts/setup_foundry.py                 # interactive
-    python scripts/setup_foundry.py --existing      # reuse a project + model
+    python scripts/setup_foundry.py                 # interactive menus (like `az` prompts)
+    python scripts/setup_foundry.py --existing      # skip the project menu; prompts for the endpoint
     python scripts/setup_foundry.py --help
+
+Interactive flow: choose sign-in (continue / browser / device code), choose a
+subscription, choose or create a Foundry project, choose or create a model
+deployment, choose or create Application Insights. Every flag below skips its
+menu, and --yes accepts defaults for automation.
 
 Steps (each is validated before the next one runs):
   1. Local tools        Python version, Azure CLI
@@ -70,6 +75,22 @@ def ask(prompt: str, default: str | None = None, args=None) -> str:
     suffix = f" [{default}]" if default else ""
     value = input(f"{prompt}{suffix}: ").strip()
     return value or (default or "")
+
+
+def choose(title: str, options: list[str], args, default: int = 0) -> int:
+    """Numbered menu in the style of `az` prompts. Returns the 0-based index."""
+    if args.yes:
+        return default
+    say(f"\n{title}")
+    for i, opt in enumerate(options, 1):
+        say(f"  {i}. {opt}")
+    while True:
+        raw = input(f"Choose 1-{len(options)} [{default + 1}]: ").strip()
+        if not raw:
+            return default
+        if raw.isdigit() and 1 <= int(raw) <= len(options):
+            return int(raw) - 1
+        say("  Enter one of the numbers above.")
 
 
 def confirm(prompt: str, default: bool, args) -> bool:
@@ -179,14 +200,25 @@ def step_login(args) -> dict:
         if proc.returncode:
             fail("Service principal login", proc.stderr.strip()[-400:], "Verify the client ID, secret and tenant")
         record("PASS", "Signed in as service principal", cid)
-    elif ok and isinstance(acct, dict) and (not args.tenant or acct.get("tenantId") == args.tenant):
-        record("PASS", "Existing az session", acct.get("user", {}).get("name", "unknown"))
     else:
-        say("No usable Azure CLI session; signing in ...")
+        usable = ok and isinstance(acct, dict) and (not args.tenant or acct.get("tenantId") == args.tenant)
+        options = ["Sign in with the browser", "Sign in with a device code (remote or headless terminal)"]
+        if usable:
+            who = acct.get("user", {}).get("name", "unknown")
+            options.insert(0, f"Continue as {who} (tenant {acct.get('tenantId', '?')})")
+        default = 1 if args.use_device_code and not usable else 0
+        pick = choose("Azure sign-in", options, args, default)
+        if usable and pick == 0:
+            record("PASS", "Existing az session", who)
+            return az("account", "show")[1]
+        use_device = options[pick].startswith("Sign in with a device code") or args.use_device_code
+        tenant = args.tenant
+        if not tenant and not args.yes:
+            tenant = ask("Tenant ID (leave blank for your default; needed for guest accounts)") or None
         cmd = [AZ, "login", "--only-show-errors", "-o", "json"]
-        if args.tenant:
-            cmd += ["--tenant", args.tenant]
-        if args.use_device_code:
+        if tenant:
+            cmd += ["--tenant", tenant]
+        if use_device:
             cmd.append("--use-device-code")
         proc = subprocess.run(cmd)  # interactive; inherit the terminal
         if proc.returncode:
@@ -207,12 +239,9 @@ def step_subscription(args) -> dict:
              "Check the tenant (--tenant) or ask an admin for access")
     choice = args.subscription
     if not choice:
-        current = next((s for s in subs if s.get("isDefault")), subs[0])
-        say("Available subscriptions:")
-        for i, s in enumerate(subs, 1):
-            say(f"  {i}. {s['name']} ({s['id']})" + ("  <- current" if s.get("isDefault") else ""))
-        raw = ask("Subscription number, name, or ID", current["id"], args)
-        choice = subs[int(raw) - 1]["id"] if raw.isdigit() and 0 < int(raw) <= len(subs) else raw
+        default = next((i for i, s in enumerate(subs) if s.get("isDefault")), 0)
+        labels = [f"{s['name']} ({s['id']})" + ("  <- current" if s.get("isDefault") else "") for s in subs]
+        choice = subs[choose("Select a subscription", labels, args, default)]["id"]
     match = next((s for s in subs if choice.lower() in (s["id"].lower(), s["name"].lower())), None)
     if not match:
         fail("Subscription", f"'{choice}' not found among enabled subscriptions", "Run: az account list -o table")
@@ -224,8 +253,13 @@ def step_subscription(args) -> dict:
         ok, state = az("provider", "show", "-n", provider, "--query", "registrationState", "-o", "tsv", parse=False)
         if ok and state == "Registered":
             record("PASS", f"Provider {provider}", "Registered")
-        elif args.existing:
+        elif args.existing or not args.yes:
             record("WARN", f"Provider {provider}", state or "unknown")
+            ok, msg = az("provider", "register", "-n", provider, "--wait", parse=False)
+            if ok:
+                record("PASS", f"Provider {provider}", "Registered now")
+            else:
+                say("       Could not register it (needs Contributor/Owner); continuing in case you only reuse resources")
         else:
             ok, msg = az("provider", "register", "-n", provider, "--wait", parse=False)
             if ok:
@@ -257,6 +291,26 @@ def step_project(args, sub: dict, account: dict) -> dict:
 
     if not oid:
         record("WARN", "Signed-in identity", "Could not read object ID; role checks will be limited")
+
+    if not args.existing and not args.name and not args.yes:
+        ok, accts = az("cognitiveservices", "account", "list", "--query",
+                       "[?kind=='AIServices'].{name:name,rg:resourceGroup,loc:location,id:id}")
+        found_projects = []
+        for a in (accts if ok and isinstance(accts, list) else []):
+            ok, names = az("rest", "--method", "get", "--url",
+                           f"https://management.azure.com{a['id']}/projects?api-version={API_VERSION}",
+                           "--query", "value[].name")
+            for n in (names if ok and isinstance(names, list) else []):
+                found_projects.append((a, n.split("/")[-1]))
+        if found_projects:
+            labels = [f"{a['name']} / {p}  ({a['rg']}, {a['loc']})" for a, p in found_projects]
+            pick = choose("Foundry project", labels + ["Create a new Foundry project"], args, len(labels))
+            if pick < len(found_projects):
+                a, p = found_projects[pick]
+                args.existing = True
+                args.project_endpoint = f"https://{a['name']}.services.ai.azure.com/api/projects/{p}"
+        else:
+            say("\nNo Foundry projects found in this subscription; a new one will be created.")
 
     if args.existing:
         endpoint = args.project_endpoint or ask(
@@ -328,17 +382,24 @@ def step_project(args, sub: dict, account: dict) -> dict:
 
 def step_model(args, cfg: dict) -> None:
     say("\n== 6. Model deployment ==")
-    model = args.model or ask("Model name to deploy/use", "gpt-4.1", args)
-    cfg["model"] = args.deployment or ask("Deployment name", model, args)
     ok, deps = az("cognitiveservices", "account", "deployment", "list", "-g", cfg["rg"], "-n", cfg["account"],
-                  "--query", "[].{n:name,m:properties.model.name}")
+                  "--query", "[].{n:name,m:properties.model.name,v:properties.model.version}")
     if not ok:
         fail("Deployment list", deps, "Needs Reader on the Foundry resource")
     existing = {d["n"] for d in deps}
+    if deps and not (args.model or args.deployment) and not args.yes:
+        labels = [f"{d['n']}  ({d['m']} {d['v']})" for d in deps]
+        pick = choose("Model deployment", labels + ["Deploy a new model"], args, 0)
+        if pick < len(deps):
+            cfg["model"] = deps[pick]["n"]
+            record("PASS", "Using existing deployment", cfg["model"])
+            return
+    model = args.model or ask("Model name to deploy (e.g. gpt-4.1)", "gpt-4.1", args)
+    cfg["model"] = args.deployment or ask("Deployment name", model, args)
     if cfg["model"] in existing:
         record("PASS", "Model deployment exists", cfg["model"])
         return
-    if args.existing and not confirm(f"Deployment '{cfg['model']}' not found. Create it?", False, args):
+    if args.existing and (args.yes or args.model or args.deployment) and not confirm(f"Deployment '{cfg['model']}' not found. Create it?", False, args):
         fail("Model deployment", f"'{cfg['model']}' not found",
              "Existing deployments: " + (", ".join(sorted(existing)) or "none"))
     version = args.model_version or ask("Model version", "2025-04-14", args)
@@ -361,6 +422,19 @@ def step_observability(args, cfg: dict) -> None:
     if args.skip_app_insights:
         record("INFO", "Application Insights", "skipped (--skip-app-insights)")
         return
+    az("extension", "add", "--name", "application-insights", "--yes", parse=False)
+    if not args.app_insights and not args.yes:
+        ok, existing_ai = az("monitor", "app-insights", "component", "list",
+                             "--query", "[].{name:name,rg:resourceGroup,loc:location,id:id}")
+        existing_ai = existing_ai if ok and isinstance(existing_ai, list) else []
+        labels = [f"{a['name']}  ({a['rg']}, {a['loc']})" for a in existing_ai]
+        pick = choose("Application Insights for traces", labels + ["Create a new Application Insights resource",
+                                                                   "Skip for now"], args, len(labels))
+        if pick == len(labels) + 1:
+            record("INFO", "Application Insights", "skipped by choice")
+            return
+        if pick < len(labels):
+            args.app_insights = existing_ai[pick]["id"]
     if args.app_insights:
         ok, ai = az("monitor", "app-insights", "component", "show", "--ids", args.app_insights)
         if not ok:
@@ -371,7 +445,6 @@ def step_observability(args, cfg: dict) -> None:
         cfg["appinsights_id"] = ai["id"]
         record("PASS", "Existing Application Insights", ai["name"])
         return
-    az("extension", "add", "--name", "application-insights", "--yes", parse=False)
     name = f"{cfg['account']}-appi"
     ok, ai = az("monitor", "app-insights", "component", "create", "-a", name, "-g", cfg["rg"], "-l", cfg["location"],
                 "--kind", "web", "--application-type", "web")

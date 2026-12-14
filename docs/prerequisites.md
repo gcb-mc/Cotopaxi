@@ -53,7 +53,7 @@ Run every following command from this folder (the one containing `scripts/` and 
 
 ### 3. Run the setup script
 
-Pick the case that matches you.
+Pick the case that matches you. The default run is interactive: like `az`, it shows numbered menus and you type a number at each one.
 
 === "Create new resources"
 
@@ -61,9 +61,15 @@ Pick the case that matches you.
     python scripts/setup_foundry.py
     ```
 
-    The script prompts for a subscription, a base name, a resource group, a region and a model.
+    At each menu choose **Create a new ...** (Foundry project, model deployment, Application Insights). The script then asks for a base name, resource group, region and model.
 
 === "Use an existing project and model"
+
+    ```bash
+    python scripts/setup_foundry.py
+    ```
+
+    At each menu pick the existing item from the list the script finds in your subscription. To skip the menus, pass the values as flags:
 
     ```bash
     python scripts/setup_foundry.py --existing \
@@ -90,11 +96,11 @@ The script runs these steps and prints `[ok]`, `[warn]` or `[FAIL]` for each che
 
 1. **Local tools:** Python version and Azure CLI.
 2. **Virtual environment:** creates `.venv` and installs `requirements-foundry.txt`, then confirms the packages import.
-3. **Azure sign-in:** reuses your `az` session, or runs `az login`.
-4. **Subscription:** choose one; required resource providers are registered if needed.
-5. **Foundry project:** creates one, or validates the endpoint you gave.
-6. **Model deployment:** deploys the model you name, or confirms it exists.
-7. **Application Insights:** creates one for traces (or uses `--app-insights`).
+3. **Azure sign-in:** choose to continue with your current `az` session, sign in with the browser, or use a device code.
+4. **Subscription:** choose one from the list; required resource providers are registered if needed.
+5. **Foundry project:** choose an existing project from the list, or create a new one.
+6. **Model deployment:** choose an existing deployment, or deploy a new model.
+7. **Application Insights:** choose an existing resource, create one for traces, or skip.
 8. **Role checks:** verifies **Azure AI User** on the Foundry resource and read access to Application Insights, and tries to grant them if missing.
 9. **Endpoint check:** calls the project from the venv and confirms your model is visible.
 10. **`.env`:** writes endpoint and model settings (no secrets).
