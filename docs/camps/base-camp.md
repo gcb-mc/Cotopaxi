@@ -43,11 +43,11 @@ New to server-side vs client-side instrumentation? Read [Server-side vs client-s
 
 ## Choose your path
 
-You can do Base Camp from the **Foundry portal** or from a **terminal / VS Code**. Hosted agents need code and a container, so some steps need a command or script on either path.
+Setup and deployment use a **terminal / VS Code**, because hosted agents need code and a container. Testing, tracing and evaluation use the **Foundry portal**. Each of those steps also has a terminal alternative.
 
 | Step | Foundry portal | Terminal / VS Code | Needs code? |
 |---|---|---|---|
-| Set up the project, model, roles | Foundry portal and Azure portal | `scripts/setup_foundry.py` | No |
+| Set up the project, model, roles | Use `scripts/setup_foundry.py` (or ask your admin for a pre-provisioned project) | `scripts/setup_foundry.py` | No |
 | Create the hosted agent | Not available in the portal | `deploy_agent.py` (or `azd`) | **Yes**: container code and a deploy command |
 | Connect Application Insights | Manage → Connections | Bicep or script | No |
 | Test the agent | Agent playground | `invoke_agent.py` | No |
@@ -59,11 +59,11 @@ You can do Base Camp from the **Foundry portal** or from a **terminal / VS Code*
 !!! warning "What a hosted agent changes versus a prompt agent"
     - **Prompt agent:** instructions, model and tools live in Foundry. You can edit and save everything in the portal, with no code.
     - **Hosted agent:** your code, tools and instructions live in a container image. The portal can *test, trace and evaluate* the agent, but creating or changing it (including the system prompt in this camp) means building an image and creating a new agent version.
-    - So a **portal-only** run of Base Camp is not possible end to end. The portal path still covers everything except one deploy command per version.
+    - So a **portal-only** run of Base Camp is not possible. Setup and one deploy command per version run in a terminal; the portal covers testing, tracing and evaluation.
 
 ## Prerequisites
 
-Complete [Prerequisites](../prerequisites.md) first (Option A: portal, or Option B: Azure CLI and VS Code with `scripts/setup_foundry.py`). You need:
+Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.py`, or ask your admin for a pre-provisioned project). You need:
 
 - Python and the `uv` package installer
 - A terminal, or VS Code with GitHub Copilot
@@ -208,7 +208,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
 
 === "Terminal / VS Code"
 
-    `setup_foundry.py` already created and linked Application Insights unless you passed `--skip-app-insights`. To check or link one, rerun it with `--existing` and `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#option-b-azure-cli-vs-code)).
+    `setup_foundry.py` already created and linked Application Insights unless you passed `--skip-app-insights`. To check or link one, rerun it with `--existing` and `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#set-up-with-the-script)).
 
     Also available as a Bicep template: `<!-- TODO: link Bicep template or script -->`.
 

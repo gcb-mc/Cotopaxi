@@ -13,7 +13,7 @@ Build a small banking agent (`bank_assistant`), run one scenario, connect Applic
 
 ### Automated baseline setup (optional)
 
-See [Prerequisites](../prerequisites.md#option-b-azure-cli-vs-code) for step-by-step instructions.
+See [Prerequisites](../prerequisites.md#set-up-with-the-script) for step-by-step instructions.
 
 `scripts/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, creates Application Insights, checks roles, installs the packages into `.venv`, and writes a `.env` file with the values below:
 
