@@ -46,6 +46,35 @@ def test_setup_stops_on_stale_lock_or_unsynchronized_environment(monkeypatch, tm
     assert run.call_count == 1
 
 
+def test_subscription_choice_can_be_reselected_before_anything_changes(monkeypatch):
+    subs = [{"id": "sub-a", "name": "Wrong", "isDefault": True}, {"id": "sub-b", "name": "Right"}]
+    calls = []
+
+    def fake_az(*args, **kwargs):
+        calls.append(args)
+        if args[:2] == ("account", "list"):
+            return True, subs
+        if args[:2] == ("provider", "show"):
+            return True, "Registered"
+        return True, ""
+
+    picks, answers = iter([0, 1]), iter([False, True])
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "choose", lambda *a, **k: next(picks))
+    monkeypatch.setattr(setup_foundry, "confirm", lambda *a, **k: next(answers))
+    args = SimpleNamespace(subscription=None, yes=False, existing=False)
+    assert setup_foundry.step_subscription(args)["id"] == "sub-b"
+    assert [c for c in calls if c[:2] == ("account", "set")] == [("account", "set", "--subscription", "sub-b")]
+
+
+def test_subscription_flag_skips_confirmation(monkeypatch):
+    subs = [{"id": "sub-a", "name": "Only"}]
+    monkeypatch.setattr(setup_foundry, "az", lambda *a, **k: (True, subs if a[:2] == ("account", "list") else "Registered"))
+    monkeypatch.setattr(setup_foundry, "confirm", Mock(side_effect=AssertionError("must not prompt")))
+    args = SimpleNamespace(subscription="Only", yes=False, existing=False)
+    assert setup_foundry.step_subscription(args)["id"] == "sub-a"
+
+
 def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     run = Mock(return_value=SimpleNamespace(returncode=0))
     monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")

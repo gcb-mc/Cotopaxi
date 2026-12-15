@@ -242,13 +242,18 @@ def step_subscription(args) -> dict:
         fail("Subscriptions", "No enabled subscriptions visible to this identity",
              "Check the tenant (--tenant) or ask an admin for access")
     choice = args.subscription
-    if not choice:
-        default = next((i for i, s in enumerate(subs) if s.get("isDefault")), 0)
-        labels = [f"{s['name']} ({s['id']})" + ("  <- current" if s.get("isDefault") else "") for s in subs]
-        choice = subs[choose("Select a subscription", labels, args, default)]["id"]
-    match = next((s for s in subs if choice.lower() in (s["id"].lower(), s["name"].lower())), None)
-    if not match:
-        fail("Subscription", f"'{choice}' not found among enabled subscriptions", "Run: az account list -o table")
+    while True:
+        if not choice:
+            default = next((i for i, s in enumerate(subs) if s.get("isDefault")), 0)
+            labels = [f"{s['name']} ({s['id']})" + ("  <- current" if s.get("isDefault") else "") for s in subs]
+            choice = subs[choose("Select a subscription", labels, args, default)]["id"]
+        match = next((s for s in subs if choice.lower() in (s["id"].lower(), s["name"].lower())), None)
+        if not match:
+            fail("Subscription", f"'{choice}' not found among enabled subscriptions", "Run: az account list -o table")
+        # Nothing is changed until the choice is confirmed: az account set and provider registration come after.
+        if args.subscription or confirm(f"Use subscription {match['name']} ({match['id']})?", True, args):
+            break
+        choice = None
     ok, msg = az("account", "set", "--subscription", match["id"], parse=False)
     if not ok:
         fail("Subscription", msg)
