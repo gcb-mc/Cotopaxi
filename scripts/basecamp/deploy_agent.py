@@ -1,7 +1,7 @@
 """Build the hosted agent image in ACR and register a new agent version (Waypoints 1 and 4).
 
-    python scripts/basecamp/deploy_agent.py --registry <acr-name>
-    python scripts/basecamp/deploy_agent.py --registry <acr-name> --variant fixed
+    uv run --locked python scripts/basecamp/deploy_agent.py --registry <acr-name>
+    uv run --locked python scripts/basecamp/deploy_agent.py --registry <acr-name> --variant fixed
 
 Needs: Azure CLI login, an Azure Container Registry you can push to, and the
 Foundry Project Manager role on the project. The project's managed identity also needs
@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from _common import AGENT_NAME, ROOT, load_env, need, project_client
 
@@ -25,9 +26,9 @@ def build_image(registry: str, tag: str) -> str:
         sys.exit("Azure CLI (az) not found. Install it, then run: az login")
     image = f"{registry}.azurecr.io/{AGENT_NAME}:{tag}"
     cmd = [az, "acr", "build", "--registry", registry, "--image", f"{AGENT_NAME}:{tag}",
-           str(ROOT / "agent-definition")]
+           "--platform", "linux/amd64", "--file", str(Path("agent-definition") / "Dockerfile"), str(ROOT)]
     print("Building image in ACR (no local Docker needed)...")
-    if subprocess.run(cmd).returncode != 0:
+    if subprocess.run(cmd, cwd=ROOT).returncode != 0:
         sys.exit("Image build failed. Check the registry name and your permissions.")
     return image
 

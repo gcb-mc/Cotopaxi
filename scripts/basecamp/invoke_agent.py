@@ -1,7 +1,7 @@
 """Send a scenario to the deployed hosted agent and print the reply (Waypoints 1, 3 and 5).
 
-    python scripts/basecamp/invoke_agent.py "User: Michelle C. What is my current balance?"
-    python scripts/basecamp/invoke_agent.py --scenario inactive
+    uv run --locked python scripts/basecamp/invoke_agent.py "User: Michelle C. What is my current balance?"
+    uv run --locked python scripts/basecamp/invoke_agent.py --scenario inactive
 
 Prints the reply and saves it to outputs/last_reply.json for the regression check.
 """
@@ -20,7 +20,7 @@ SCENARIOS = {
 
 
 def ask(prompt: str) -> str:
-    client = project_client().get_openai_client(agent_name=AGENT_NAME)
+    client = project_client(allow_preview=True).get_openai_client(agent_name=AGENT_NAME)
     response = client.responses.create(model=need("MODEL_DEPLOYMENT_NAME"), input=prompt)
     return response.output_text
 

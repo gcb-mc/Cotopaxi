@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!uv.lock
+!.python-version
+!agent-definition/
+!agent-definition/Dockerfile
+!agent-definition/pyproject.toml
+!agent-definition/src/
+!agent-definition/src/**
+**/__pycache__/
+**/*.pyc
+**/.venv*/
+**/.env*
+**/plan.md

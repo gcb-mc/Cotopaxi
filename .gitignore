@@ -1,4 +1,13 @@
 .venv/
+.venv*/
+plan.md
+.uv-cache/
+.pytest_cache/
+.env.*
+!.env.example
+*.egg-info/
+dist/
+build/
 site/
 __pycache__/
 .cache/

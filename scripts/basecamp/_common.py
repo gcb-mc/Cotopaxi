@@ -30,7 +30,7 @@ def credential():
     return AzureCliCredential(tenant_id=os.environ.get("AZURE_TENANT_ID") or None)
 
 
-def project_client():
+def project_client(*, allow_preview: bool = False):
     from azure.ai.projects import AIProjectClient
 
-    return AIProjectClient(endpoint=need("PROJECT_ENDPOINT"), credential=credential())
+    return AIProjectClient(endpoint=need("PROJECT_ENDPOINT"), credential=credential(), allow_preview=allow_preview)
