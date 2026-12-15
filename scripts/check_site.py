@@ -1,5 +1,6 @@
-"""Check generated HTML links, anchors, assets and byte-exact downloads."""
+"""Check generated HTML links, anchors, assets, navigation and page banners."""
 
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -7,6 +8,19 @@ from urllib.parse import unquote, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 BASE = "https://gcb-mc.github.io/Cotopaxi/"
+BANNER_PAGES = {
+    "index.html": "expedition-home",
+    "prerequisites/index.html": "expedition-page",
+    "camps/base-camp/index.html": "expedition-page",
+}
+
+
+@dataclass
+class Banner:
+    classes: set[str]
+    eyebrow: str = ""
+    summary: str = ""
+    heading: str = ""
 
 
 class Page(HTMLParser):
@@ -20,9 +34,31 @@ class Page(HTMLParser):
         self.footer_links = []
         self.footer_text = ""
         self.in_footer = False
+        self.banners = []
+        self.article_h1_count = 0
+        self.in_article = False
+        self.banner_depth = 0
+        self.banner_text = None
+        self.in_banner_heading = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        classes = set(attrs.get("class", "").split())
+        if tag == "article":
+            self.in_article = True
+        if tag == "h1" and self.in_article:
+            self.article_h1_count += 1
+        if tag == "div" and self.in_article:
+            if self.banner_depth:
+                self.banner_depth += 1
+            elif "expedition" in classes:
+                self.banners.append(Banner(classes))
+                self.banner_depth = 1
+        if self.banner_depth:
+            if tag == "p":
+                self.banner_text = "eyebrow" if "eyebrow" in classes else "summary"
+            if tag == "h2":
+                self.in_banner_heading = True
         if tag == "header":
             self.in_header = True
         if tag == "a" and self.in_header and attrs.get("href"):
@@ -38,12 +74,26 @@ class Page(HTMLParser):
                 self.links.append(attrs[attribute])
 
     def handle_data(self, data):
+        if self.banner_depth:
+            banner = self.banners[-1]
+            if self.banner_text:
+                setattr(banner, self.banner_text, getattr(banner, self.banner_text) + data)
+            if self.in_banner_heading:
+                banner.heading += data
         if self.header_link is not None:
             self.header_link[1] += data
         if self.in_footer:
             self.footer_text += data
 
     def handle_endtag(self, tag):
+        if tag == "p":
+            self.banner_text = None
+        if tag == "h2":
+            self.in_banner_heading = False
+        if tag == "div" and self.banner_depth:
+            self.banner_depth -= 1
+        if tag == "article":
+            self.in_article = False
         if tag == "a" and self.header_link is not None:
             href, text = self.header_link
             self.header_links.append((href, " ".join(text.split())))
@@ -52,6 +102,27 @@ class Page(HTMLParser):
             self.in_header = False
         if tag == "footer":
             self.in_footer = False
+
+
+def check_banners(relative, page):
+    variant = BANNER_PAGES.get(relative)
+    if variant is None:
+        return []
+    errors = []
+    if page.article_h1_count != 1:
+        errors.append(f"{relative}: expected one article page title")
+    if len(page.banners) != 1:
+        errors.append(f"{relative}: expected one page-content banner")
+    else:
+        banner = page.banners[0]
+        variants = banner.classes & {"expedition-home", "expedition-page"}
+        if variants != {variant}:
+            errors.append(f"{relative}: incorrect page-content banner variant")
+        if not banner.eyebrow.strip() or not banner.summary.strip():
+            errors.append(f"{relative}: page-content banner needs an eyebrow and summary")
+        if variant == "expedition-home" and not banner.heading.strip():
+            errors.append(f"{relative}: Home hero needs its descriptive heading")
+    return errors
 
 
 def main():
@@ -63,6 +134,9 @@ def main():
     if not pages:
         raise ValueError("Build site before checking links")
     errors = []
+    for relative in BANNER_PAGES:
+        if (SITE / relative).resolve() not in pages:
+            errors.append(f"{relative}: missing required banner page")
     checked = 0
     topbar = {
         "Prerequisites": "prerequisites/",
@@ -72,6 +146,7 @@ def main():
     }
     for path, page in pages.items():
         relative = path.relative_to(SITE.resolve()).as_posix()
+        errors.extend(check_banners(relative, page))
         if (
             "Questions or issues? Open an issue on GitHub."
             not in " ".join(page.footer_text.split())

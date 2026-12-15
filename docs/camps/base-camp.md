@@ -1,6 +1,10 @@
 # Base Camp: observability fundamentals and Foundry starter kit
 
+<div class="expedition expedition-page" markdown>
+<p class="eyebrow">Observability fundamentals</p>
+
 Learn what observability means for agents, see an invisible production failure, analyze it, and apply a fix to reach a governed, evaluated, observable agent. This is a beginner-friendly Microsoft workshop.
+</div>
 
 Base Camp is the first stop. It introduces the loop you will use throughout the series:
 
@@ -77,19 +81,23 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
 
 ### Get the workshop code
 
-```powershell
-git clone https://github.com/gcb-mc/Cotopaxi.git
-cd Cotopaxi
-uv sync --locked
-uv run --locked python .\scripts\setup_foundry.py
-```
+=== "Windows (PowerShell)"
 
-```bash
-# macOS / Linux
-git clone https://github.com/gcb-mc/Cotopaxi.git && cd Cotopaxi
-uv sync --locked
-uv run --locked python scripts/setup_foundry.py
-```
+    ```powershell
+    git clone https://github.com/gcb-mc/Cotopaxi.git
+    cd Cotopaxi
+    uv sync --locked
+    uv run --locked python .\scripts\setup_foundry.py
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    git clone https://github.com/gcb-mc/Cotopaxi.git
+    cd Cotopaxi
+    uv sync --locked
+    uv run --locked python scripts/setup_foundry.py
+    ```
 
 📷 **IMAGE:** terminal showing the setup script summary (all PASS).
 
@@ -149,9 +157,17 @@ Robert H.,   Checking, 09527138,  2765, active
 
 === "Terminal / VS Code"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\deploy_agent.py --registry <your-acr-name>
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>"
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>"
+        ```
 
     The script builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
 
@@ -182,9 +198,17 @@ User: Michelle C. What is my current balance?
 
 === "Terminal / VS Code"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/invoke_agent.py --scenario balance
+        ```
 
     📄 **SAMPLE OUTPUT:**
 
@@ -238,9 +262,17 @@ Run the same scenario again, then check Foundry and Application Insights.
 
 === "Terminal / VS Code"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/invoke_agent.py --scenario balance
+        ```
 
     Then in the Azure portal open your Application Insights resource → **Investigate → Transaction search**, or run this in Logs:
 
@@ -282,9 +314,17 @@ Then pick **one** method to explore the traces visually.
 
 === "Method 1: Python script and local HTML file"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id <log-analytics-workspace-id>
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+        ```
 
     Opens `outputs/dashboard.html` with span counts, p50 / p95 latency and the latest regression results. Adjust the KQL if your span names differ.
 
@@ -310,9 +350,17 @@ Goal: reproduce the **invisible failure** and score it.
 User: Daniel M. What is my current balance?
 ```
 
-```powershell
-uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv run --locked python scripts/basecamp/invoke_agent.py --scenario inactive
+    ```
 
 📄 **SAMPLE OUTPUT:** reply that gives the balance with no inactive notice.
 
@@ -338,9 +386,17 @@ uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
 
 === "Terminal / VS Code"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\regression_check.py
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\regression_check.py
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/regression_check.py
+        ```
 
     The script checks the replies against two rules (inactive account must say so; active account must give the balance). It exits non-zero on a failure, so it works as a CI gate.
 
@@ -398,9 +454,17 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 
 === "Terminal / VS Code"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\deploy_agent.py --registry <your-acr-name> --variant fixed
-    ```
+    === "Windows (PowerShell)"
+
+        ```powershell
+        uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>" --variant fixed
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>" --variant fixed
+        ```
 
     📄 **SAMPLE OUTPUT:**
 
@@ -416,11 +480,21 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 2. Confirm the difference in **output**, **telemetry** and **evaluation result**.
 3. Update the dashboard to see the latest results.
 
-```powershell
-uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
-uv run --locked python .\scripts\basecamp\regression_check.py
-uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id <log-analytics-workspace-id>
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
+    uv run --locked python .\scripts\basecamp\regression_check.py
+    uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv run --locked python scripts/basecamp/invoke_agent.py --scenario inactive
+    uv run --locked python scripts/basecamp/regression_check.py
+    uv run --locked python scripts/basecamp/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+    ```
 
 📄 **SAMPLE OUTPUT:** reply that now mentions the account is inactive.
 
