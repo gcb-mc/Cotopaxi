@@ -75,6 +75,34 @@ def test_subscription_flag_skips_confirmation(monkeypatch):
     assert setup_foundry.step_subscription(args)["id"] == "sub-a"
 
 
+def test_app_insights_found_without_cli_extension(monkeypatch):
+    found = [{"name": "other", "rg": "rg-b", "loc": "eastus", "id": "/other"},
+             {"name": "mine", "rg": "RG-A", "loc": "eastus", "id": "/mine"}]
+    shown = {"id": "/mine", "name": "mine"}
+    labels = {}
+
+    def fake_az(*a, **k):
+        if a[:2] == ("extension", "add"):
+            return False, "download blocked"
+        if a[:2] == ("resource", "list"):
+            return True, list(found)
+        if a[:2] == ("resource", "show"):
+            return True, shown
+        raise AssertionError(f"extension command used: {a}")
+
+    def fake_choose(prompt, options, args, count):
+        labels["options"] = options
+        return 0
+
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "choose", fake_choose)
+    cfg = {"rg": "rg-a", "account": "acct", "location": "eastus"}
+    args = SimpleNamespace(skip_app_insights=False, app_insights=None, yes=False)
+    setup_foundry.step_observability(args, cfg)
+    assert labels["options"][0].startswith("mine")
+    assert cfg["appinsights_id"] == "/mine"
+
+
 def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     run = Mock(return_value=SimpleNamespace(returncode=0))
     monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")

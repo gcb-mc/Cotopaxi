@@ -431,11 +431,18 @@ def step_observability(args, cfg: dict) -> None:
     if args.skip_app_insights:
         record("INFO", "Application Insights", "skipped (--skip-app-insights)")
         return
-    az("extension", "add", "--name", "application-insights", "--yes", parse=False)
+    ok, err = az("extension", "add", "--name", "application-insights", "--yes", parse=False)
+    if not ok:
+        record("WARN", "az application-insights extension", f"Not installed ({err[-200:]}); "
+               "listing uses core commands, but creating a new resource needs it")
     if not args.app_insights and not args.yes:
-        ok, existing_ai = az("monitor", "app-insights", "component", "list",
+        # Core resource listing needs no extension, so a missing extension cannot hide existing resources.
+        ok, existing_ai = az("resource", "list", "--resource-type", "microsoft.insights/components",
                              "--query", "[].{name:name,rg:resourceGroup,loc:location,id:id}")
+        if not ok:
+            record("WARN", "Application Insights list", f"Could not list resources ({str(existing_ai)[-200:]})")
         existing_ai = existing_ai if ok and isinstance(existing_ai, list) else []
+        existing_ai.sort(key=lambda a: (a["rg"].lower() != cfg["rg"].lower(), a["name"].lower()))
         labels = [f"{a['name']}  ({a['rg']}, {a['loc']})" for a in existing_ai]
         pick = choose("Application Insights for traces", labels + ["Create a new Application Insights resource",
                                                                    "Skip for now"], args, len(labels))
@@ -445,12 +452,13 @@ def step_observability(args, cfg: dict) -> None:
         if pick < len(labels):
             args.app_insights = existing_ai[pick]["id"]
     if args.app_insights:
-        ok, ai = az("monitor", "app-insights", "component", "show", "--ids", args.app_insights)
+        ok, ai = az("resource", "show", "--ids", args.app_insights)
         if not ok:
-            ok, ai = az("monitor", "app-insights", "component", "show", "-a", args.app_insights, "-g", cfg["rg"])
+            ok, ai = az("resource", "show", "-g", cfg["rg"], "-n", args.app_insights,
+                        "--resource-type", "microsoft.insights/components")
         if not ok:
-            fail("Application Insights", "Could not read the resource you specified",
-                 "Pass the full resource ID, or add the extension: az extension add --name application-insights")
+            fail("Application Insights", f"Could not read the resource you specified ({str(ai)[-200:]})",
+                 "Pass the full resource ID, or check you are in the right subscription")
         cfg["appinsights_id"] = ai["id"]
         record("PASS", "Existing Application Insights", ai["name"])
         return
