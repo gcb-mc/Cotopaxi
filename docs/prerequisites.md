@@ -1,6 +1,10 @@
 # Prerequisites
 
+<div class="expedition expedition-page" markdown>
+<p class="eyebrow">Workshop setup</p>
+
 Use **uv** to install the locked Python environment, then run one Azure setup script. The script creates or validates the Foundry project and model deployment, selects or creates Application Insights, checks roles, and writes local configuration. Connect Application Insights to the project in the Foundry portal if it is not already connected. Deploy the hosted agent from a terminal, then use the portal to test, trace and evaluate it.
+</div>
 
 ## What you need
 
@@ -43,10 +47,19 @@ Inspect the installer first if required by your organization. Reopen your termin
 
 ### 2. Get the repository
 
-```powershell
-git clone https://github.com/gcb-mc/Cotopaxi.git
-Set-Location Cotopaxi
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    git clone https://github.com/gcb-mc/Cotopaxi.git
+    Set-Location Cotopaxi
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    git clone https://github.com/gcb-mc/Cotopaxi.git
+    cd Cotopaxi
+    ```
 
 Skip cloning if you already have the checkout. Run all following commands from its root, containing `pyproject.toml`, `uv.lock`, and `scripts`.
 
@@ -85,23 +98,47 @@ The repository uses the explicitly selected public Microsoft package-feed proxy 
 
 First inspect the options without touching Azure:
 
-```powershell
-uv run --locked python .\scripts\setup_foundry.py --help
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run --locked python .\scripts\setup_foundry.py --help
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv run --locked python scripts/setup_foundry.py --help
+    ```
 
 Then start interactive setup:
 
-```powershell
-uv run --locked python .\scripts\setup_foundry.py
-```
+=== "Windows (PowerShell)"
 
-On macOS/Linux, use `scripts/setup_foundry.py` for the script path. At each menu choose an existing item or deliberately create a new one. **Creating resources can incur charges.**
+    ```powershell
+    uv run --locked python .\scripts\setup_foundry.py
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv run --locked python scripts/setup_foundry.py
+    ```
+
+At each menu choose an existing item or deliberately create a new one. **Creating resources can incur charges.**
 
 To select an existing project explicitly:
 
-```powershell
-uv run --locked python .\scripts\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv run --locked python .\scripts\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv run --locked python scripts/setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    ```
 
 Select the existing model deployment at the menu. `--model` names a model to deploy; `--deployment` names the deployment. Do not confuse the two.
 
@@ -125,11 +162,19 @@ Review every `[warn]` and `[FAIL]`. New role assignments may take time to propag
 
 After you choose a subscription, setup asks **`Use subscription <name> (<id>)? [Y/n]`**. Answer `n` to pick again. Nothing changes until you confirm: `az account set` and provider registration come after that prompt. Passing `--subscription` or `--yes` skips the prompt. If you notice a wrong choice later, see [I chose the wrong subscription](#i-chose-the-wrong-subscription).
 
-Immediately after setup, check its exit code in PowerShell:
+Immediately after setup, check its exit code before running another command:
 
-```powershell
-$LASTEXITCODE
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $LASTEXITCODE
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    echo $?
+    ```
 
 Expect `0`. Verify local dependencies without calling Azure:
 
@@ -138,7 +183,19 @@ uv run --locked pytest
 uv sync --locked --check
 ```
 
-To inspect dependency compatibility directly, target the selected interpreter explicitly, for example `uv pip check --python .\.venv-uv\Scripts\python.exe` for the migration environment.
+To inspect dependency compatibility directly, target the selected interpreter explicitly. For the migration environment:
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    uv pip check --python .\.venv-uv\Scripts\python.exe
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    uv pip check --python .venv-uv/bin/python
+    ```
 
 In VS Code, use **Python: Select Interpreter** and choose the project environment (`.venv` or your custom path). Activation is optional. Continue with [Base Camp](camps/base-camp.md) or the separate [prompt-agent tracing guide](guides/foundry-agent-tracing.md).
 
@@ -168,11 +225,19 @@ In VS Code, use **Python: Select Interpreter** and choose the project environmen
 - **At the confirmation prompt:** answer `n` and pick again. Nothing has changed yet.
 - **Before a project or resources are created:** press `Ctrl+C` and rerun with the right subscription. Choosing a subscription ran `az account set`, which changes your Azure CLI default subscription globally, and registered three resource providers on it. Registration is harmless; leave it.
 
-  ```powershell
-  uv run --locked python .\scripts\setup_foundry.py --skip-install --subscription "<name-or-id>"
-  ```
+    === "Windows (PowerShell)"
 
-  Add `--venv <path>` if you use a non-default environment. On the sign-in menu, choose "Continue as ..." to reuse your session.
+        ```powershell
+        uv run --locked python .\scripts\setup_foundry.py --skip-install --subscription "<name-or-id>"
+        ```
+
+    === "macOS / Linux"
+
+        ```bash
+        uv run --locked python scripts/setup_foundry.py --skip-install --subscription "<name-or-id>"
+        ```
+
+    Add `--venv <path>` if you use a non-default environment. On the sign-in menu, choose "Continue as ..." to reuse your session.
 - **After setup created a project, resource group or model deployment in the wrong subscription:** those resources still exist and can incur charges. Setup never deletes anything. Review them in the Azure portal and delete them yourself, then rerun with `--subscription`. When it asks whether to overwrite `.env`, answer yes on the run that used the right subscription.
 - **If a project already exists in the right subscription:** reuse it with `--existing --subscription "<name-or-id>" --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"`.
 
@@ -208,13 +273,33 @@ This continues into Azure sign-in/resource selection. The skip option checks the
 
 ## Preview this site locally (authors only)
 
-After a locked sync of the docs project (a separate environment and lock from the labs; clear `UV_PROJECT_ENVIRONMENT` first if you set it for the labs):
+The docs project has a separate environment and lock from the labs. Clear a
+lab environment override before syncing or running docs commands:
 
-```powershell
-uv sync --locked --project docs-site
-uv run --locked --project docs-site mkdocs build --strict
-uv run --locked --project docs-site python .\scripts\check_site.py
-uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
-```
+=== "Windows (PowerShell)"
+
+    ```powershell
+    Remove-Item Env:UV_PROJECT_ENVIRONMENT -ErrorAction SilentlyContinue
+    uv sync --locked --project docs-site
+    if ($LASTEXITCODE -ne 0) { throw "Docs environment sync failed" }
+    uv run --locked --project docs-site mkdocs build --strict
+    if ($LASTEXITCODE -ne 0) { throw "Site build failed" }
+    uv run --locked --project docs-site python .\scripts\check_site.py
+    if ($LASTEXITCODE -ne 0) { throw "Site checker failed" }
+    uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    unset UV_PROJECT_ENVIRONMENT
+    uv sync --locked --project docs-site &&
+    uv run --locked --project docs-site mkdocs build --strict &&
+    uv run --locked --project docs-site python scripts/check_site.py &&
+    uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+    ```
 
 Use a Git clone (the theme reads history), then open [http://127.0.0.1:8000/Cotopaxi/](http://127.0.0.1:8000/Cotopaxi/). See [dependency maintenance](compatibility.md#maintaining-dependencies) to add/update packages or reproduce CI.
+
+Restore the lab environment setting before returning to lab work in the same
+terminal. Stop the preview with `Ctrl+C` when finished.

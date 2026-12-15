@@ -2,7 +2,7 @@
 title: Cotopaxi
 ---
 
-<div class="expedition" markdown>
+<div class="expedition expedition-home" markdown>
 <p class="eyebrow">An evidence-first expedition</p>
 
 ## Better agent decisions start with better evidence.

@@ -11,15 +11,24 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .expedition h1, .expedition h2, .expedition p { color: #fff9ee; }
 .expedition a { color: #ffe0ad; text-decoration: underline; }
 .expedition .eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
+.expedition-page { padding: clamp(1rem, 3vw, 2rem); }
 .route { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
 .route > div { border: 1px solid #8a9696; border-radius: .75rem; padding: 1rem; }
 .route a { text-decoration: underline; }
 table { display: block; max-width: 100%; overflow-x: auto; }
 pre { max-width: 100%; overflow-x: auto; }
+.tabbed-set { position: relative; }
+article .tabbed-set > input[type="radio"] {
+  display: block; position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: 0; clip-path: inset(50%); overflow: hidden;
+}
+.tabbed-set > input[type="radio"]:focus-visible + label {
+  outline: 3px solid #d45d2f; outline-offset: 4px;
+}
 #page-header { flex-wrap: wrap; gap: .75rem; }
-#page-header > h1 { flex-basis: 100%; overflow-wrap: normal; }
+article #page-header > h1 { flex-basis: 100%; overflow-wrap: normal; word-break: normal; }
 [data-slot="sidebar-menu-button"] { height: auto; min-height: 30px; width: 100%; line-height: 1.4; }
 @media (max-width: 640px) {
-  #page-header > h1 { font-size: 1.8rem; }
+  article #page-header > h1 { font-size: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
