@@ -55,7 +55,7 @@ Everything in steps 2-8 happens inside Foundry, so Foundry can record it with no
 
 ## Client-side tracing, step by step
 
-**Setup (once):** add OpenTelemetry to *your* code and point it at the same Application Insights resource (for Python, the `azure-monitor-opentelemetry` package, which `requirements-foundry.txt` already installs).
+**Setup (once):** add OpenTelemetry to *your* code and point it at the same Application Insights resource (for Python, the `azure-monitor-opentelemetry` package, already included by `uv sync --locked`). Do not add a second exporter to the hosted agent: its protocol library owns the telemetry pipeline.
 
 ```text
 1. Your app           starts a span (trace ID created) for "handle customer request"

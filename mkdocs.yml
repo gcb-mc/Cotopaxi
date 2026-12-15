@@ -48,5 +48,6 @@ nav:
       - Server-side vs client-side tracing: guides/server-vs-client-tracing.md
   - Resources:
       - Official references: resources/references.md
+      - Python and SDK compatibility: compatibility.md
       - Contributing: resources/contributing.md
       - Attribution and license: resources/attribution.md

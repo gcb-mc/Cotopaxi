@@ -1,193 +1,220 @@
 # Prerequisites
 
-Run one setup script, then do everything else from the Foundry portal. The script creates or validates the Foundry project, model deployment and Application Insights, installs your Python packages, and checks roles. You then deploy the agent from a terminal and use the Foundry portal to test, trace and evaluate it.
+Use **uv** to install the locked Python environment, then run one Azure setup script. The script creates or validates the Foundry project and model deployment, selects or creates Application Insights, checks roles, and writes local configuration. Connect Application Insights to the project in the Foundry portal if it is not already connected. Deploy the hosted agent from a terminal, then use the portal to test, trace and evaluate it.
 
 ## What you need
 
-- An Azure subscription where you can create resources (**Contributor** or **Owner**), or an existing Foundry project where you have **Azure AI User**.
-- Permission to read Application Insights (for example **Log Analytics Reader**) to view traces.
+- An Azure subscription where you can create resources, or an existing Foundry project with the necessary data-plane permissions.
+- Read access to the connected Application Insights/Log Analytics workspace for traces.
+- Permission to create role assignments if setup needs to grant missing roles; Contributor alone does not grant that permission.
 - Synthetic data only. Never use real customer data.
 
 !!! tip "Ask your admin"
-    In many financial services tenants a platform or security team controls subscriptions and roles. If you can't create resources yourself, ask them for either:
+    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, deployed chat model, connected Application Insights, and the required project/telemetry roles. Hosted-agent deployment also needs registry access and additional roles described in [Base Camp](camps/base-camp.md#prerequisites). Reusing resources does not make the setup script read-only: it can register providers and attempt role assignments.
 
-    - **A pre-provisioned project:** a Foundry project with a deployed chat model and an Application Insights resource connected. Run the script with the **existing project** option and give it the project endpoint and model deployment name.
-    - **These roles:** **Contributor** on the resource group (to create resources), **Azure AI User** on the Foundry resource, and **Log Analytics Reader** on the Application Insights workspace.
 ## Set up with the script
-
-The setup script installs your Python packages into a local `.venv`, signs you in, creates or validates the Foundry project and model, and checks roles. Each step is validated before the next runs, and a failure stops with a suggested fix.
 
 ### 1. Install the tools
 
 | Tool | Verify |
 |---|---|
 | [Git](https://git-scm.com/downloads) | `git --version` |
-| [Python 3.10+](https://www.python.org/downloads/) | `python --version` (on Windows, `py -3 --version`) |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/), version **0.11.19** | `uv --version` |
 | [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | `az version` |
-| [VS Code](https://code.visualstudio.com/) (recommended) | Open the integrated terminal with **Ctrl+`** |
+| [VS Code](https://code.visualstudio.com/) (recommended) | Open an integrated PowerShell terminal |
 
-Reopen your terminal after installing.
+uv manages **Python 3.12**, matching `.python-version`, CI and the container. A separate system Python installation is not required. Do not select the newest Python automatically. See [SDK compatibility and dependency maintenance](compatibility.md) for the verified versions and preview boundaries.
 
-### 2. Get the repository
-
-```bash
-git clone https://github.com/gcb-mc/Cotopaxi.git
-cd Cotopaxi
-```
-
-Run every following command from this folder (the one containing `scripts/` and `requirements-foundry.txt`).
-
-### 3. Run the setup script
-
-Pick the case that matches you. The default run is interactive: like `az`, it shows numbered menus and you type a number at each one.
-
-=== "Create new resources"
-
-    ```bash
-    python scripts/setup_foundry.py
-    ```
-
-    At each menu choose **Create a new ...** (Foundry project, model deployment, Application Insights). The script then asks for a base name, resource group, region and model.
-
-=== "Use an existing project and model"
-
-    ```bash
-    python scripts/setup_foundry.py
-    ```
-
-    At each menu pick the existing item from the list the script finds in your subscription. To skip the menus, pass the values as flags:
-
-    ```bash
-    python scripts/setup_foundry.py --existing \
-      --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>" \
-      --model <deployment-name>
-    ```
-
-    Copy the endpoint from the Foundry portal project **Overview**. PowerShell: use a backtick `` ` `` instead of `\` for line continuation, or put it on one line.
-
-Useful options (run `python scripts/setup_foundry.py --help` for all):
-
-| Option | Use when |
-|---|---|
-| `--tenant <tenant-id>` | You are a guest in the resource's tenant |
-| `--use-device-code` | Browser sign-in is not possible (remote or headless terminal) |
-| `--subscription <name-or-id>` | Skip the subscription prompt |
-| `--service-principal` | Sign in with `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` and `--tenant` from environment variables; never put the secret on the command line |
-| `--skip-app-insights` | You will create Application Insights yourself |
-| `--yes` | Non-interactive; accept defaults |
-
-### 4. Follow the prompts
-
-The script runs these steps and prints `[ok]`, `[warn]` or `[FAIL]` for each check:
-
-1. **Local tools:** Python version and Azure CLI.
-2. **Virtual environment:** creates `.venv` and installs `requirements-foundry.txt`, then confirms the packages import.
-3. **Azure sign-in:** choose to continue with your current `az` session, sign in with the browser, or use a device code.
-4. **Subscription:** choose one from the list; required resource providers are registered if needed.
-5. **Foundry project:** choose an existing project from the list, or create a new one.
-6. **Model deployment:** choose an existing deployment, or deploy a new model.
-7. **Application Insights:** choose an existing resource, create one for traces, or skip.
-8. **Role checks:** verifies **Azure AI User** on the Foundry resource and read access to Application Insights, and tries to grant them if missing.
-9. **Endpoint check:** calls the project from the venv and confirms your model is visible.
-10. **`.env`:** writes endpoint and model settings (no secrets).
-
-📄 **SAMPLE OUTPUT:**
-
-```text
-<paste the setup script summary here>
-```
-
-New role assignments can take a few minutes to take effect; the script waits and retries.
-
-### 5. Activate the environment and open VS Code
+Install the pinned uv release using Astral's official installer:
 
 === "Windows (PowerShell)"
 
     ```powershell
-    .\.venv\Scripts\Activate.ps1
-    code .
+    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.11.19/install.ps1 | iex"
     ```
-
-    If activation is blocked, skip it and run tools as `.\.venv\Scripts\python`.
 
 === "macOS / Linux"
 
     ```bash
-    source .venv/bin/activate
-    code .
+    curl -LsSf https://astral.sh/uv/0.11.19/install.sh | sh
     ```
 
-In VS Code, run **Python: Select Interpreter** and choose the `.venv` interpreter.
+Inspect the installer first if required by your organization. Reopen your terminal after installation.
 
-Continue with [Base Camp](camps/base-camp.md) (or the [tracing guide](guides/foundry-agent-tracing.md)). Deploy from the terminal, then use the Foundry portal to test, trace and evaluate. The guide's scripts read `PROJECT_ENDPOINT` and `MODEL_DEPLOYMENT_NAME` from the environment; load them from `.env` or export them.
+### 2. Get the repository
+
+```powershell
+git clone https://github.com/gcb-mc/Cotopaxi.git
+Set-Location Cotopaxi
+```
+
+Skip cloning if you already have the checkout. Run all following commands from its root, containing `pyproject.toml`, `uv.lock`, and `scripts`.
+
+**Migrating an existing checkout:** preserve your old virtual environments. Before syncing, select an unused environment path; repeat this setting in each new terminal, and select the same interpreter in VS Code:
+
+=== "Windows (PowerShell)"
+
+    ```powershell
+    $env:UV_PROJECT_ENVIRONMENT = ".venv-uv"
+    ```
+
+=== "macOS / Linux"
+
+    ```bash
+    export UV_PROJECT_ENVIRONMENT=.venv-uv
+    ```
+
+A clean checkout can use uv's default `.venv`. Activating an unrelated environment is unnecessary; `uv run` selects the project environment.
+
+### 3. Recreate the locked environment
+
+On Windows ARM64, follow the [x64 interpreter instructions](#windows-arm64-pandas-or-aiohttp-build-errors) before this step.
+
+```powershell
+uv python install
+uv lock --check
+uv sync --locked
+uv run --locked python -c "import sys, sysconfig; print(sys.version); print(sysconfig.get_platform())"
+```
+
+The shared workspace installs the local tools, hosted-agent package, and offline tests. The documentation site has its own `docs-site` environment and lock (see "Preview this site locally" below). Do not run ad hoc package upgrades or regenerate `uv.lock` to bypass a failed sync.
+
+The repository uses the explicitly selected public Microsoft package-feed proxy for all uv installs. Network access to that index and its artifact endpoints is required; no credentials belong in the manifest or lockfile. See [registry and lockfile policy](compatibility.md#registry-and-lockfile-policy).
+
+### 4. Run the setup script
+
+First inspect the options without touching Azure:
+
+```powershell
+uv run --locked python .\scripts\setup_foundry.py --help
+```
+
+Then start interactive setup:
+
+```powershell
+uv run --locked python .\scripts\setup_foundry.py
+```
+
+On macOS/Linux, use `scripts/setup_foundry.py` for the script path. At each menu choose an existing item or deliberately create a new one. **Creating resources can incur charges.**
+
+To select an existing project explicitly:
+
+```powershell
+uv run --locked python .\scripts\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+```
+
+Select the existing model deployment at the menu. `--model` names a model to deploy; `--deployment` names the deployment. Do not confuse the two.
+
+| Option | Use when |
+|---|---|
+| `--tenant <tenant-id>` | You are a guest in the resource tenant |
+| `--subscription <name-or-id>` | Skip the subscription selection |
+| `--use-device-code` | Browser sign-in is unavailable |
+| `--service-principal` | Credentials are supplied through environment variables; never pass a secret on the command line |
+| `--app-insights <resource-id>` | Reuse a specific Application Insights resource |
+| `--skip-app-insights` | You will select/create and connect it yourself |
+| `--venv <path>` | Override the target environment; defaults to `UV_PROJECT_ENVIRONMENT`, otherwise `.venv` |
+| `--skip-install` | Check that the selected environment already matches the lock, without installing |
+| `--yes` | Accept defaults without interactive menus; avoid for a first run |
+
+### 5. Follow the prompts and verify
+
+Setup checks local Python/uv/Azure CLI, runs `uv sync --locked`, verifies SDK imports, signs in, selects a subscription, creates/validates the project and model, selects/creates Application Insights, checks roles, validates the endpoint, and writes `.env`.
+
+Review every `[warn]` and `[FAIL]`. New role assignments may take time to propagate. Confirm the Application Insights **project connection** separately in the portal; creating/selecting a resource is not the same as connecting it.
+
+After you choose a subscription, setup asks **`Use subscription <name> (<id>)? [Y/n]`**. Answer `n` to pick again. Nothing changes until you confirm: `az account set` and provider registration come after that prompt. Passing `--subscription` or `--yes` skips the prompt. If you notice a wrong choice later, see [I chose the wrong subscription](#i-chose-the-wrong-subscription).
+
+Immediately after setup, check its exit code in PowerShell:
+
+```powershell
+$LASTEXITCODE
+```
+
+Expect `0`. Verify local dependencies without calling Azure:
+
+```powershell
+uv run --locked pytest
+uv sync --locked --check
+```
+
+To inspect dependency compatibility directly, target the selected interpreter explicitly, for example `uv pip check --python .\.venv-uv\Scripts\python.exe` for the migration environment.
+
+In VS Code, use **Python: Select Interpreter** and choose the project environment (`.venv` or your custom path). Activation is optional. Continue with [Base Camp](camps/base-camp.md) or the separate [prompt-agent tracing guide](guides/foundry-agent-tracing.md).
 
 ### Troubleshooting
 
 | Symptom | What to check |
 |---|---|
-| `az` not found | Install the Azure CLI and reopen the terminal |
-| Provider registration fails | You need Contributor or Owner on the subscription |
-| Resource name already taken | Re-run with `--name <other>`; names are globally unique |
-| Quota or capacity error on deploy | Lower `--capacity`, try another `--location`, or request quota in the portal |
-| Role could not be granted | Ask an Owner to assign **Azure AI User** on the Foundry resource (and **Log Analytics Reader** on Application Insights) |
-| Tenant mismatch or `401` | Re-run with `--tenant <tenant-id>` (guest accounts) |
-| Endpoint check keeps failing | Wait a few minutes for role propagation, then re-run |
-| Package install fails with `metadata-generation-failed` on `pandas` (or `pgcc`/`meson` errors) | Your Python version has no prebuilt `pandas` wheel, so pip tries to compile it. Install the wheel directly with `.venv\Scripts\python -m pip install --only-binary=:all: pandas`, then re-run the script. If that finds no wheel, delete `.venv` and re-run with Python 3.11 or 3.12 (`py -3.12 scripts\setup_foundry.py`) |
+| `uv` or `az` not found | Install it and reopen the terminal |
+| uv version too old | Install the documented version used by CI and Docker |
+| Lockfile needs updating | Pull the matching manifest and lockfile; maintainers update them together, never as an installation workaround |
+| Locked environment check fails with `--skip-install` | Run `uv sync --locked` for the same `UV_PROJECT_ENVIRONMENT` |
+| Artifact download/TLS failure | Check access to the configured registry and artifact hosts; use approved certificate/proxy configuration, never disable TLS verification |
+| Provider registration or role assignment fails | Ask an administrator for the required permissions |
+| Quota or capacity error | Try a supported region/capacity or request quota |
+| Tenant mismatch / `401` | Use `--tenant` for the resource tenant |
+| `pandas`, Meson, `pgcc`, or `aiohttp` compilation error | Check Python architecture; follow the Q&A below |
+| Wrong subscription selected | See [I chose the wrong subscription](#i-chose-the-wrong-subscription) |
+| Existing Application Insights not listed | Setup lists resources in the selected subscription using core `az resource list`. Confirm the subscription with `az account show`, and that you have Reader on the resource group. A `[warn]` in step 7 shows the underlying error. You can also pass `--app-insights "<resource-id>"` |
+| Role check names `Azure AI User` | Roles were renamed (Azure AI User is now **Foundry User**, same role ID). Setup accepts both names |
 
-#### Library, package, or dependency errors: switch to Python 3.12
+#### I chose the wrong subscription
 
-Many install errors come from a Python version that is too new for some packages. Use Python 3.12.
+**Question:** I picked the wrong subscription while running setup. Do I have to start over?
 
-**1. Check what's installed**
+**Answer:** No. Setup has no "back" option after the confirmation prompt, but you can rerun it; the early steps are quick.
 
-```powershell
-python --version
-py -0p
-```
+- **At the confirmation prompt:** answer `n` and pick again. Nothing has changed yet.
+- **Before a project or resources are created:** press `Ctrl+C` and rerun with the right subscription. Choosing a subscription ran `az account set`, which changes your Azure CLI default subscription globally, and registered three resource providers on it. Registration is harmless; leave it.
 
-If `python --version` already shows **3.12.x**, run the setup script again:
+  ```powershell
+  uv run --locked python .\scripts\setup_foundry.py --skip-install --subscription "<name-or-id>"
+  ```
 
-```powershell
-python scripts\setup_foundry.py
-```
+  Add `--venv <path>` if you use a non-default environment. On the sign-in menu, choose "Continue as ..." to reuse your session.
+- **After setup created a project, resource group or model deployment in the wrong subscription:** those resources still exist and can incur charges. Setup never deletes anything. Review them in the Azure portal and delete them yourself, then rerun with `--subscription`. When it asks whether to overwrite `.env`, answer yes on the run that used the right subscription.
+- **If a project already exists in the right subscription:** reuse it with `--existing --subscription "<name-or-id>" --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"`.
 
-**2. Otherwise, install Python 3.12**
+To check where you ended up, run `az account show -o table` and compare it with `AZURE_SUBSCRIPTION_ID` and `PROJECT_ENDPOINT` in `.env`.
 
-```powershell
-winget install Python.Python.3.12
-```
+#### Windows ARM64: pandas or aiohttp build errors
 
-Open a **new PowerShell terminal**, then verify:
+**Question:** I used Python 3.12, but setup failed with `metadata-generation-failed` for pandas, missing `pgcc`, a Meson error, or `Cannot open include file: 'longintrepr.h'` while building aiohttp. How do I continue?
 
-```powershell
-py -3.12 --version
-```
+**Answer:** The previous pip-based setup could fall back to source builds. Python version **and architecture** determine which wheels are compatible. Native Windows ARM64 cannot use Windows x64 wheels. Switching only the Python minor version or installing a compiler is not the general fix.
 
-**3. Create a fresh 3.12 environment**
+The uv migration retains Python **3.12**, uses a tested **x64** interpreter on Windows ARM64, and refuses source builds for pandas, NumPy and aiohttp. The earlier Python 3.11 workaround is not the runtime for this lockfile.
 
-From the repository folder, use a different name to preserve your existing environment:
-
-```powershell
-py -3.12 -m venv .venv312
-.\.venv312\Scripts\Activate.ps1
-```
-
-Reinstall the required dependencies in this new environment, then run the setup script:
+Use an unused environment path to preserve your existing `.venv`, `.venv312`, and `.venv311`:
 
 ```powershell
-python -m pip install --upgrade pip
-python -m pip install -r requirements-foundry.txt
-python scripts\setup_foundry.py
+uv python install cpython-3.12-windows-x86_64-none
+$env:UV_PYTHON = "cpython-3.12-windows-x86_64-none"
+$env:UV_PROJECT_ENVIRONMENT = ".venv-uv"
+uv sync --locked
+uv run --locked python -c "import sys, sysconfig; print(sys.version); print(sysconfig.get_platform())"
+uv run --locked pytest
+uv pip check --python .\.venv-uv\Scripts\python.exe
 ```
 
-!!! note
-    An existing virtual environment cannot be switched to a different Python version. You must create a new one.
+Expect Python `3.12.x`, `win-amd64`, passing offline tests, and `All installed packages are compatible`. Repeat both environment-variable settings in new terminals. Then resume:
+
+```powershell
+uv run --locked python .\scripts\setup_foundry.py --venv .venv-uv --skip-install
+```
+
+This continues into Azure sign-in/resource selection. The skip option checks the synchronized environment rather than silently accepting missing packages. Select `.venv-uv\Scripts\python.exe` in VS Code. No existing environment needs to be deleted.
+
 ## Preview this site locally (authors only)
 
+After a locked sync of the docs project (a separate environment and lock from the labs; clear `UV_PROJECT_ENVIRONMENT` first if you set it for the labs):
+
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements-docs.txt
-.\.venv\Scripts\python -m mkdocs serve --dev-addr 127.0.0.1:8000
+uv sync --locked --project docs-site
+uv run --locked --project docs-site mkdocs build --strict
+uv run --locked --project docs-site python .\scripts\check_site.py
+uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
 ```
 
-Use a Git clone (the theme reads Git history), then open [http://127.0.0.1:8000/Cotopaxi/](http://127.0.0.1:8000/Cotopaxi/).
+Use a Git clone (the theme reads history), then open [http://127.0.0.1:8000/Cotopaxi/](http://127.0.0.1:8000/Cotopaxi/). See [dependency maintenance](compatibility.md#maintaining-dependencies) to add/update packages or reproduce CI.

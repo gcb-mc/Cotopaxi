@@ -17,19 +17,20 @@ Product behavior checked **2026-12-14** against [Set up tracing in Microsoft Fou
 ## Prerequisites
 
 - Azure subscription with a Foundry project and a deployed chat model.
-- A role on the project that allows creating agents (for example **Azure AI User**), plus rights to create or connect Application Insights.
-- Azure CLI signed in (`az login`), Python 3.10+, and [`uv`](https://docs.astral.sh/uv/).
+- A role on the project that allows creating agents (for example **Foundry User**, formerly named Azure AI User), plus rights to create or connect Application Insights.
+- Azure CLI signed in (`az login`) and the [locked Python 3.12/uv environment](../prerequisites.md).
 
 ### Automated baseline setup (optional)
 
 See [Prerequisites](../prerequisites.md#set-up-with-the-script) for step-by-step instructions.
 
-`scripts/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, creates Application Insights, checks roles, installs the packages into `.venv`, and writes a `.env` file with the values below:
+`scripts/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
 
-```bash
-python scripts/setup_foundry.py                 # create new resources, interactive
-python scripts/setup_foundry.py --existing      # reuse an existing project and model
-python scripts/setup_foundry.py --help          # all options (tenant, device code, service principal, ...)
+```powershell
+uv sync --locked
+uv run --locked python .\scripts\setup_foundry.py
+uv run --locked python .\scripts\setup_foundry.py --existing
+uv run --locked python .\scripts\setup_foundry.py --help
 ```
 
 📄 **SAMPLE OUTPUT:**
@@ -84,7 +85,7 @@ Robert H., Checking, 09527138, 2765, active
 
 === "Terminal (CLI)"
 
-    Create `agent-definition/src/server.py`:
+    Create `scripts/prompt_agent.py`. This is a separate prompt-agent example: do **not** replace the hosted `agent-definition/src/server.py` used by Base Camp.
 
     ```python
     """Create (or version) the bank_assistant agent in a Foundry project."""
@@ -134,9 +135,8 @@ Robert H., Checking, 09527138, 2765, active
 
     Run it:
 
-    ```bash
-    cd agent-definition
-    uv run --project .. python -m src.server
+    ```powershell
+    uv run --locked --env-file .env python .\scripts\prompt_agent.py
     ```
 
     📄 **SAMPLE OUTPUT:**
@@ -156,7 +156,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
 
 === "Terminal (CLI)"
 
-    Create `agent-definition/src/run_scenario.py`:
+    Create `scripts/run_prompt_scenario.py`:
 
     ```python
     """Send one customer question to bank_assistant."""
@@ -182,8 +182,8 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
     print(f"Agent: {response.output_text}")
     ```
 
-    ```bash
-    uv run --project .. python -m src.run_scenario
+    ```powershell
+    uv run --locked --env-file .env python .\scripts\run_prompt_scenario.py
     ```
 
 ## Step 3: View the successful response and request
@@ -254,7 +254,7 @@ Server-side tracing sends this prompt agent's run and model-call telemetry to Ap
 
 ## Step 5: Re-run the scenario and confirm traces
 
-Re-run Step 2 (playground or `uv run --project .. python -m src.run_scenario`). Allow a few minutes for ingestion.
+Re-run Step 2 (playground or `uv run --locked --env-file .env python .\scripts\run_prompt_scenario.py` from the repository root). Allow a few minutes for ingestion.
 
 ### In the Foundry portal
 
