@@ -77,7 +77,7 @@ uv sync --locked
 uv run --locked python -c "import sys, sysconfig; print(sys.version); print(sysconfig.get_platform())"
 ```
 
-The shared workspace installs the local tools, hosted-agent package, docs tools, and offline tests. Do not run ad hoc package upgrades or regenerate `uv.lock` to bypass a failed sync.
+The shared workspace installs the local tools, hosted-agent package, and offline tests. The documentation site has its own `docs-site` environment and lock (see "Preview this site locally" below). Do not run ad hoc package upgrades or regenerate `uv.lock` to bypass a failed sync.
 
 The repository uses the explicitly selected public Microsoft package-feed proxy for all uv installs. Network access to that index and its artifact endpoints is required; no credentials belong in the manifest or lockfile. See [registry and lockfile policy](compatibility.md#registry-and-lockfile-policy).
 
