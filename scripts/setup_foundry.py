@@ -109,6 +109,8 @@ def run(cmd: list[str], check: bool = False, **kw) -> subprocess.CompletedProces
 
 AZ = shutil.which("az") or shutil.which("az.cmd")
 UV = shutil.which("uv")
+# Role ID of "Foundry User" (formerly "Azure AI User"); the ID is stable across the rename
+FOUNDRY_USER_ROLE_ID = "53ca6127-db72-4b80-b1b0-d745d6d5456d"
 
 
 def az(*args: str, parse: bool = True):
@@ -482,19 +484,22 @@ def step_roles(args, cfg: dict, claims: dict) -> None:
     scope = cfg["account_id"]
     admin = {"Owner", "Contributor", "User Access Administrator", "Role Based Access Control Administrator"}
     # Create/run agents in the project
-    agent_roles = {"Azure AI User", "Azure AI Project Manager", "Azure AI Account Owner", "Owner", "Contributor"}
+    # Roles were renamed (Azure AI User -> Foundry User, etc.); IDs are unchanged, and some tenants still show old names
+    agent_roles = {"Foundry User", "Foundry Project Manager", "Foundry Account Owner", "Foundry Owner",
+                   "Azure AI User", "Azure AI Project Manager", "Azure AI Account Owner", "Azure AI Owner",
+                   "Owner", "Contributor"}
     found = has_role(oid, scope, agent_roles)
-    if "Azure AI User" in found or found & {"Azure AI Project Manager", "Azure AI Account Owner", "Owner"}:
+    if found & (agent_roles - {"Contributor"}):
         record("PASS", "Build/run agents", f"via {', '.join(sorted(found))}")
     else:
-        record("WARN", "Build/run agents", "No Azure AI User (or higher) at the Foundry resource; attempting to grant")
+        record("WARN", "Build/run agents", "No Foundry User (or higher) at the Foundry resource; attempting to grant")
         ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid, "--assignee-principal-type", ptype,
-                     "--role", "Azure AI User", "--scope", scope, parse=False)
+                     "--role", FOUNDRY_USER_ROLE_ID, "--scope", scope, parse=False)
         if ok:
-            record("PASS", "Granted Azure AI User", scope.split("/")[-1])
+            record("PASS", "Granted Foundry User", scope.split("/")[-1])
         else:
             record("FAIL", "Build/run agents",
-                   "Could not grant Azure AI User. Ask an Owner to assign 'Azure AI User' on "
+                   "Could not grant Foundry User. Ask an Owner to assign 'Foundry User' on "
                    f"{scope.split('/')[-1]} to {oid}")
     # View traces: read Application Insights / Log Analytics
     if cfg.get("appinsights_id"):
@@ -512,7 +517,7 @@ def step_roles(args, cfg: dict, claims: dict) -> None:
     else:
         record("INFO", "View traces", "No Application Insights resource yet; role check skipped")
     # Evaluate: evaluations run through the project with the same data-plane role
-    record("INFO", "Evaluate", "Uses the project identity; Azure AI User is sufficient to run cloud evaluations")
+    record("INFO", "Evaluate", "Uses the project identity; Foundry User is sufficient to run cloud evaluations")
     if not found and not has_role(oid, f"/subscriptions/{cfg['subscription']}", admin):
         record("INFO", "Admin rights", "No Owner/Contributor detected; creating resources would have required them")
 
@@ -548,7 +553,7 @@ def step_dataplane(args, cfg: dict, py: Path) -> None:
             time.sleep(30)
             continue
         break
-    hint = ("Missing 'Azure AI User' on the Foundry resource, or the token tenant differs from the resource tenant"
+    hint = ("Missing 'Foundry User' on the Foundry resource, or the token tenant differs from the resource tenant"
             if any(x in last for x in ("401", "403", "Permission", "tenant")) else "See the error above")
     record("FAIL", "Data-plane call", last[-300:])
     say(f"       Fix: {hint}")

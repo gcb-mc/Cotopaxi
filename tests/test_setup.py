@@ -103,6 +103,21 @@ def test_app_insights_found_without_cli_extension(monkeypatch):
     assert cfg["appinsights_id"] == "/mine"
 
 
+def test_roles_accept_old_or_new_foundry_user_name_and_grant_by_id(monkeypatch):
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": "/acct", "subscription": "s", "appinsights_id": ""}
+
+    monkeypatch.setattr(setup_foundry, "has_role", lambda oid, scope, names: names & {"Azure AI User"})
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+    assert setup_foundry.record.call_args_list[0].args[0] == "PASS"
+
+    calls = []
+    monkeypatch.setattr(setup_foundry, "has_role", lambda oid, scope, names: set())
+    monkeypatch.setattr(setup_foundry, "az", lambda *a, **k: (calls.append(a), (True, ""))[1])
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+    assert setup_foundry.FOUNDRY_USER_ROLE_ID in calls[0]
+
+
 def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     run = Mock(return_value=SimpleNamespace(returncode=0))
     monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")
