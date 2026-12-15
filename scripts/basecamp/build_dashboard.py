@@ -1,6 +1,6 @@
 """Pull recent agent spans from Log Analytics and write a local HTML dashboard (Waypoints 2 and 5).
 
-    python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
+    uv run --locked python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
 
 Opens outputs/dashboard.html. Combines span counts and latency with the regression results
 from regression_check.py. Treat span and column names as a starting point: they can differ by

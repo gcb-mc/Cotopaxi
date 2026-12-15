@@ -1,16 +1,18 @@
 [project]
 name = "bank-assistant"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "azure-ai-agentserver-responses",
-    "azure-ai-projects",
-    "azure-identity",
-    "opentelemetry-api",
+    "azure-ai-agentserver-responses==2.4.0",
+    "azure-ai-projects==2.12.0",
+    "azure-identity==1.27.1",
+    "openai==3.66.0",
+    "httpx==0.29.0",
+    "opentelemetry-api==1.45.3",
 ]
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling==1.30.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

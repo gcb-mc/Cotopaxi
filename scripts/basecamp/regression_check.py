@@ -1,6 +1,6 @@
 """Regression gate for the Base Camp failure: inactive accounts must be flagged (Waypoints 3 to 5).
 
-    python scripts/basecamp/regression_check.py
+    uv run --locked python scripts/basecamp/regression_check.py
 
 Runs the 'inactive' scenario (Daniel M.) and the control scenario (Michelle C.) against the
 deployed agent, checks each reply, and exits non-zero if the gate fails. Add it to CI as a

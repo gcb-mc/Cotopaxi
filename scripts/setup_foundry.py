@@ -1,10 +1,10 @@
 """Baseline setup for building, tracing, and evaluating Foundry agents.
 
-Run from a terminal or VS Code (stdlib only, Python 3.10+):
+Run from the repository root with uv and the locked Python 3.12 environment:
 
-    python scripts/setup_foundry.py                 # interactive menus (like `az` prompts)
-    python scripts/setup_foundry.py --existing      # skip the project menu; prompts for the endpoint
-    python scripts/setup_foundry.py --help
+    uv run --locked python scripts/setup_foundry.py
+    uv run --locked python scripts/setup_foundry.py --existing
+    uv run --locked python scripts/setup_foundry.py --help
 
 Interactive flow: choose sign-in (continue / browser / device code), choose a
 subscription, choose or create a Foundry project, choose or create a model
@@ -12,8 +12,8 @@ deployment, choose or create Application Insights. Every flag below skips its
 menu, and --yes accepts defaults for automation.
 
 Steps (each is validated before the next one runs):
-  1. Local tools        Python version, Azure CLI
-  2. Virtual env        .venv + packages from requirements-foundry.txt
+  1. Local tools        Python version, uv, Azure CLI
+  2. Virtual env        uv sync --locked (shared workspace lockfile)
   3. Azure sign-in      existing session, device code, or service principal
   4. Subscription       choose and select; check provider registration
   5. Foundry project    create new, or validate an existing project/model
@@ -36,11 +36,11 @@ import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIREMENTS = ROOT / "requirements-foundry.txt"
 ENV_FILE = ROOT / ".env"
 API_VERSION = "2025-06-01"
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,22}[a-z0-9]$")
@@ -108,6 +108,7 @@ def run(cmd: list[str], check: bool = False, **kw) -> subprocess.CompletedProces
 
 
 AZ = shutil.which("az") or shutil.which("az.cmd")
+UV = shutil.which("uv")
 
 
 def az(*args: str, parse: bool = True):
@@ -140,10 +141,16 @@ def token_claims() -> dict:
 # ------------------------------------------------------------------ steps
 def step_tools(args) -> None:
     say("\n== 1. Local tools ==")
-    if sys.version_info < (3, 10):
-        fail("Python", f"{sys.version.split()[0]} found; 3.10+ required",
-             "Install Python 3.10+ from https://www.python.org/downloads/")
+    if sys.version_info[:2] != (3, 12):
+        fail("Python", f"{sys.version.split()[0]} found; this lock targets Python 3.12",
+             "Run uv sync --locked, then uv run --locked python scripts/setup_foundry.py")
     record("PASS", "Python", sys.version.split()[0])
+    if not UV:
+        fail("uv", "Not found on PATH", "Install uv: https://docs.astral.sh/uv/getting-started/installation/")
+    proc = run([UV, "--version"])
+    if proc.returncode:
+        fail("uv", (proc.stderr or proc.stdout).strip())
+    record("PASS", "uv", proc.stdout.strip())
     if not AZ:
         fail("Azure CLI", "'az' not found on PATH",
              "Install from https://learn.microsoft.com/cli/azure/install-azure-cli, then reopen the terminal")
@@ -155,33 +162,30 @@ def step_venv(args) -> Path:
     say("\n== 2. Virtual environment and packages ==")
     venv = Path(args.venv).resolve()
     py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    if not py.exists():
-        say(f"Creating {venv} ...")
-        proc = run([sys.executable, "-m", "venv", str(venv)])
+    if py.exists():
+        check = (
+            "import sys,sysconfig; sys.exit(0 if sys.version_info[:2] == (3, 12) "
+            f"and sysconfig.get_platform() == {sysconfig.get_platform()!r} else 1)"
+        )
+        proc = run([str(py), "-c", check])
         if proc.returncode:
-            fail("venv", proc.stderr.strip(), "On Debian/Ubuntu: sudo apt install python3-venv")
-    record("PASS", "Virtual environment", str(venv))
+            fail("Virtual environment", f"{venv} does not match Python 3.12 / {sysconfig.get_platform()}",
+                 "Preserve it and select a fresh path with UV_PROJECT_ENVIRONMENT and --venv.")
+    env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(venv)}
+    cmd = [UV, "sync", "--locked", "--project", str(ROOT), "--python", sys.executable]
     if args.skip_install:
-        record("INFO", "Package install", "skipped (--skip-install)")
-        return py
-    say("Installing packages (this can take a few minutes) ...")
-    proc = run([str(py), "-m", "pip", "install", "--upgrade", "--pre", "-q", "pip"])
-    proc = run([str(py), "-m", "pip", "install", "--pre", "-q", "-r", str(REQUIREMENTS)])
+        cmd.append("--check")
+    say("Checking locked environment ..." if args.skip_install else "Syncing packages from uv.lock ...")
+    proc = run(cmd, cwd=ROOT, env=env)
     if proc.returncode:
-        err = proc.stderr
-        if "metadata-generation-failed" in err or "Failed building wheel" in err:
-            hint = ("A package has no prebuilt wheel for Python "
-                    f"{sys.version.split()[0]} and tried to compile from source. "
-                    "Re-run with Python 3.11 or 3.12 (py -3.12 scripts\\setup_foundry.py), "
-                    "and delete the .venv folder first")
-        else:
-            hint = "Check network/proxy access to pypi.org and re-run"
-        fail("Package install", err.strip()[-600:], hint)
+        fail("Locked environment", (proc.stderr or proc.stdout).strip()[-1000:],
+             "Run uv sync --locked for the same environment. For Windows ARM64 use the x64 instructions in prerequisites.")
+    record("PASS", "Virtual environment", str(venv))
     check = "import azure.ai.projects, azure.identity, azure.monitor.opentelemetry, azure.monitor.query, azure.ai.evaluation, opentelemetry.sdk"
     proc = run([str(py), "-c", check])
     if proc.returncode:
         fail("Package import check", proc.stderr.strip()[-600:])
-    record("PASS", "Packages installed and importable", REQUIREMENTS.name)
+    record("PASS", "Packages locked and importable", "uv.lock")
     return py
 
 
@@ -585,8 +589,9 @@ def main() -> int:
     p.add_argument("--capacity", type=int, default=50, help="deployment capacity in thousands of TPM")
     p.add_argument("--app-insights", help="existing Application Insights name or resource ID")
     p.add_argument("--skip-app-insights", action="store_true")
-    p.add_argument("--venv", default=str(ROOT / ".venv"))
-    p.add_argument("--skip-install", action="store_true", help="do not install packages")
+    p.add_argument("--venv", default=os.environ.get("UV_PROJECT_ENVIRONMENT", str(ROOT / ".venv")),
+                   help="uv environment path (defaults to UV_PROJECT_ENVIRONMENT or .venv)")
+    p.add_argument("--skip-install", action="store_true", help="check the locked environment without installing")
     p.add_argument("--yes", "-y", action="store_true", help="non-interactive; accept defaults")
     args = p.parse_args()
 
@@ -602,8 +607,7 @@ def main() -> int:
     step_dataplane(args, cfg, py)
     step_env(args, cfg)
     summary()
-    activate = r".venv\Scripts\Activate.ps1" if os.name == "nt" else "source .venv/bin/activate"
-    say(f"\nNext: activate the environment ({activate}) and continue with the tracing guide.")
+    say("\nNext: use uv run --locked for the workshop scripts and continue with the tracing guide.")
     return 1 if any(r[0] == "FAIL" for r in RESULTS) else 0
 
 

@@ -1,0 +1,58 @@
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+
+import deploy_agent
+import setup_foundry
+
+
+@pytest.mark.parametrize("skip_install", [False, True])
+def test_setup_syncs_selected_environment_from_lock(monkeypatch, tmp_path, skip_install):
+    run = Mock(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
+    monkeypatch.setattr(setup_foundry, "UV", "uv")
+    monkeypatch.setattr(setup_foundry, "run", run)
+    env_path = tmp_path / ".venv-test"
+    py = setup_foundry.step_venv(SimpleNamespace(venv=str(env_path), skip_install=skip_install))
+    command = run.call_args_list[0].args[0]
+    assert command[:3] == ["uv", "sync", "--locked"]
+    assert ("--check" in command) is skip_install
+    assert run.call_args_list[0].kwargs["env"]["UV_PROJECT_ENVIRONMENT"] == str(env_path.resolve())
+    assert run.call_args_list[0].kwargs["cwd"] == setup_foundry.ROOT
+    assert run.call_args_list[1].args[0][0] == str(py)
+
+
+def test_setup_refuses_to_replace_incompatible_existing_environment(monkeypatch, tmp_path):
+    env_path = tmp_path / ".venv-existing"
+    executable = env_path / ("Scripts/python.exe" if setup_foundry.os.name == "nt" else "bin/python")
+    executable.parent.mkdir(parents=True)
+    executable.touch()
+    run = Mock(return_value=subprocess.CompletedProcess([], 1, stdout="", stderr=""))
+    monkeypatch.setattr(setup_foundry, "run", run)
+    with pytest.raises(SystemExit):
+        setup_foundry.step_venv(SimpleNamespace(venv=str(env_path), skip_install=False))
+    assert run.call_count == 1
+    assert executable.exists()
+
+
+def test_setup_stops_on_stale_lock_or_unsynchronized_environment(monkeypatch, tmp_path):
+    run = Mock(return_value=subprocess.CompletedProcess([], 1, stdout="", stderr="Lock mismatch"))
+    monkeypatch.setattr(setup_foundry, "UV", "uv")
+    monkeypatch.setattr(setup_foundry, "run", run)
+    with pytest.raises(SystemExit):
+        setup_foundry.step_venv(SimpleNamespace(venv=str(tmp_path / ".venv-test"), skip_install=True))
+    assert run.call_count == 1
+
+
+def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
+    run = Mock(return_value=SimpleNamespace(returncode=0))
+    monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")
+    monkeypatch.setattr(deploy_agent.subprocess, "run", run)
+    assert deploy_agent.build_image("synthetic", "baseline") == "synthetic.azurecr.io/bank_assistant:baseline"
+    command = run.call_args.args[0]
+    assert command[-1] == str(deploy_agent.ROOT)
+    assert command[command.index("--file") + 1] == str(Path("agent-definition") / "Dockerfile")
+    assert command[command.index("--platform") + 1] == "linux/amd64"
+    assert run.call_args.kwargs["cwd"] == deploy_agent.ROOT
