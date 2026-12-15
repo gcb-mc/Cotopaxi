@@ -2,10 +2,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import tomllib
 
+import pytest
 
-def test_lock_contains_no_credentials_temporary_tokens_or_absolute_local_sources():
-    root = Path(__file__).resolve().parents[1]
-    lock = tomllib.loads((root / "uv.lock").read_text(encoding="utf-8"))
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize("lockfile", ["uv.lock", "docs-site/uv.lock"])
+def test_lock_contains_no_credentials_temporary_tokens_or_absolute_local_sources(lockfile):
+    lock = tomllib.loads((ROOT / lockfile).read_text(encoding="utf-8"))
     for package in lock["package"]:
         if "registry" in package["source"]:
             registry = urlsplit(package["source"]["registry"])

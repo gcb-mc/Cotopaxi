@@ -10,8 +10,9 @@ concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  agent:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,24 +25,42 @@ jobs:
           version: "0.11.19"
           require-checksums: true
           enable-cache: true
-          cache-dependency-glob: "**/uv.lock"
+          cache-dependency-glob: "uv.lock"
       - run: uv lock --check
       - run: uv sync --locked
       - run: uv run --locked pytest
       - run: uv run --locked python scripts/setup_foundry.py --help
-      - run: uv run --locked mkdocs build --strict
-      - run: uv run --locked python scripts/check_site.py
       - name: Build locked hosted-agent image
         run: docker build --platform linux/amd64 --file agent-definition/Dockerfile --tag cotopaxi-agent:ci .
       - name: Check hosted-agent imports without Azure credentials
         run: docker run --rm --env OTEL_SDK_DISABLED=true --entrypoint python cotopaxi-agent:ci -c "import src.server; import opentelemetry.instrumentation.openai_v2"
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.19"
+          require-checksums: true
+          enable-cache: true
+          cache-dependency-glob: "docs-site/uv.lock"
+      - run: uv lock --check --project docs-site
+      - run: uv sync --locked --project docs-site
+      - run: uv run --locked --project docs-site mkdocs build --strict
+      - run: uv run --locked --project docs-site python scripts/check_site.py
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: site
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [agent, docs]
     runs-on: ubuntu-latest
     permissions:
       pages: write

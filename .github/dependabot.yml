@@ -20,6 +20,13 @@ updates:
           - opentelemetry-*
     commit-message:
       prefix: "deps"
+  - package-ecosystem: uv
+    directory: /docs-site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "deps(docs)"
   - package-ecosystem: github-actions
     directory: /
     schedule:
