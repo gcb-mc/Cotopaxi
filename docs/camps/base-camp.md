@@ -48,7 +48,7 @@ Setup and deployment use a **terminal / VS Code**, because hosted agents need co
 | Step | Foundry portal | Terminal / VS Code | Needs code? |
 |---|---|---|---|
 | Set up the project, model, roles | Use `scripts/setup_foundry.py` (or ask your admin for a pre-provisioned project) | `scripts/setup_foundry.py` | No |
-| Create the hosted agent | Not available in the portal | `deploy_agent.py` (or `azd`) | **Yes**: container code and a deploy command |
+| Create the hosted agent | Not available in the portal | `uv run --locked python scripts\basecamp\deploy_agent.py` | **Yes**: container code and a deploy command |
 | Connect Application Insights | Manage → Connections | Bicep or script | No |
 | Test the agent | Agent playground | `invoke_agent.py` | No |
 | View traces | Traces tab and Observe → Traces | KQL / `build_dashboard.py` | No |
@@ -80,15 +80,15 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
 ```powershell
 git clone https://github.com/gcb-mc/Cotopaxi.git
 cd Cotopaxi
-python scripts/setup_foundry.py   # creates .venv, installs packages, writes .env
-.\.venv\Scripts\Activate.ps1
+uv sync --locked
+uv run --locked python .\scripts\setup_foundry.py
 ```
 
 ```bash
 # macOS / Linux
 git clone https://github.com/gcb-mc/Cotopaxi.git && cd Cotopaxi
-python3 scripts/setup_foundry.py
-source .venv/bin/activate
+uv sync --locked
+uv run --locked python scripts/setup_foundry.py
 ```
 
 📷 **IMAGE:** terminal showing the setup script summary (all PASS).
@@ -150,7 +150,7 @@ Robert H.,   Checking, 09527138,  2765, active
 === "Terminal / VS Code"
 
     ```powershell
-    python scripts/basecamp/deploy_agent.py --registry <your-acr-name>
+    uv run --locked python .\scripts\basecamp\deploy_agent.py --registry <your-acr-name>
     ```
 
     The script builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
@@ -161,7 +161,7 @@ Robert H.,   Checking, 09527138,  2765, active
     <!-- paste output here -->
     ```
 
-    Prefer `azd`? Use `azd up` from an `azd` project. It does the same and assigns the roles for you.
+    This checkout uses the ACR script, not an `azd` project. The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
 
 !!! note "Where this needs code"
     Everything in `agent-definition/` is code. You don't have to write it, but a hosted agent can't exist without it.
@@ -183,7 +183,7 @@ User: Michelle C. What is my current balance?
 === "Terminal / VS Code"
 
     ```powershell
-    python scripts/basecamp/invoke_agent.py --scenario balance
+    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
     ```
 
     📄 **SAMPLE OUTPUT:**
@@ -208,7 +208,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
 
 === "Terminal / VS Code"
 
-    `setup_foundry.py` already created and linked Application Insights unless you passed `--skip-app-insights`. To check or link one, rerun it with `--existing` and `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#set-up-with-the-script)).
+    `setup_foundry.py` selects or creates Application Insights unless you skip it. It does **not** create the project connection: connect the resource using the portal steps above, even if you supplied `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#set-up-with-the-script)).
 
     Also available as a Bicep template: `<!-- TODO: link Bicep template or script -->`.
 
@@ -239,7 +239,7 @@ Run the same scenario again, then check Foundry and Application Insights.
 === "Terminal / VS Code"
 
     ```powershell
-    python scripts/basecamp/invoke_agent.py --scenario balance
+    uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
     ```
 
     Then in the Azure portal open your Application Insights resource → **Investigate → Transaction search**, or run this in Logs:
@@ -283,7 +283,7 @@ Then pick **one** method to explore the traces visually.
 === "Method 1: Python script and local HTML file"
 
     ```powershell
-    python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-id>
+    uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id <log-analytics-workspace-id>
     ```
 
     Opens `outputs/dashboard.html` with span counts, p50 / p95 latency and the latest regression results. Adjust the KQL if your span names differ.
@@ -311,7 +311,7 @@ User: Daniel M. What is my current balance?
 ```
 
 ```powershell
-python scripts/basecamp/invoke_agent.py --scenario inactive
+uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
 ```
 
 📄 **SAMPLE OUTPUT:** reply that gives the balance with no inactive notice.
@@ -339,7 +339,7 @@ python scripts/basecamp/invoke_agent.py --scenario inactive
 === "Terminal / VS Code"
 
     ```powershell
-    python scripts/basecamp/regression_check.py
+    uv run --locked python .\scripts\basecamp\regression_check.py
     ```
 
     The script checks the replies against two rules (inactive account must say so; active account must give the balance). It exits non-zero on a failure, so it works as a CI gate.
@@ -379,7 +379,7 @@ Use the alert and the trace to triage, escalate and record evidence.
 
 ```yaml
 - name: Agent regression gate
-  run: python scripts/basecamp/regression_check.py
+  run: uv run --locked python scripts/basecamp/regression_check.py
 ```
 
 ### 4.3 Update the agent instructions
@@ -399,7 +399,7 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 === "Terminal / VS Code"
 
     ```powershell
-    python scripts/basecamp/deploy_agent.py --registry <your-acr-name> --variant fixed
+    uv run --locked python .\scripts\basecamp\deploy_agent.py --registry <your-acr-name> --variant fixed
     ```
 
     📄 **SAMPLE OUTPUT:**
@@ -417,9 +417,9 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 3. Update the dashboard to see the latest results.
 
 ```powershell
-python scripts/basecamp/invoke_agent.py --scenario inactive
-python scripts/basecamp/regression_check.py
-python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-id>
+uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
+uv run --locked python .\scripts\basecamp\regression_check.py
+uv run --locked python .\scripts\basecamp\build_dashboard.py --workspace-id <log-analytics-workspace-id>
 ```
 
 📄 **SAMPLE OUTPUT:** reply that now mentions the account is inactive.
