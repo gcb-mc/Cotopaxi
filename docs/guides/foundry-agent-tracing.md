@@ -22,7 +22,7 @@ Product behavior checked **2026-12-14** against [Set up tracing in Microsoft Fou
 
 ### Automated baseline setup (optional)
 
-See [Prerequisites](../prerequisites.md#set-up-with-the-script) for step-by-step instructions.
+See the [setup script reference](setup-script-reference.md#set-up-with-the-script) for step-by-step instructions.
 
 `scripts/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
 

@@ -48,6 +48,7 @@ nav:
   - Guides:
       - Set up tracing for a Foundry prompt agent: guides/foundry-agent-tracing.md
       - Server-side vs client-side tracing: guides/server-vs-client-tracing.md
+      - Setup script reference: guides/setup-script-reference.md
   - Resources:
       - Official references: resources/references.md
       - Python and SDK compatibility: compatibility.md

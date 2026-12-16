@@ -12,7 +12,7 @@ The workshop content is being rewritten.
 
 For the tools checklist and step-by-step Windows preview instructions, see [Prerequisites & Setup](docs/prerequisites.md).
 
-Python 3.12 and uv 0.11.19 are shared by local development, CI and the hosted-agent image. Install uv using [Astral's instructions](https://docs.astral.sh/uv/getting-started/installation/). For an existing checkout, preserve your old environments by selecting a fresh `UV_PROJECT_ENVIRONMENT` before the first sync; Windows ARM64 needs the [x64 setup](docs/prerequisites.md#windows-arm64-pandas-or-aiohttp-build-errors).
+Python 3.12 and uv 0.11.19 are shared by local development, CI and the hosted-agent image. Install uv using [Astral's instructions](https://docs.astral.sh/uv/getting-started/installation/). For an existing checkout, preserve your old environments by selecting a fresh `UV_PROJECT_ENVIRONMENT` before the first sync; Windows ARM64 needs the [x64 setup](docs/guides/setup-script-reference.md#windows-arm64-pandas-or-aiohttp-build-errors).
 
 ```powershell
 uv python install
