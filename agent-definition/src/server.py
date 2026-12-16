@@ -6,6 +6,7 @@ platform injects APPLICATIONINSIGHTS_CONNECTION_STRING, so no telemetry setup is
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 
@@ -58,7 +59,8 @@ async def handler(request: CreateResponse, context: ResponseContext, _cancellati
     messages = [{"role": "user", "content": user_input}]
 
     for _ in range(4):  # bounded tool loop
-        response = client.responses.create(
+        response = await asyncio.to_thread(
+            client.responses.create,
             model=MODEL,
             instructions=INSTRUCTIONS,
             input=messages,

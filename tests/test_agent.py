@@ -1,5 +1,6 @@
 import asyncio
 import json
+import threading
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -42,3 +43,34 @@ def test_handler_keeps_tool_loop_bounded(monkeypatch):
     result = asyncio.run(server.handler(object(), context, asyncio.Event()))
     assert result == "Sorry, I could not complete that request."
     assert create.call_count == 4
+
+
+def test_concurrent_inference_does_not_block_event_loop(monkeypatch):
+    inference_barrier = threading.Barrier(2, timeout=2)
+    heartbeat_ran = threading.Event()
+
+    def create(*, input, **kwargs):
+        inference_barrier.wait()
+        assert heartbeat_ran.wait(timeout=2)
+        return SimpleNamespace(output=[], output_text=input[0]["content"])
+
+    monkeypatch.setattr(server, "_client", lambda: SimpleNamespace(
+        responses=SimpleNamespace(create=create),
+    ))
+    monkeypatch.setattr(server, "TextResponse", lambda context, request, *, text: text)
+
+    async def heartbeat():
+        await asyncio.sleep(0)
+        heartbeat_ran.set()
+
+    async def run():
+        context_a = SimpleNamespace(get_input_text=AsyncMock(return_value="Request A"))
+        context_b = SimpleNamespace(get_input_text=AsyncMock(return_value="Request B"))
+        response_a, response_b, _ = await asyncio.gather(
+            server.handler(object(), context_a, asyncio.Event()),
+            server.handler(object(), context_b, asyncio.Event()),
+            heartbeat(),
+        )
+        return response_a, response_b
+
+    assert asyncio.run(run()) == ("Request A", "Request B")
