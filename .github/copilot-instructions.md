@@ -48,6 +48,28 @@ Page-content banners are separate from top navigation. Home uses the distinct
 Do not extend the rollout without a request. Preserve the theme-rendered page
 title, heading anchors, and TOC rather than adding an H1 inside a banner.
 
+## Visual style
+
+The palette is teal and rust, with Fluent typography (Segoe UI and Cascadia
+system fonts, no remote fonts) and a small corner radius. The variables live
+at the top of `docs/stylesheets/cotopaxi.css`; use them instead of raw hex.
+Do not reintroduce blue or other Fluent brand colors.
+
+| Variable | Value | Use |
+|---|---|---|
+| `--cotopaxi-teal` | `#163b3b` | Banner background |
+| `--cotopaxi-rust` | `#9c3d20` | Accent on light backgrounds |
+| `--cotopaxi-rust-bright` | `#d45d2f` | Focus outlines, active tab |
+| `--cotopaxi-cream` | `#fff9ee` | Text on teal |
+| `--cotopaxi-sand` | `#ffe0ad` | Links on teal |
+| `--cotopaxi-stone` | `#8a9696` | Neutral borders |
+| `--cotopaxi-coral` | `#fc9a84` | Home story band (matches its illustration) |
+
+The Home hero and story band use the artwork in `docs/assets/home-hero.png` and
+`docs/assets/home-camp.png`; keep the hero always light, as the artwork assumes.
+
+The theme accent in `mkdocs.yml` stays `oklch(55% 0.17 35)` (rust).
+
 Use `Windows (PowerShell)` and `macOS / Linux` tabs only where syntax differs,
 including inside existing terminal tabs. Keep identical commands single.
 Keep `pymdownx.tabbed` in standard mode: the pinned shadcn theme does not style

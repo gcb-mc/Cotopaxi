@@ -1,19 +1,58 @@
-:root { --cotopaxi-ink: #163b3b; --cotopaxi-rust: #9c3d20; }
+/* Cotopaxi palette: teal and rust. Use these variables instead of raw hex. */
+:root {
+  --cotopaxi-teal: #163b3b;        /* banner background, deep teal */
+  --cotopaxi-rust: #9c3d20;        /* brand accent on light backgrounds */
+  --cotopaxi-rust-bright: #d45d2f; /* focus outlines */
+  --cotopaxi-cream: #fff9ee;       /* text on teal */
+  --cotopaxi-sand: #ffe0ad;        /* links on teal */
+  --cotopaxi-stone: #8a9696;       /* neutral borders */
+  --cotopaxi-coral: #fc9a84;       /* Home story band, matches its illustration */
+  --cotopaxi-ink: var(--cotopaxi-teal);
+  --cotopaxi-focus: var(--cotopaxi-rust-bright);
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "Courier New", monospace;
+  --radius: .25rem;
+}
 html { scroll-behavior: auto; }
 body { overflow-wrap: anywhere; }
 .cotopaxi-footer { padding-block: 1.5rem; text-align: center; }
 .cotopaxi-footer p { margin-block: .5rem; }
 .cotopaxi-footer a { text-decoration: underline; }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
-  outline: 3px solid #d45d2f; outline-offset: 4px;
+  outline: 3px solid var(--cotopaxi-focus); outline-offset: 4px;
 }
-.expedition { padding: clamp(1.25rem, 4vw, 3rem); background: #163b3b; color: #fff9ee; border-radius: 1rem; margin-block: 1.5rem; }
-.expedition h1, .expedition h2, .expedition p { color: #fff9ee; }
-.expedition a { color: #ffe0ad; text-decoration: underline; }
+.expedition { padding: clamp(1.25rem, 4vw, 3rem); background: var(--cotopaxi-ink); color: var(--cotopaxi-cream); border-radius: .5rem; margin-block: 1.5rem; }
+.expedition h1, .expedition h2, .expedition p { color: var(--cotopaxi-cream); }
+.expedition a { color: var(--cotopaxi-sand); text-decoration: underline; }
 .expedition .eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
 .expedition-page { padding: clamp(1rem, 3vw, 2rem); }
+/* Home hero: illustration anchored to the bottom, always light like the sky in the artwork. */
+.expedition-home {
+  position: relative;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3.5rem) 58%;
+  background: var(--cotopaxi-cream) url("../assets/home-hero.png") no-repeat center bottom / 100% auto;
+  color: var(--cotopaxi-teal); overflow: hidden;
+}
+.expedition-home h1, .expedition-home h2, .expedition-home p { color: var(--cotopaxi-teal); max-width: 34rem; }
+.expedition-home h2 { font-size: clamp(1.75rem, 4.5vw, 3rem); line-height: 1.1; border: 0; }
+.expedition-home .eyebrow { color: var(--cotopaxi-rust); font-weight: 600; }
+.expedition-home a { color: var(--cotopaxi-rust); }
+.expedition-home a.home-cta {
+  display: inline-block; margin-top: 1rem; padding: .7rem 1.5rem; border-radius: 999px;
+  background: var(--cotopaxi-rust); color: var(--cotopaxi-cream); font-weight: 600; text-decoration: none;
+}
+.expedition-home a.home-cta:hover { background: var(--cotopaxi-teal); }
+.expedition-home :focus-visible { outline-color: var(--cotopaxi-teal); }
+.home-story {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(1rem, 4vw, 3rem);
+  align-items: center; margin-block: 1.5rem; padding: clamp(1.25rem, 4vw, 3rem);
+  background: var(--cotopaxi-coral); color: var(--cotopaxi-teal); border-radius: .5rem;
+}
+.home-story h2, .home-story p { color: var(--cotopaxi-teal); border: 0; }
+.home-story a { color: var(--cotopaxi-teal); text-decoration: underline; font-weight: 600; }
+.home-story img { display: block; width: 100%; height: auto; margin: 0; border-radius: .5rem; }
 .route { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
-.route > div { border: 1px solid #8a9696; border-radius: .75rem; padding: 1rem; }
+.route > div { border: 1px solid var(--cotopaxi-stone); border-radius: .5rem; padding: 1rem; }
 .route a { text-decoration: underline; }
 table { display: block; max-width: 100%; overflow-x: auto; }
 pre { max-width: 100%; overflow-x: auto; }
@@ -23,8 +62,9 @@ article .tabbed-set > input[type="radio"] {
   padding: 0; margin: 0; clip-path: inset(50%); overflow: hidden;
 }
 .tabbed-set > input[type="radio"]:focus-visible + label {
-  outline: 3px solid #d45d2f; outline-offset: 4px;
+  outline: 3px solid var(--cotopaxi-focus); outline-offset: 4px;
 }
+.tabbed-set > input[type="radio"]:checked + label { border-bottom: 2px solid var(--cotopaxi-rust-bright); }
 #page-header { flex-wrap: wrap; gap: .75rem; }
 article #page-header > h1 { flex-basis: 100%; overflow-wrap: normal; word-break: normal; }
 [data-slot="sidebar-menu-button"] { height: auto; min-height: 30px; width: 100%; line-height: 1.4; }

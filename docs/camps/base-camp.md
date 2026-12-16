@@ -541,4 +541,4 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 
 ## Next steps
 
-<!-- TODO: link the next camp when it is ready. -->
+Continue to [Camp 1](camp-1.md).
