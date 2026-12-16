@@ -142,6 +142,118 @@ def test_roles_accept_old_or_new_foundry_user_name_and_grant_by_id(monkeypatch):
     assert setup_foundry.FOUNDRY_USER_ROLE_ID in calls[0]
 
 
+def test_roles_recognize_inherited_trace_access_at_linked_workspace(monkeypatch):
+    appinsights_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.Insights/components/app"
+    workspace_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/logs"
+    workspace_queries = []
+
+    def fake_az(*args, **kwargs):
+        if args[:2] == ("resource", "show"):
+            return True, {"properties": {"WorkspaceResourceId": workspace_id}}
+        if args[:3] == ("role", "assignment", "list"):
+            scope = args[args.index("--scope") + 1]
+            if scope == workspace_id:
+                workspace_queries.append(args)
+                return True, ["Log Analytics Reader"]
+            return True, []
+        if args[:3] == ("role", "assignment", "create"):
+            return True, ""
+        raise AssertionError(f"Unexpected Azure CLI call: {args}")
+
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": "/account", "subscription": "s",
+           "appinsights_id": appinsights_id}
+
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+
+    assert len(workspace_queries) == 1
+    assert "--include-inherited" in workspace_queries[0]
+    trace_result = next(call.args for call in setup_foundry.record.call_args_list
+                        if call.args[1] == "View traces")
+    assert trace_result[:2] == ("PASS", "View traces")
+
+
+def test_roles_do_not_accept_component_only_trace_access(monkeypatch):
+    appinsights_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.Insights/components/app"
+    workspace_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/logs"
+    assignments = []
+    grants = []
+
+    def fake_az(*args, **kwargs):
+        if args[:2] == ("resource", "show"):
+            return True, {"properties": {"workspaceresourceid": workspace_id}}
+        if args[:3] == ("role", "assignment", "list"):
+            scope = args[args.index("--scope") + 1]
+            assignments.append(scope)
+            return (True, ["Log Analytics Reader"]) if scope == appinsights_id else (True, [])
+        if args[:3] == ("role", "assignment", "create"):
+            grants.append(args)
+            return False, "permission denied"
+        raise AssertionError(f"Unexpected Azure CLI call: {args}")
+
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": "/account", "subscription": "s",
+           "appinsights_id": appinsights_id}
+
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+
+    assert workspace_id in assignments
+    assert appinsights_id not in assignments
+    trace_grants = [args for args in grants
+                    if args[args.index("--role") + 1] == "Log Analytics Reader"]
+    assert len(trace_grants) == 1
+    assert trace_grants[0][trace_grants[0].index("--scope") + 1] == workspace_id
+    trace_result = next(call.args for call in setup_foundry.record.call_args_list
+                        if call.args[1] == "View traces")
+    assert trace_result[0] == "FAIL"
+    assert "Log Analytics Reader" in trace_result[2]
+    assert workspace_id in trace_result[2]
+
+
+@pytest.mark.parametrize("lookup_result", [(False, "not found"), (True, {"properties": {}})])
+def test_roles_report_unresolved_linked_workspace_without_granting(monkeypatch, lookup_result):
+    grants = []
+
+    def fake_az(*args, **kwargs):
+        if args[:2] == ("resource", "show"):
+            return lookup_result
+        if args[:3] == ("role", "assignment", "list"):
+            return True, []
+        if args[:3] == ("role", "assignment", "create"):
+            grants.append(args)
+            return True, ""
+        raise AssertionError(f"Unexpected Azure CLI call: {args}")
+
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": "/account", "subscription": "s",
+           "appinsights_id": "/app"}
+
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+
+    trace_result = next(call.args for call in setup_foundry.record.call_args_list
+                        if call.args[1] == "View traces")
+    assert trace_result[0] == "WARN"
+    assert "verify Application Insights is connected" in trace_result[2]
+    assert not any(args[args.index("--role") + 1] == "Log Analytics Reader" for args in grants)
+
+
+def test_roles_report_missing_application_insights(monkeypatch):
+    monkeypatch.setattr(setup_foundry, "has_role", lambda *args: {"Foundry User"})
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": "/account", "subscription": "s",
+           "appinsights_id": ""}
+
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+
+    trace_result = next(call.args for call in setup_foundry.record.call_args_list
+                        if call.args[1] == "View traces")
+    assert trace_result[0] == "WARN"
+    assert "connect one to a Log Analytics workspace" in trace_result[2]
+
+
 def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     run = Mock(return_value=SimpleNamespace(returncode=0))
     monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")
