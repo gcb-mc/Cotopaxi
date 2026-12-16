@@ -9,6 +9,30 @@ import deploy_agent
 import setup_foundry
 
 
+def _agent_details(kind):
+    versions = {"latest": {"definition": {"kind": kind}}} if kind else {}
+    return SimpleNamespace(as_dict=lambda: {"name": deploy_agent.AGENT_NAME, "versions": versions})
+
+
+def test_agent_name_check_allows_unused_and_hosted_names(capsys):
+    from azure.core.exceptions import ResourceNotFoundError
+
+    missing = Mock(side_effect=ResourceNotFoundError("not found"))
+    deploy_agent.check_agent_name(SimpleNamespace(agents=SimpleNamespace(get=missing)))
+    assert "unused" in capsys.readouterr().out
+    hosted = Mock(return_value=_agent_details("hosted"))
+    deploy_agent.check_agent_name(SimpleNamespace(agents=SimpleNamespace(get=hosted)))
+    assert "adds a new version" in capsys.readouterr().out
+    assert hosted.call_args.kwargs == {"agent_name": "bank-assistant-hosted01"}
+
+
+def test_agent_name_check_stops_before_build_for_prompt_agent():
+    prompt = Mock(return_value=_agent_details("prompt"))
+    with pytest.raises(SystemExit) as exc:
+        deploy_agent.check_agent_name(SimpleNamespace(agents=SimpleNamespace(get=prompt)))
+    assert "already used by a prompt agent" in str(exc.value)
+
+
 @pytest.mark.parametrize("skip_install", [False, True])
 def test_setup_syncs_selected_environment_from_lock(monkeypatch, tmp_path, skip_install):
     run = Mock(return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""))
@@ -122,7 +146,7 @@ def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     run = Mock(return_value=SimpleNamespace(returncode=0))
     monkeypatch.setattr(deploy_agent.shutil, "which", lambda name: "az")
     monkeypatch.setattr(deploy_agent.subprocess, "run", run)
-    assert deploy_agent.build_image("synthetic", "baseline") == "synthetic.azurecr.io/bank_assistant:baseline"
+    assert deploy_agent.build_image("synthetic", "baseline") == "synthetic.azurecr.io/bank-assistant-hosted01:baseline"
     command = run.call_args.args[0]
     assert command[-1] == str(deploy_agent.ROOT)
     assert command[command.index("--file") + 1] == str(Path("agent-definition") / "Dockerfile")

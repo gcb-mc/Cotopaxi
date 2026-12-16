@@ -169,7 +169,7 @@ by `CONTRIBUTING.md`.
 requests and pushes to `main`. Only non-PR runs on `main` deploy GitHub Pages.
 
 With Foundry dependencies installed, `.env` configured, Azure CLI signed in,
-and `bank_assistant` deployed:
+and `bank-assistant-hosted01` deployed:
 
 ```powershell
 # One scenario (prints and saves the reply; does not assert correctness).

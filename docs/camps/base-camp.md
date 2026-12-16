@@ -20,7 +20,7 @@ You will use traces to find an agent failure, change the agent to fix it, and va
 **Camp Details**
 
 - **Tech stack:** Python, VS Code or a terminal, Azure CLI
-- **Agent type:** Hosted agent (`bank_assistant`, Responses protocol)
+- **Agent type:** Hosted agent (`bank-assistant-hosted01`, Responses protocol)
 - **Primary risk:** An agent returns HTTP 200 but gives an incomplete or wrong answer, and nothing alerts you
 - **Data:** Synthetic bank accounts only
 </div>
@@ -77,10 +77,7 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
 - Azure CLI, signed in (`az login`). Path B also needs `azd auth login`
 - A Foundry project with a deployed model and an Application Insights resource
 - An Azure Container Registry you can push to (Path A) or the `microsoft.foundry` azd extension (Path B), plus the tools installed in [Prerequisites](../prerequisites.md#choose-how-to-deploy-the-hosted-agent)
-- Roles: **Foundry Project Manager** on the project to deploy a hosted agent, **Foundry User** to invoke it, **Log Analytics Reader** on the Application Insights workspace to view traces, and, for Path A only, **AcrPull** for the project's managed identity on the registry (Path B grants it for you)
-
-!!! note "Verify roles"
-    The workshop outline listed Foundry User only. Hosted-agent deployment needs more. Confirm against [Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent#required-permissions).
+- Roles: **Foundry Project Manager** on the project to deploy a hosted agent, **Foundry User** to invoke it, **Log Analytics Reader** on the Application Insights workspace to view traces, and, for Path A only, a **push role on the registry** (**Container Registry Repository Writer** or **AcrPush**, depending on the registry's permissions mode; Owner alone is not enough), **Container Registry Tasks Contributor** (or Contributor) to run `az acr build`, and **AcrPull** for the project's managed identity (Path B grants registry access for you)
 
 ### Get the workshop code
 
@@ -122,7 +119,7 @@ Work through them in order. Each builds on the last.
 
 ## Waypoint 1: Set up tracing of the agent
 
-Create the `bank_assistant` hosted agent, test it, and turn on tracing.
+Create the `bank-assistant-hosted01` hosted agent, test it, and turn on tracing.
 
 ### 1.1 Create the agent
 
@@ -157,14 +154,20 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
     The portal can't create a hosted agent from a container. Do the **one-time deploy** from a terminal (the next tab), then continue in the portal:
 
     1. Open [Foundry](https://ai.azure.com), select your project, then **Build → Agents**.
-    2. Confirm `bank_assistant` appears with its version and a status of **active**.
+    2. Confirm `bank-assistant-hosted01` appears with its version and a status of **active**.
     3. Select it and choose **Open in playground**.
 
-    📷 **IMAGE:** Agents list showing `bank_assistant` (hosted).
+    📷 **IMAGE:** Agents list showing `bank-assistant-hosted01` (hosted).
 
 === "Terminal / VS Code"
 
-    **Path A: workshop script.** Use the registry name you wrote down in Prerequisites.
+    **Path A: workshop script.** Use the registry name you wrote down in Prerequisites. Before the first deploy, run this read-only role check (recommended). It lists your role assignments, changes nothing, and catches a missing push role in seconds, instead of after the image upload.
+
+    ```powershell
+    uv run --locked python .\scripts\basecamp\check_roles.py --path a --registry "<your-acr-name>"
+    ```
+
+    Then deploy:
 
     === "Windows (PowerShell)"
 
@@ -178,7 +181,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>"
         ```
 
-    The script builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
+    The script first checks the agent name `bank-assistant-hosted01` in your project. An unused name is created. A name that is already a hosted agent gets a new version (this is how Waypoint 4 redeploys). A name that belongs to a prompt agent stops the script before the build. It then builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
 
     **Path B: `azd up`.** Run these from the repository root. The same commands work on every OS.
 
@@ -192,7 +195,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
 
         ```yaml
         services:
-          bank_assistant:
+          bank-assistant-hosted01:
             host: azure.ai.agent
             docker:
               path: agent-definition/Dockerfile
@@ -210,7 +213,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         azd ai agent show
         ```
 
-    azd builds the image remotely in the registry it creates for your project and grants the project identity pull access, so you don't pass a registry name. The agent must be named `bank_assistant` (the service name above), because `invoke_agent.py` and the later camps look it up by that name. azd stores its environment values in a local `.azure\` folder, so don't commit it.
+    azd builds the image remotely in the registry it creates for your project and grants the project identity pull access, so you don't pass a registry name. The agent must be named `bank-assistant-hosted01` (the service name above; hosted agent names can't contain underscores), because `invoke_agent.py` and the later camps look it up by that name. azd stores its environment values in a local `.azure\` folder, so don't commit it.
 
     !!! warning "Path B is not yet validated against this repo"
         The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
@@ -585,6 +588,9 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 |---|---|
 | No traces after several minutes | Application Insights not connected on the project. Connect it, then redeploy or re-run |
 | Version stays in a non-active state | Path A: the project's managed identity lacks **AcrPull** on the registry, or the image is `arm64`; build with `az acr build`. Path B: run `azd ai agent show`, and check the `docker` block in `azure.yaml` |
+| Path A build fails with `when specifying push, at least one credential is required` | You are missing a push role on the registry. Owner is not enough. If `az acr show -n <your-acr-name> --query roleAssignmentMode` returns `AbacRepositoryPermissions`, assign yourself **Container Registry Repository Writer**; if it returns `LegacyRegistryPermissions`, assign **AcrPush**. Wait a few minutes, run `az login` again, and retry. Run `scripts\basecamp\check_roles.py --path a --registry "<your-acr-name>"` to confirm. If the registry's mode is changed later, re-check, because the right role changes with it |
+| Scripts use the wrong subscription, project or endpoint even though `.env` is right | An old value is set in your shell (check with `Get-ChildItem Env: \| Where-Object Name -match 'AZURE_\|FOUNDRY_\|PROJECT_ENDPOINT'`). The Base Camp scripts let `.env` win, but other tools use the shell value. Clear it with `Remove-Item Env:AZURE_SUBSCRIPTION_ID`; if it comes back in new terminals, remove it from your Windows user environment variables |
+| `az acr build` can't find the registry, but it exists | The registry may be in a different subscription from the Foundry project. Run `az account set --subscription "<registry-subscription>"` before the Path A deploy. The project can stay in another subscription |
 | `403` on deploy | Missing **Foundry Project Manager** at the project scope |
 | `token tenant does not match resource` | Guest account. Set `AZURE_TENANT_ID` in `.env` |
 | Can't see trace data in Application Insights | Missing **Log Analytics Reader** on the workspace |

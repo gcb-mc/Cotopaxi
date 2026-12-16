@@ -29,7 +29,7 @@ their privacy checks, dependency policy, and publication approvals still apply.
 - For explicitly requested visual changes, use
   `.github/skills/page-banners/SKILL.md`. Page-content banners are not the
   site's top navigation.
-- Preserve `bank_assistant`, the synthetic `lookup_account` fixtures, and the
+- Preserve `bank-assistant-hosted01`, the synthetic `lookup_account` fixtures, and the
   intentional baseline/fixed instruction difference. Do not "repair" the
   baseline's missing inactive-account notice.
 - Preserve guest-tenant authentication, locked uv environments, Python 3.12,

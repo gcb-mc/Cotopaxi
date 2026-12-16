@@ -31,7 +31,7 @@ this repository does not require Bash/PowerShell pairs or azd lifecycle hooks.
 
 ## Protect workshop behavior and data
 
-- Keep the `bank_assistant` baseline/fixed contrast, synthetic records,
+- Keep the `bank-assistant-hosted01` baseline/fixed contrast, synthetic records,
   scenarios, and regression predicates aligned. The baseline intentionally
   omits the inactive-account instruction.
 - Preserve the root Docker-context allowlist and Linux hosted-agent target;

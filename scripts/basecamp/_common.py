@@ -7,13 +7,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-AGENT_NAME = "bank_assistant"
+AGENT_NAME = "bank-assistant-hosted01"  # letters, digits and hyphens only; must not collide with the prompt agent "bank-assistant"
 
 
 def load_env() -> None:
     from dotenv import load_dotenv
 
-    load_dotenv(ROOT / ".env")
+    # .env is what setup_foundry.py wrote for this project; it must beat stale shell variables
+    load_dotenv(ROOT / ".env", override=True)
 
 
 def need(name: str) -> str:

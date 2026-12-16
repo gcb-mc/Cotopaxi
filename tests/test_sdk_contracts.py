@@ -73,7 +73,7 @@ def test_project_client_defaults_to_ga_and_invocation_opts_into_preview(monkeypa
             calls.append(kwargs)
 
         def get_openai_client(self, **kwargs):
-            assert kwargs == {"agent_name": "bank_assistant"}
+            assert kwargs == {"agent_name": "bank-assistant-hosted01"}
             return self
 
         @property
