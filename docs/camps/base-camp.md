@@ -613,6 +613,78 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 
 ---
 
+## Bonus lab: the invisible failure (30 minutes)
+
+A customer asks: **"What is the balance of my checking account ending in 4578?"** The agent answers **"Your checking account balance is $1,250."** Every dashboard is green: HTTP 200, normal latency, no exceptions. But $1,250 belongs to the account ending in **5678**.
+
+!!! note "Synthetic and offline"
+    All accounts, balances and timings are synthetic. The lab runs without Azure: the retrieval bug is injected deterministically and the answer is composed by plain code, so no model call is made and none appears in the trace. Only the last four digits of an account ever reach telemetry.
+
+| Signal | Healthy | `wrong_account` | Meaning |
+|---|---|---|---|
+| Transport (HTTP 200) | ✅ | ✅ | The request completed |
+| Tool execution | ✅ | ✅ | The function ran without an exception |
+| Data integrity (`lab.account_match`) | ✅ | ❌ | Returned account matches the requested one |
+| Answer correctness | ✅ | ❌ | The balance belongs to the right account |
+
+### Steps
+
+| Time | Exercise | Checkpoint |
+|---|---|---|
+| 5 min | Run `--mode wrong_account` and read the operational signals | Predict whether the agent is healthy |
+| 8 min | Open the trace (local output, or Foundry / Application Insights) | Identify the `invoke_agent` and `retrieve_account` spans |
+| 7 min | Inspect `lab.requested_account_suffix`, `lab.returned_account_suffix`, `lab.account_match` | Pinpoint 4578 versus 5678 |
+| 5 min | Run `--mode guarded` | The unsafe balance is blocked |
+| 5 min | Compare both traces and discuss monitoring and evaluation | Explain operational versus semantic success |
+
+```powershell
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode healthy
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode wrong_account
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode guarded
+```
+
+Each run prints the scenario, question, response, HTTP and tool status, validation result, a trace ID, and the spans with their sanitized attributes. To send the spans to Application Insights as well, set `APPLICATIONINSIGHTS_CONNECTION_STRING` before running, then open **Transaction search** in Application Insights and filter on `operation_Id` equal to the printed trace ID (or search for it under your project's **Observability** > **Traces** page).
+
+??? info "Illustrative trace (not captured from a live environment)"
+    ```text
+    invoke_agent                     lab.business_outcome = unsafe_wrong_account
+      retrieve_account
+        lab.requested_account_suffix = 4578
+        lab.returned_account_suffix  = 5678
+        lab.tool_execution_status    = success
+        lab.account_match            = False
+      compose_answer                 lab.balance_presented = True
+    ```
+    In `guarded` mode a `validate_account_context` span records `lab.validation_result = mismatch` and `lab.business_validation_failed = True`, and a `safe_response` span replaces `compose_answer`.
+
+### Before and after
+
+| | `wrong_account` | `guarded` |
+|---|---|---|
+| Response | "Your checking account balance is $1,250." | "I couldn't verify the account information, so I can't provide a balance right now." |
+| Tool status | success | success |
+| Validation | not run | mismatch |
+| Balance presented | yes (wrong) | no |
+| Wrong balance reaches the answer step | yes | no |
+
+!!! warning "Observability is not enforcement"
+    The trace exposes the evidence. Blocking the answer is application logic (`validate_account_context` checks the returned account against the requested **and authorized** account). Neither tracing nor Foundry does this for you, and tracing does not run evaluations by itself. Evaluating tool output later means mapping trace data into an evaluator dataset.
+
+??? info "Facilitator script"
+    1. Open with: **"If every request succeeded and there were no exceptions, how would we know the agent failed?"** Let the group answer before running anything.
+    2. Run `wrong_account`. Ask learners to predict: healthy or not?
+    3. Walk the trace together. Point at the green status next to `account_match = False`.
+    4. Run `guarded`. Ask what changed in the trace and what did not (the tool still reports success).
+    5. Close on the distinction: transport success, tool success, data integrity, answer correctness. Preview later camps: Azure Monitor alerts and Foundry evaluations (groundedness, retrieval quality) and regression gates.
+
+??? info "Lab troubleshooting"
+    - **No trace in Application Insights:** confirm `APPLICATIONINSIGHTS_CONNECTION_STRING` is set in the same terminal, wait a few minutes, and check you are looking at the right resource.
+    - **No spans printed locally:** `OTEL_SDK_DISABLED=true` turns instrumentation off. Remove it.
+    - **Exporter errors:** the connection string must be the full value including `InstrumentationKey=`; an invalid one makes the exporter drop data silently.
+    - **Some traces missing:** sampling can drop traces. Check any `OTEL_TRACES_SAMPLER` setting.
+    - **Spans not joined into one trace:** trace context must be propagated across process or service boundaries. This lab runs in one process, so a split trace there means a different cause.
+    - **Debugging with more detail:** `$env:LAB_DEBUG_CAPTURE = "1"` adds the synthetic balance to the tool span. Keep it off for anything but synthetic data.
+
 ## Base Camp recap
 
 | What you validated | Outcome |

@@ -38,4 +38,16 @@ The pinned theme reads Git history, so a source checkout needs at least one comm
 
 See [contributing](CONTRIBUTING.md).
 
+## Base Camp bonus lab: the invisible failure
+
+An offline lab (no Azure, synthetic data) showing that HTTP 200, a successful tool call and no exceptions do not prove the answer is right. Prerequisite: `uv sync --locked`. Run one mode at a time:
+
+```powershell
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode healthy
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode wrong_account
+uv run --locked python scripts\basecamp\run_failure_lab.py --mode guarded
+```
+
+Each run prints the trace ID and the spans. Set `APPLICATIONINSIGHTS_CONNECTION_STRING` to also export to Application Insights. The timed guide, facilitator script and troubleshooting are in [Base Camp](docs/camps/base-camp.md).
+
 Inspired by [Azure-Samples/sherpa](https://github.com/Azure-Samples/sherpa); applicable Azure Samples MIT notices are retained. Original prose and visual treatment. Not an official Microsoft offering or climbing/safety guidance. [MIT license](LICENSE).
