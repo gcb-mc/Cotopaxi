@@ -40,7 +40,10 @@ content wrappers with the Prerequisites / Camps / Guides / Resources topbar.
 
 ## Styling and links
 
-- Keep the original teal/rust palette, readable contrast in light and dark
+- Use the Cotopaxi palette variables in `docs/stylesheets/cotopaxi.css`
+  (`--cotopaxi-teal`, `--cotopaxi-rust`, and so on; listed in
+  `.github/copilot-instructions.md`) rather than raw hex. Keep the original
+  teal/rust palette, readable contrast in light and dark
   modes, visible focus, and reduced-motion behavior. Prefer shared CSS over
   inline styles. The Home hero has more space than the compact page banners.
 - Preserve document order and existing heading IDs. Check narrow widths for

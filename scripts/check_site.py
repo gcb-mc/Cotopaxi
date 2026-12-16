@@ -12,6 +12,9 @@ BANNER_PAGES = {
     "index.html": "expedition-home",
     "prerequisites/index.html": "expedition-page",
     "camps/base-camp/index.html": "expedition-page",
+    "camps/camp-1/index.html": "expedition-page",
+    "camps/camp-2/index.html": "expedition-page",
+    "camps/camp-3/index.html": "expedition-page",
 }
 
 
