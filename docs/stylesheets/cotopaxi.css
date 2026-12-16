@@ -7,6 +7,8 @@
   --cotopaxi-sand: #ffe0ad;        /* links on teal */
   --cotopaxi-stone: #8a9696;       /* neutral borders */
   --cotopaxi-coral: #fc9a84;       /* Home story band, matches its illustration */
+  --cotopaxi-info-bg: #eef4ff;     /* Camp details box fill (blue, by request) */
+  --cotopaxi-info-border: #4a7bd6; /* Camp details box border */
   --cotopaxi-ink: var(--cotopaxi-teal);
   --cotopaxi-focus: var(--cotopaxi-rust-bright);
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -26,6 +28,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .expedition a { color: var(--cotopaxi-sand); text-decoration: underline; }
 .expedition .eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
 .expedition-page { padding: clamp(1rem, 3vw, 2rem); }
+.expedition-page .expedition-heading { font-size: clamp(1.5rem, 4vw, 2.25rem); font-weight: 700; line-height: 1.15; margin-block: .5rem 1rem; }
+.camp-details { background: var(--cotopaxi-info-bg); border: 1px solid var(--cotopaxi-info-border); border-radius: .5rem; padding: 1rem 1.5rem; margin-block: 1.5rem; color: #1f2937; }
+.camp-details p, .camp-details li { color: #1f2937; }
+.camp-details p { margin-block: 0 .5rem; }
+.camp-details ul { margin-block: 0; }
+/* Collapsible path choices (pymdownx.details): tinted rounded bars like the Sherpa waypoints. */
+article details.path-a, article details.path-b { border: 1px solid var(--cotopaxi-stone); border-radius: .75rem; padding: 0; margin-block: 1rem; color: #1f2937; }
+article details.path-a { background: var(--cotopaxi-info-bg); }
+article details.path-b { background: #fff6e8; }
+article details.path-a > summary, article details.path-b > summary { cursor: pointer; font-weight: 600; padding: .85rem 1.25rem; color: #1f2937; }
+article details.path-a > summary:focus-visible, article details.path-b > summary:focus-visible { outline: 2px solid var(--cotopaxi-focus); outline-offset: 2px; }
+article details.path-a > :not(summary), article details.path-b > :not(summary) { margin-inline: 1.25rem; }
+article details.path-a p, article details.path-a li, article details.path-b p, article details.path-b li { color: #1f2937; }
+article details.path-a a, article details.path-b a { color: #1d4ed8; }
+article details.path-a[open] > :last-child, article details.path-b[open] > :last-child { margin-bottom: 1rem; }
 /* Home hero: illustration anchored to the bottom, always light like the sky in the artwork. */
 .expedition-home {
   position: relative;
@@ -54,7 +71,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .route { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
 .route > div { border: 1px solid var(--cotopaxi-stone); border-radius: .5rem; padding: 1rem; }
 .route a { text-decoration: underline; }
+/* All content tables wrap to the page width; the theme's nowrap cells are overridden. */
 table { display: block; max-width: 100%; overflow-x: auto; }
+article table:not(.codehilitetable) { display: table; width: 100%; overflow-x: visible; font-size: .9rem; }
+article table:not(.codehilitetable) thead tr th,
+article table:not(.codehilitetable) tbody tr td { white-space: normal; overflow-wrap: break-word; vertical-align: top; padding: .6rem .5rem; line-height: 1.45; }
+article table:not(.codehilitetable) thead tr th { height: auto; vertical-align: bottom; }
+article table:not(.codehilitetable) code { white-space: normal; overflow-wrap: anywhere; }
 pre { max-width: 100%; overflow-x: auto; }
 .tabbed-set { position: relative; }
 article .tabbed-set > input[type="radio"] {

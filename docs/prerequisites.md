@@ -3,7 +3,7 @@
 <div class="expedition expedition-page" markdown>
 <p class="eyebrow">Before you climb</p>
 
-The tools and accounts you need before starting any camp. Install three command-line tools, sign in to Azure, and verify everything in one short check.
+The tools and accounts you need before starting any camp. Install the command-line tools, sign in to Azure, and verify everything in one short check.
 </div>
 
 ## Azure subscription
@@ -17,44 +17,34 @@ Use synthetic data only. Never use real customer data.
 
 ## Install & verify
 
-| Tool | Docs |
-|---|---|
-| Git | [Download](https://git-scm.com/downloads) |
-| uv, version **0.11.19** | [Installation](https://docs.astral.sh/uv/getting-started/installation/) |
-| Azure CLI | [Install guide](https://learn.microsoft.com/cli/azure/install-azure-cli) |
-| VS Code (recommended) | [Download](https://code.visualstudio.com/) |
-
-uv installs and manages **Python 3.12**, so a separate Python installation is not required.
+| Tool | Why | Docs |
+|---|---|---|
+| Git | Clone the workshop repo | [Download](https://git-scm.com/downloads) |
+| uv, version **0.11.19** | Installs and manages **Python 3.12**, so no separate Python is needed | [Installation](https://docs.astral.sh/uv/getting-started/installation/) |
+| Azure CLI | Sign in and run setup | [Install guide](https://learn.microsoft.com/cli/azure/install-azure-cli) |
+| Azure Developer CLI (azd), 1.37.0 or later | Deploy the hosted agent with Path B below | [Install guide](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) |
+| VS Code (recommended) | Editor and Copilot | [Download](https://code.visualstudio.com/) |
 
 === "Windows (PowerShell)"
 
     ```powershell
-    # Git
     winget install Git.Git
-
-    # Azure CLI
     winget install Microsoft.AzureCLI
-
-    # uv (pinned version)
+    winget install Microsoft.Azd
+    winget install Microsoft.VisualStudioCode
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/0.11.19/install.ps1 | iex"
     ```
 
 === "macOS / Linux"
 
     ```bash
-    # Git
-    brew install git
-
-    # Azure CLI (on Linux, see the install guide linked above)
-    brew install azure-cli
-
-    # uv (pinned version)
+    # On Linux, install Azure CLI and azd from the guides linked above
+    brew install git azure-cli azd
+    brew install --cask visual-studio-code
     curl -LsSf https://astral.sh/uv/0.11.19/install.sh | sh
     ```
 
-Reopen your terminal after installing.
-
-**Authenticate and verify everything:**
+Reopen your terminal after installing, then sign in and verify everything:
 
 ```
 az login
@@ -62,9 +52,58 @@ az account show
 git --version
 uv --version
 az version
+azd version
 ```
 
-Expect your subscription from `az account show` and a version from each tool. `uv --version` should report 0.11.19.
+Expect your subscription from `az account show` and a version from each tool. `uv --version` should report 0.11.19 and `azd version` 1.37.0 or later.
+
+## Choose how to deploy the hosted agent
+
+Base Camp creates a hosted agent in the Foundry project from setup. Pick **one** way to deploy it now, and do only that path's extra setup below. Base Camp shows the commands for both.
+
+| | Path A: workshop script | Path B: `azd up` |
+|---|---|---|
+| How it deploys | `deploy_agent.py` builds the image in Azure Container Registry, then creates the agent version | The Azure Developer CLI builds the image, creates the registry for the project, grants it pull access and creates the agent version |
+| Extra setup | A registry you can push to, and its name | The `microsoft.foundry` azd extension |
+| Registry to manage | Yes | No |
+| Pick it when | You want the fewest new tools, or must use a registry you already have | You'd rather not create or manage a registry |
+
+Both use the Foundry project from setup. Details: [Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent) and [Quickstart: Deploy your own code as a hosted agent](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code).
+
+??? path-a "Path A: get a registry name"
+
+    The deploy script takes the registry name as `--registry "<your-acr-name>"`. It's the name of an Azure Container Registry you can push to, without `.azurecr.io`. List the registries you already have:
+
+    ```
+    az acr list --query "[].{name:name, group:resourceGroup}" -o table
+    ```
+
+    If you don't have one, create it. The name must be globally unique, 5 to 50 characters, lowercase letters and numbers only. Use the CLI or the Azure portal:
+
+    === "Azure CLI"
+
+        ```
+        az acr create --name "<globally-unique-name>" --resource-group "<your-resource-group>" --sku Basic
+        ```
+
+    === "Azure portal"
+
+        1. Sign in to the [Azure portal](https://portal.azure.com) and select **Create a resource** > **Containers** > **Container Registry** > **Create**.
+        2. Choose the same subscription and resource group as your Foundry project, enter a globally unique **Registry name**, and set **Pricing plan** to **Basic**.
+        3. Select **Review + create**, then **Create**.
+
+        See [Quickstart: Create a registry in the Azure portal](https://learn.microsoft.com/azure/container-registry/container-registry-get-started-portal).
+
+    Write the name down. Base Camp uses it in place of `<your-acr-name>`. The project's managed identity also needs the **AcrPull** role on this registry (assign it under the registry's **Access control (IAM)**). [Base Camp](camps/base-camp.md#prerequisites) details all roles required beyond the ones listed on this page.
+
+??? path-b "Path B: add the Foundry extension"
+
+    azd is already installed above. Add the extension and sign in:
+
+    ```
+    azd ext install microsoft.foundry
+    azd auth login
+    ```
 
 ## What each camp needs
 
@@ -76,7 +115,10 @@ Expect your subscription from `az account show` and a version from each tool. `u
 | Azure CLI, signed in | ✓ | | | | |
 | Foundry project with a deployed model | ✓ | | | | |
 | Application Insights connected to the project | ✓ | | | | |
-| Azure Container Registry and hosted-agent roles | ✓ | | | | |
+| Azure Container Registry you can push to, and its name | Path A only | | | | |
+| Azure Developer CLI 1.37.0 or later | ✓ | | | | |
+| `microsoft.foundry` azd extension | Path B only | | | | |
+| Hosted-agent roles | ✓ | | | | |
 
 Columns for later camps stay empty until those camps are written.
 
@@ -89,6 +131,7 @@ Continue with [Base Camp](camps/base-camp.md). Its setup runs `scripts/setup_fou
 | Symptom | What to check |
 |---|---|
 | `uv` or `az` not found | Reopen the terminal after installing |
+| `azd ai agent init` fails (Path B) | Run `azd version` to confirm 1.37.0 or later, then reinstall the extension with `azd ext install microsoft.foundry`. Base Camp runs this command in step 1.1 |
 | uv version differs from 0.11.19 | Install the pinned version above; CI and Docker use it |
 | Tenant mismatch or `401` | Sign in to the resource tenant with `az login --tenant <tenant-id>` |
 | Wrong subscription selected | Run `az account set --subscription "<name-or-id>"`, then `az account show` |
