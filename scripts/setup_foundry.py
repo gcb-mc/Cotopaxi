@@ -293,6 +293,21 @@ def has_role(oid: str, scope: str, names: set[str]) -> set[str]:
     return names & set(rows) if ok and isinstance(rows, list) else set()
 
 
+def linked_workspace_id(appinsights_id: str) -> str:
+    ok, component = az("resource", "show", "--ids", appinsights_id)
+    if not ok or not isinstance(component, dict):
+        return ""
+    properties = component.get("properties")
+    if not isinstance(properties, dict):
+        return ""
+    workspace_id = next((value for key, value in properties.items()
+                         if key.lower() == "workspaceresourceid" and isinstance(value, str)), "")
+    workspace_id = workspace_id.strip()
+    if "/providers/microsoft.operationalinsights/workspaces/" not in workspace_id.lower():
+        return ""
+    return workspace_id
+
+
 def step_project(args, sub: dict, account: dict) -> dict:
     say("\n== 5. Foundry project ==")
     sid = sub["id"]
@@ -501,21 +516,31 @@ def step_roles(args, cfg: dict, claims: dict) -> None:
             record("FAIL", "Build/run agents",
                    "Could not grant Foundry User. Ask an Owner to assign 'Foundry User' on "
                    f"{scope.split('/')[-1]} to {oid}")
-    # View traces: read Application Insights / Log Analytics
+    # View traces: dashboard queries use the linked Log Analytics workspace
     if cfg.get("appinsights_id"):
         trace_roles = {"Log Analytics Reader", "Monitoring Reader", "Reader", "Contributor", "Owner",
                        "Log Analytics Contributor", "Monitoring Contributor"}
-        found = has_role(oid, cfg["appinsights_id"], trace_roles)
-        if found:
-            record("PASS", "View traces", f"via {', '.join(sorted(found))}")
+        workspace_id = linked_workspace_id(cfg["appinsights_id"])
+        if not workspace_id:
+            record("WARN", "View traces",
+                   "Could not resolve the linked Log Analytics workspace; verify Application Insights is "
+                   "connected to a workspace and that you can read its resource properties")
         else:
-            ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid, "--assignee-principal-type",
-                         ptype, "--role", "Log Analytics Reader", "--scope", cfg["appinsights_id"], parse=False)
-            record("PASS" if ok else "FAIL", "View traces",
-                   "Granted Log Analytics Reader" if ok else
-                   "No read access to Application Insights; ask an Owner for 'Log Analytics Reader' on it")
+            found = has_role(oid, workspace_id, trace_roles)
+            if found:
+                record("PASS", "View traces", f"via {', '.join(sorted(found))}")
+            else:
+                ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid,
+                             "--assignee-principal-type", ptype, "--role", "Log Analytics Reader",
+                             "--scope", workspace_id, parse=False)
+                record("PASS" if ok else "FAIL", "View traces",
+                       "Granted Log Analytics Reader at the linked workspace" if ok else
+                       f"No read access to linked workspace; ask an Owner or User Access Administrator to "
+                       f"assign 'Log Analytics Reader' at {workspace_id} or an inherited parent scope")
     else:
-        record("INFO", "View traces", "No Application Insights resource yet; role check skipped")
+        record("WARN", "View traces",
+               "No Application Insights resource; connect one to a Log Analytics workspace and rerun setup "
+               "to verify dashboard query permissions")
     # Evaluate: evaluations run through the project with the same data-plane role
     record("INFO", "Evaluate", "Uses the project identity; Foundry User is sufficient to run cloud evaluations")
     if not found and not has_role(oid, f"/subscriptions/{cfg['subscription']}", admin):
