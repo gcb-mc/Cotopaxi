@@ -30,10 +30,16 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked pytest
       - run: uv run --locked python scripts/setup_foundry.py --help
-      - name: Build locked hosted-agent image
-        run: docker build --platform linux/amd64 --file agent-definition/Dockerfile --tag cotopaxi-agent:ci .
+      # Mirrors the Dockerfile install without pulling base images from a registry.
+      - name: Install locked hosted-agent dependencies
+        run: uv sync --locked --package bank-assistant --no-default-groups --no-editable
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/agent-venv
       - name: Check hosted-agent imports without Azure credentials
-        run: docker run --rm --env OTEL_SDK_DISABLED=true --entrypoint python cotopaxi-agent:ci -c "import src.server; import opentelemetry.instrumentation.openai_v2"
+        working-directory: ${{ runner.temp }}
+        run: ${{ runner.temp }}/agent-venv/bin/python -c "import src.server; import opentelemetry.instrumentation.openai_v2"
+        env:
+          OTEL_SDK_DISABLED: "true"
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 10

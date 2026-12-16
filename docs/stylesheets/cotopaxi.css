@@ -95,3 +95,12 @@ article #page-header > h1 { flex-basis: 100%; overflow-wrap: normal; word-break:
   article #page-header > h1 { font-size: 1.8rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Vertical flow diagram used in explanatory dropdowns. */
+article .flow { display: flex; flex-direction: column; align-items: center; gap: .25rem; margin-block: 1rem; max-width: 34rem; }
+article .flow-box { width: 100%; box-sizing: border-box; border: 1px solid var(--cotopaxi-stone); border-radius: .5rem; background: #fff; color: #1f2937; padding: .6rem 1rem; display: flex; flex-direction: column; gap: .15rem; }
+article .flow-note { font-size: .9rem; }
+article .flow-key { border: 2px solid var(--cotopaxi-rust); background: #fff6e8; }
+article .flow-id { display: block; font-weight: 600; color: var(--cotopaxi-rust); }
+article .flow-arrow { display: block; font-size: .85rem; color: var(--cotopaxi-stone); font-weight: 600; }
+
