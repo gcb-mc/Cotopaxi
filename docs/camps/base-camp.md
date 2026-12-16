@@ -232,7 +232,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
 
 === "Terminal / VS Code"
 
-    `setup_foundry.py` selects or creates Application Insights unless you skip it. It does **not** create the project connection: connect the resource using the portal steps above, even if you supplied `--app-insights <resource-id>` (see [Prerequisites](../prerequisites.md#set-up-with-the-script)).
+    `setup_foundry.py` selects or creates Application Insights unless you skip it. It does **not** create the project connection: connect the resource using the portal steps above, even if you supplied `--app-insights <resource-id>` (see [setup script reference](../guides/setup-script-reference.md#set-up-with-the-script)).
 
     Also available as a Bicep template: `<!-- TODO: link Bicep template or script -->`.
 

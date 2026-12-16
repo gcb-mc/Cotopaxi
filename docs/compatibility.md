@@ -27,7 +27,7 @@ The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, s
 
 `docs-site/` is a second, independent project with its own `uv.lock` (excluded from the root workspace) holding only the site tooling. Docs commands use `--project docs-site` and its own environment.
 
-The previous unbounded requirements files have been removed rather than maintained as a second dependency source. Python 3.11 and native Windows ARM64 are not supported targets for this lock; use x64 Python 3.12 on Windows ARM64 as described in [Prerequisites](prerequisites.md#windows-arm64-pandas-or-aiohttp-build-errors). An existing environment is not a mechanism for changing Python architecture.
+The previous unbounded requirements files have been removed rather than maintained as a second dependency source. Python 3.11 and native Windows ARM64 are not supported targets for this lock; use x64 Python 3.12 on Windows ARM64 as described in [setup script reference](guides/setup-script-reference.md#windows-arm64-pandas-or-aiohttp-build-errors). An existing environment is not a mechanism for changing Python architecture.
 
 ## APIs and preview boundaries
 
