@@ -1,4 +1,4 @@
-"""Hosted agent 'bank_assistant' using the Responses protocol.
+"""Hosted agent 'bank-assistant-hosted01' using the Responses protocol.
 
 The protocol library bundles OpenTelemetry and exports to Application Insights when the
 platform injects APPLICATIONINSIGHTS_CONNECTION_STRING, so no telemetry setup is needed here.
@@ -27,7 +27,7 @@ MODEL = os.environ.get("MODEL_DEPLOYMENT_NAME", "gpt-4.1")
 INSTRUCTIONS = VARIANTS[os.environ.get("INSTRUCTIONS_VARIANT", "baseline")]
 
 app = ResponsesAgentServerHost()
-tracer = trace.get_tracer("bank_assistant")
+tracer = trace.get_tracer("bank-assistant")
 _openai = None
 
 

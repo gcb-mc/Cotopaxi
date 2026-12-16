@@ -94,7 +94,28 @@ Both use the Foundry project from setup. Details: [Deploy a hosted agent](https:
 
         See [Quickstart: Create a registry in the Azure portal](https://learn.microsoft.com/azure/container-registry/container-registry-get-started-portal).
 
-    Write the name down. Base Camp uses it in place of `<your-acr-name>`. The project's managed identity also needs the **AcrPull** role on this registry (assign it under the registry's **Access control (IAM)**). [Base Camp](camps/base-camp.md#prerequisites) details all roles required beyond the ones listed on this page.
+    Write the name down. Base Camp uses it in place of `<your-acr-name>`.
+
+    **Check how the registry authorizes roles, then grant yourself the push role.** Owner alone can't push images. The role depends on the registry's permissions mode, and the mode can differ between registries (and can be changed), so check it:
+
+    ```
+    az acr show -n "<your-acr-name>" --query roleAssignmentMode -o tsv
+    ```
+
+    | Result | Role to grant yourself on the registry |
+    |---|---|
+    | `AbacRepositoryPermissions` | **Container Registry Repository Writer** |
+    | `LegacyRegistryPermissions` | **AcrPush** |
+
+    ```powershell
+    $scope = az acr show -n "<your-acr-name>" --query id -o tsv
+    $me = az ad signed-in-user show --query id -o tsv
+    az role assignment create --assignee $me --role "<role from the table>" --scope $scope
+    ```
+
+    You can also add it in the portal under the registry's **Access control (IAM)** > **Add role assignment**. It can take a few minutes to apply; run `az login` again afterwards.
+
+    The project's managed identity also needs the **AcrPull** role on this registry (same **Access control (IAM)** page). If the registry is in a different subscription from your Foundry project, run `az account set --subscription "<registry-subscription>"` before deploying. [Base Camp](camps/base-camp.md#prerequisites) details all roles required beyond the ones listed on this page.
 
 ??? path-b "Path B: add the Foundry extension"
 
@@ -134,5 +155,5 @@ Continue with [Base Camp](camps/base-camp.md). Its setup runs `scripts/setup_fou
 | `azd ai agent init` fails (Path B) | Run `azd version` to confirm 1.37.0 or later, then reinstall the extension with `azd ext install microsoft.foundry`. Base Camp runs this command in step 1.1 |
 | uv version differs from 0.11.19 | Install the pinned version above; CI and Docker use it |
 | Tenant mismatch or `401` | Sign in to the resource tenant with `az login --tenant <tenant-id>` |
-| Wrong subscription selected | Run `az account set --subscription "<name-or-id>"`, then `az account show` |
+| Wrong subscription selected | Run `az account set --subscription "<name-or-id>"`, then `az account show`. If a script still uses an old value, check for a stale `AZURE_SUBSCRIPTION_ID` in your shell (`Get-ChildItem Env:AZURE_*`) and remove it with `Remove-Item Env:AZURE_SUBSCRIPTION_ID` |
 | Anything else | See the [setup script reference](guides/setup-script-reference.md#troubleshooting) |

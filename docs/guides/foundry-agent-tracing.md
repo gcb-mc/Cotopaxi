@@ -1,6 +1,6 @@
 # Set up tracing for a Foundry prompt agent
 
-Create a small Foundry-managed **prompt agent** (`bank_assistant`) using a model and instructions only, run one scenario, connect Application Insights, then re-run and confirm server-side traces. This walkthrough does not deploy a hosted agent or add custom tools. Setup, creation and testing offer **Portal** and **Terminal (CLI)** paths; pick the path that fits your workflow.
+Create a small Foundry-managed **prompt agent** (`bank-assistant`) using a model and instructions only, run one scenario, connect Application Insights, then re-run and confirm server-side traces. This walkthrough does not deploy a hosted agent or add custom tools. Setup, creation and testing offer **Portal** and **Terminal (CLI)** paths; pick the path that fits your workflow.
 
 !!! note "Why prompt-agent tracing is simple, and when you need more"
     Foundry runs a prompt agent's model calls and managed orchestration, so connecting Application Insights in the portal enables **server-side tracing without adding instrumentation code**. Creating the same prompt agent with the SDK does not change this.
@@ -51,7 +51,7 @@ PowerShell: `$env:PROJECT_ENDPOINT = "..."`.
 !!! warning "Guest users"
     If you are a guest in the resource tenant, use `AzureCliCredential(tenant_id="<tenant-id>")` instead of `DefaultAzureCredential()` in the scripts below to avoid "token tenant does not match resource" errors.
 
-## Step 1: Create the `bank_assistant` prompt agent
+## Step 1: Create the `bank-assistant` prompt agent
 
 Use a prompt agent, not a hosted/container agent. The account data lives directly in its instructions; no lookup function or custom tool is involved.
 
@@ -78,7 +78,7 @@ Robert H., Checking, 09527138, 2765, active
 
     1. Open the [Foundry portal](https://ai.azure.com) and select your project.
     2. Go to **Agents** and select **Create agent**.
-    3. Name it `bank_assistant`, choose your deployed model, and paste the system prompt into **Instructions**.
+    3. Name it `bank-assistant`, choose your deployed model, and paste the system prompt into **Instructions**.
     4. Select **Save**.
 
     📷 **IMAGE:** _Agent creation page with name, model, and instructions filled in._
@@ -88,14 +88,14 @@ Robert H., Checking, 09527138, 2765, active
     Create `scripts/prompt_agent.py`. This is a separate prompt-agent example: do **not** replace the hosted `agent-definition/src/server.py` used by Base Camp.
 
     ```python
-    """Create (or version) the bank_assistant agent in a Foundry project."""
+    """Create (or version) the bank-assistant agent in a Foundry project."""
     import os
 
     from azure.ai.projects import AIProjectClient
     from azure.ai.projects.models import PromptAgentDefinition
     from azure.identity import DefaultAzureCredential
 
-    AGENT_NAME = "bank_assistant"
+    AGENT_NAME = "bank-assistant"
 
     INSTRUCTIONS = """You are a banking assistant agent that provides customers answers about their accounts.
     This is the information you have, with columns: name of account owner, type of account,
@@ -142,7 +142,7 @@ Robert H., Checking, 09527138, 2765, active
     📄 **SAMPLE OUTPUT:**
 
     ```text
-    <paste output here, e.g. "Created agent bank_assistant version 1">
+    <paste output here, e.g. "Created agent bank-assistant version 1">
     ```
 
 ## Step 2: Test with a scenario
@@ -151,7 +151,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
 
 === "Portal"
 
-    1. In **Agents**, open `bank_assistant` to launch the playground.
+    1. In **Agents**, open `bank-assistant` to launch the playground.
     2. Send: `Michelle C. What is my current balance?`
 
 === "Terminal (CLI)"
@@ -159,7 +159,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
     Create `scripts/run_prompt_scenario.py`:
 
     ```python
-    """Send one customer question to bank_assistant."""
+    """Send one customer question to bank-assistant."""
     import os
     import sys
 
@@ -176,7 +176,7 @@ A customer asks about an account. Prompt: **`Michelle C. What is my current bala
 
     response = openai_client.responses.create(
         input=PROMPT,
-        extra_body={"agent": {"name": "bank_assistant", "type": "agent_reference"}},
+        extra_body={"agent": {"name": "bank-assistant", "type": "agent_reference"}},
     )
     print(f"User: {PROMPT}")
     print(f"Agent: {response.output_text}")
@@ -260,7 +260,7 @@ Re-run Step 2 (playground or `uv run --locked --env-file .env python .\scripts\r
 
 Open **Tracing** (or the agent's **Traces** tab) and select the newest trace.
 
-📷 **IMAGE:** _Traces list with the new `bank_assistant` run._
+📷 **IMAGE:** _Traces list with the new `bank-assistant` run._
 
 📷 **IMAGE:** _Trace detail: prompt-agent invocation and model-call spans with durations. Exact span names can vary._
 
@@ -291,7 +291,7 @@ dependencies
 |---|---|
 | No traces after 10 minutes | Connection saved? Correct Application Insights resource? RBAC? |
 | Tenant mismatch / `401` | Use `AzureCliCredential(tenant_id=...)` for guest accounts |
-| Agent not found | Name is `bank_assistant`; endpoint matches the project |
+| Agent not found | Name is `bank-assistant`; endpoint matches the project |
 | Prompts and responses visible in traces | Content recording is a privacy risk; keep content recording off in production |
 
 !!! warning "Privacy"

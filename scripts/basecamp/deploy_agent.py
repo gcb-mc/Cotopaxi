@@ -29,8 +29,38 @@ def build_image(registry: str, tag: str) -> str:
            "--platform", "linux/amd64", "--file", str(Path("agent-definition") / "Dockerfile"), str(ROOT)]
     print("Building image in ACR (no local Docker needed)...")
     if subprocess.run(cmd, cwd=ROOT).returncode != 0:
-        sys.exit("Image build failed. Check the registry name and your permissions.")
+        sys.exit(
+            "Image build failed. Check the registry name and your permissions.\n"
+            "If the log says 'when specifying push, at least one credential is required', the registry\n"
+            "did not give the build task a push login, usually a missing data-plane push role (Owner is not enough). Assign yourself:\n"
+            "  - Container Registry Repository Writer, if the mode is AbacRepositoryPermissions\n"
+            "  - AcrPush, if the mode is LegacyRegistryPermissions\n"
+            f"Check the mode: az acr show -n {registry} --query roleAssignmentMode\n"
+            "Role changes can take a few minutes; run az login again before retrying.\n"
+            "Also confirm you are signed in to the right subscription: az account show"
+        )
     return image
+
+
+def check_agent_name(project) -> None:
+    """Fail before the build if the name belongs to something that is not a hosted agent."""
+    from azure.core.exceptions import ResourceNotFoundError
+
+    try:
+        existing = project.agents.get(agent_name=AGENT_NAME)
+    except ResourceNotFoundError:
+        print(f"Agent name '{AGENT_NAME}' is unused in this project. Creating it.")
+        return
+    latest = ((existing.as_dict().get("versions") or {}).get("latest") or {}).get("definition") or {}
+    kind = latest.get("kind")
+    if kind == "hosted":
+        print(f"Agent '{AGENT_NAME}' already exists as a hosted agent. This deploy adds a new version to it.")
+        return
+    sys.exit(
+        f"The name '{AGENT_NAME}' is already used by a {kind or 'non-hosted'} agent in this project.\n"
+        "A hosted agent needs its own name. Change AGENT_NAME in scripts/basecamp/_common.py "
+        "(letters, digits and hyphens only), or delete the other agent in the Foundry portal."
+    )
 
 
 def main() -> None:
@@ -48,8 +78,9 @@ def main() -> None:
     )
 
     tag = f"{args.variant}-{int(time.time())}"
-    image = build_image(args.registry, tag)
     project = project_client()
+    check_agent_name(project)
+    image = build_image(args.registry, tag)
     agent = project.agents.create_version(
         agent_name=AGENT_NAME,
         definition=HostedAgentDefinition(
