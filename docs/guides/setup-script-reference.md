@@ -12,7 +12,7 @@ Start with [Prerequisites](../prerequisites.md) to install and verify the tools.
 - Synthetic data only. Never use real customer data.
 
 !!! tip "Ask your admin"
-    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, deployed chat model, connected Application Insights, and the required project/telemetry roles. Hosted-agent deployment also needs registry access and additional roles described in [Base Camp](../camps/base-camp.md#prerequisites). Reusing resources does not make the setup script read-only: it can register providers and attempt role assignments.
+    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, deployed chat model, connected Application Insights, and the required project/telemetry roles. Hosted-agent deployment also needs registry access (Path A) or the Azure Developer CLI (Path B), and additional roles described in [Base Camp](../camps/base-camp.md#prerequisites). Reusing resources does not make the setup script read-only: it can register providers and attempt role assignments.
 
 ## Set up with the script
 

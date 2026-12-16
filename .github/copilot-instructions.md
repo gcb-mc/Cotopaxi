@@ -68,6 +68,11 @@ Do not reintroduce blue or other Fluent brand colors.
 The Home hero and story band use the artwork in `docs/assets/home-hero.png` and
 `docs/assets/home-camp.png`; keep the hero always light, as the artwork assumes.
 
+Tables are plain Markdown and wrap to the page width with no horizontal
+scrolling, including inline code. `docs/stylesheets/cotopaxi.css` overrides the
+theme's `nowrap` cells for every `article table`; do not add per-table wrapper
+classes or fixed column widths.
+
 The theme accent in `mkdocs.yml` stays `oklch(55% 0.17 35)` (rust).
 
 Use `Windows (PowerShell)` and `macOS / Linux` tabs only where syntax differs,

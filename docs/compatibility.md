@@ -4,7 +4,7 @@ Compatibility checked **2026-12-15**. The repository uses a uv workspace with on
 
 ## Repository inventory
 
-The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, separate Foundry/docs requirements files, a separately packaged Python agent, a pip-based `agent-definition/Dockerfile`, an ACR build in `scripts/basecamp/deploy_agent.py`, and one GitHub Actions documentation workflow. No devcontainer, `azure.yaml`, Bicep/Terraform deployment, or existing lint/type-check/test configuration was present. Provisioning remains in the existing Azure CLI setup script; this migration does not introduce another deployment framework.
+The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, separate Foundry/docs requirements files, a separately packaged Python agent, a pip-based `agent-definition/Dockerfile`, an ACR build in `scripts/basecamp/deploy_agent.py`, and one GitHub Actions documentation workflow. No devcontainer, `azure.yaml`, Bicep/Terraform deployment, or existing lint/type-check/test configuration was present. Provisioning remains in the existing Azure CLI setup script; this migration does not introduce another deployment framework. Base Camp's optional Path B has readers generate their own local `azure.yaml` with `azd ai agent init`; none is committed.
 
 ## Selected versions and rationale
 

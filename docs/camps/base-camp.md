@@ -1,7 +1,8 @@
 # Base Camp: observability fundamentals and Foundry starter kit
 
 <div class="expedition expedition-page" markdown>
-<p class="eyebrow">Observability fundamentals</p>
+<p class="eyebrow">Base Camp</p>
+<p class="expedition-heading">Observability Fundamentals and Foundry Starter-Kit</p>
 
 Learn what observability means for agents, see an invisible production failure, analyze it, and apply a fix to reach a governed, evaluated, observable agent. This is a beginner-friendly Microsoft workshop.
 </div>
@@ -15,14 +16,14 @@ You will use traces to find an agent failure, change the agent to fix it, and va
 !!! note "Hosted agent"
     Base Camp uses a **hosted agent**: your own container running on Foundry Agent Service. A prompt agent (instructions only, built entirely in the portal) is simpler, but it can't show the tool and server spans you need for this camp. See [Choose your path](#choose-your-path) for exactly which steps need code.
 
-## Camp details
+<div class="camp-details" markdown>
+**Camp Details**
 
-| | |
-|---|---|
-| Tech stack | Python, VS Code or a terminal, Azure CLI |
-| Agent type | Hosted agent (`bank_assistant`, Responses protocol) |
-| Primary risk | An agent returns HTTP 200 but gives an incomplete or wrong answer, and nothing alerts you |
-| Data | Synthetic bank accounts only |
+- **Tech stack:** Python, VS Code or a terminal, Azure CLI
+- **Agent type:** Hosted agent (`bank_assistant`, Responses protocol)
+- **Primary risk:** An agent returns HTTP 200 but gives an incomplete or wrong answer, and nothing alerts you
+- **Data:** Synthetic bank accounts only
+</div>
 
 ## What is observability?
 
@@ -45,6 +46,8 @@ Most platforms deliver observability with four components: **evaluation**, **mon
 
 New to server-side vs client-side instrumentation? Read [Server-side vs client-side tracing](../guides/server-vs-client-tracing.md) first.
 
+![The four observability components: Traces (what actually happened?), Monitoring (how often and how badly?), Evaluation (was it correct, safe, compliant?) and Insights (what patterns emerge that we did not know to look for?).](../assets/camp1/observability-components.png)
+
 ## Choose your path
 
 Setup and deployment use a **terminal / VS Code**, because hosted agents need code and a container. Testing, tracing and evaluation use the **Foundry portal**. Each of those steps also has a terminal alternative.
@@ -52,13 +55,13 @@ Setup and deployment use a **terminal / VS Code**, because hosted agents need co
 | Step | Foundry portal | Terminal / VS Code | Needs code? |
 |---|---|---|---|
 | Set up the project, model, roles | Use `scripts/setup_foundry.py` (or ask your admin for a pre-provisioned project) | `scripts/setup_foundry.py` | No |
-| Create the hosted agent | Not available in the portal | `uv run --locked python scripts\basecamp\deploy_agent.py` | **Yes**: container code and a deploy command |
+| Create the hosted agent | Not available in the portal | Path A: `uv run --locked python scripts\basecamp\deploy_agent.py`; Path B: `azd up` | **Yes**: container code and a deploy command |
 | Connect Application Insights | Manage → Connections | Bicep or script | No |
 | Test the agent | Agent playground | `invoke_agent.py` | No |
 | View traces | Traces tab and Observe → Traces | KQL / `build_dashboard.py` | No |
 | Custom spans for your own tool | n/a | `agent-definition/src/server.py` | **Yes** (OpenTelemetry in your container) |
 | Run evaluations | Evaluations in the portal | `regression_check.py` | No (portal) / small script |
-| Apply the fix | Redeploy a new version | `deploy_agent.py --variant fixed` | **Yes**: new container version |
+| Apply the fix | Redeploy a new version | Path A: `deploy_agent.py --variant fixed`; Path B: `azd deploy` | **Yes**: new container version |
 
 !!! warning "What a hosted agent changes versus a prompt agent"
     - **Prompt agent:** instructions, model and tools live in Foundry. You can edit and save everything in the portal, with no code.
@@ -71,10 +74,10 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
 
 - Python and the `uv` package installer
 - A terminal, or VS Code with GitHub Copilot
-- Azure CLI, signed in (`az login`)
+- Azure CLI, signed in (`az login`). Path B also needs `azd auth login`
 - A Foundry project with a deployed model and an Application Insights resource
-- An Azure Container Registry you can push to
-- Roles: **Foundry Project Manager** on the project to deploy a hosted agent, **Foundry User** to invoke it, **Log Analytics Reader** on the Application Insights workspace to view traces, and **AcrPull** for the project's managed identity on the registry
+- An Azure Container Registry you can push to (Path A) or the `microsoft.foundry` azd extension (Path B), plus the tools installed in [Prerequisites](../prerequisites.md#choose-how-to-deploy-the-hosted-agent)
+- Roles: **Foundry Project Manager** on the project to deploy a hosted agent, **Foundry User** to invoke it, **Log Analytics Reader** on the Application Insights workspace to view traces, and, for Path A only, **AcrPull** for the project's managed identity on the registry (Path B grants it for you)
 
 !!! note "Verify roles"
     The workshop outline listed Foundry User only. Hosted-agent deployment needs more. Confirm against [Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent#required-permissions).
@@ -99,7 +102,9 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
     uv run --locked python scripts/setup_foundry.py
     ```
 
-📷 **IMAGE:** terminal showing the setup script summary (all PASS).
+**Setup script output after all 10 steps complete (Windows PowerShell):**
+
+![Terminal output of the setup script summary: 17 passed, 0 warnings, 0 failures, followed by the next step to use uv run --locked for the workshop scripts and continue with the tracing guide.](../assets/camp1/setup-script-summary.png)
 
 ## The five waypoints
 
@@ -145,6 +150,8 @@ Michelle C., Savings,  08364721,  9640, active
 Robert H.,   Checking, 09527138,  2765, active
 ```
 
+You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose-how-to-deploy-the-hosted-agent): **Path A** (workshop script and a registry) or **Path B** (`azd up`). Either way you get the same hosted agent in your Foundry project.
+
 === "Foundry portal"
 
     The portal can't create a hosted agent from a container. Do the **one-time deploy** from a terminal (the next tab), then continue in the portal:
@@ -156,6 +163,8 @@ Robert H.,   Checking, 09527138,  2765, active
     📷 **IMAGE:** Agents list showing `bank_assistant` (hosted).
 
 === "Terminal / VS Code"
+
+    **Path A: workshop script.** Use the registry name you wrote down in Prerequisites.
 
     === "Windows (PowerShell)"
 
@@ -171,13 +180,48 @@ Robert H.,   Checking, 09527138,  2765, active
 
     The script builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
 
+    **Path B: `azd up`.** Run these from the repository root. The same commands work on every OS.
+
+    1. Create the azd project from the existing code, and choose **Use an existing Foundry project** when prompted. Select the subscription, project and region from setup.
+
+        ```
+        azd ai agent init --protocol responses --deploy-mode container
+        ```
+
+    2. Open the generated `azure.yaml`. Point the agent service at this repo's Dockerfile, built from the repository root, and set the agent's environment variables. Use the model deployment name from your `.env`:
+
+        ```yaml
+        services:
+          bank_assistant:
+            host: azure.ai.agent
+            docker:
+              path: agent-definition/Dockerfile
+              context: .
+            env:
+              MODEL_DEPLOYMENT_NAME: <your-model-deployment-name>
+              INSTRUCTIONS_VARIANT: baseline
+              PYTHONNOUSERSITE: "1"
+        ```
+
+    3. Provision, build and deploy, then check that the version is active:
+
+        ```
+        azd up
+        azd ai agent show
+        ```
+
+    azd builds the image remotely in the registry it creates for your project and grants the project identity pull access, so you don't pass a registry name. The agent must be named `bank_assistant` (the service name above), because `invoke_agent.py` and the later camps look it up by that name. azd stores its environment values in a local `.azure\` folder, so don't commit it.
+
+    !!! warning "Path B is not yet validated against this repo"
+        The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
+
     📄 **SAMPLE OUTPUT:** successful deploy.
 
     ```text
     <!-- paste output here -->
     ```
 
-    This checkout uses the ACR script, not an `azd` project. The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
+    The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
 
 !!! note "Where this needs code"
     Everything in `agent-definition/` is code. You don't have to write it, but a hosted agent can't exist without it.
@@ -454,6 +498,8 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 
 === "Terminal / VS Code"
 
+    **Path A: workshop script.**
+
     === "Windows (PowerShell)"
 
         ```powershell
@@ -465,6 +511,13 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
         ```bash
         uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>" --variant fixed
         ```
+
+    **Path B: `azd up`.** In `azure.yaml`, change `INSTRUCTIONS_VARIANT` from `baseline` to `fixed`, then deploy a new version and check that it is active:
+
+    ```
+    azd deploy
+    azd ai agent show
+    ```
 
     📄 **SAMPLE OUTPUT:**
 
@@ -531,7 +584,7 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 | Symptom | Likely cause and fix |
 |---|---|
 | No traces after several minutes | Application Insights not connected on the project. Connect it, then redeploy or re-run |
-| Version stays in a non-active state | Project managed identity lacks **AcrPull** on the registry, or the image is `arm64`. Build with `az acr build` |
+| Version stays in a non-active state | Path A: the project's managed identity lacks **AcrPull** on the registry, or the image is `arm64`; build with `az acr build`. Path B: run `azd ai agent show`, and check the `docker` block in `azure.yaml` |
 | `403` on deploy | Missing **Foundry Project Manager** at the project scope |
 | `token tenant does not match resource` | Guest account. Set `AZURE_TENANT_ID` in `.env` |
 | Can't see trace data in Application Insights | Missing **Log Analytics Reader** on the workspace |
