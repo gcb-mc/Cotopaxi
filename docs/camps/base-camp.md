@@ -373,9 +373,51 @@ Then pick **one** method to explore the traces visually.
         uv run --locked python scripts/basecamp/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
         ```
 
-    Opens `outputs/dashboard.html` with span counts, p50 / p95 latency and the latest regression results. Adjust the KQL if your span names differ.
+    Opens `outputs/dashboard.html`. At the top is one visual of your latest request that called the tool: **agent request → model call → `tool.lookup_account` → model call → response**. Each step shows its latency, the model calls show input and output tokens, and the tool step shows its arguments and result. Below it are span counts, p50 / p95 latency and the latest regression results. Adjust the KQL and attribute names in the script if yours differ.
+
+    !!! note "Tool arguments and results"
+        The tool span records `tool.arguments` and `tool.result` as attributes. If the dashboard shows "not recorded", redeploy the agent (Waypoint 1) so the current code is running, then send a new request. Token counts come from the `gen_ai.usage.*` span attributes and show "n/a" if your SDK version names them differently.
 
     📷 **IMAGE:** local dashboard.
+
+    `<log-analytics-workspace-id>` is the **Workspace ID** (a GUID) of the Log Analytics workspace behind your project's Application Insights resource. It is not the instrumentation key, connection string, resource ID or Foundry project ID. You need **Log Analytics Reader** on the workspace.
+
+    ??? info "What is the workspace ID and how does it connect to my traces?"
+
+        The Workspace ID is the address of the Log Analytics workspace where your trace data is stored.
+
+        <span class="flow" role="group" aria-label="How traces get from the agent to the dashboard script">
+          <span class="flow-box"><strong>Foundry project and hosted agent</strong><span class="flow-note">The agent emits spans (agent, model, tool).</span></span>
+          <span class="flow-arrow" aria-hidden="true">&#8595; exports spans to</span>
+          <span class="flow-box"><strong>Application Insights</strong><span class="flow-note">Linked to your project. It keeps no data itself.</span></span>
+          <span class="flow-arrow" aria-hidden="true">&#8595; stores data in</span>
+          <span class="flow-box flow-key"><strong>Log Analytics workspace</strong><span class="flow-note">Spans are rows in tables such as <code>AppDependencies</code>.</span><span class="flow-id">Workspace ID = this workspace's GUID</span></span>
+          <span class="flow-arrow" aria-hidden="true">&#8593; queried by</span>
+          <span class="flow-box"><strong><code>build_dashboard.py</code></strong><span class="flow-note">Sends the Workspace ID, a KQL query and your Azure sign-in. Needs <strong>Log Analytics Reader</strong>.</span></span>
+        </span>
+
+        - The Foundry project is linked to an Application Insights resource, and the agent's spans are exported there.
+        - The script queries the workspace by its **Workspace ID**. The Application Insights resource ID and instrumentation key don't work here.
+        - Azure returns rows only if your identity has **Log Analytics Reader** on the workspace. Foundry roles don't cover this.
+
+    ??? info "Find the workspace ID from the command line"
+
+        Both commands are read-only. Use the Application Insights name and resource group from your Foundry project's tracing page.
+
+        ```text
+        az monitor app-insights component show --app "<app-insights-name>" --resource-group "<resource-group>" --query workspaceResourceId -o tsv
+        az monitor log-analytics workspace show --ids "<workspace-resource-id-from-above>" --query customerId -o tsv
+        ```
+
+        The first command prints the workspace's resource ID. The second prints the **Workspace ID** to use. If the first command asks you to install the `application-insights` extension, accept.
+
+    ??? info "Find the workspace ID in the portals"
+
+        1. In the [Foundry portal](https://ai.azure.com), open your project and go to **Tracing** (or **Monitoring**). Note the connected **Application Insights** resource and open it in the Azure portal.
+        2. On the Application Insights **Overview** page, find **Workspace** and select the workspace name.
+        3. On the Log Analytics workspace **Overview** page, copy the **Workspace ID**. Don't copy the resource ID or the name.
+
+        Menu names can change between portal releases. If you don't see **Workspace** on the Application Insights page, check **Properties** for the **Workspace** link.
 
 === "Method 2: Foundry dashboard"
 
