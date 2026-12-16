@@ -47,9 +47,12 @@ def _run_tool(call) -> str:
     args = json.loads(call.arguments)
     with tracer.start_as_current_span("tool.lookup_account") as span:
         span.set_attribute("tool.name", call.name)
+        span.set_attribute("tool.arguments", json.dumps(args))
         result = lookup_account(args.get("owner_name", ""))
         span.set_attribute("tool.found", "error" not in result)
-        return json.dumps(result)
+        output = json.dumps(result)
+        span.set_attribute("tool.result", output)
+        return output
 
 
 @app.response_handler
