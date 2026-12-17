@@ -12,6 +12,11 @@ Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Gove
 [Begin the journey](camps/base-camp.md){ .home-cta }
 </div>
 
+!!! note "Recommended background"
+    This workshop is beginner-friendly overall, but assumes some familiarity with Azure AI services. It focuses on agent observability and best practices in Microsoft Foundry, rather than teaching Foundry from scratch.
+
+    New to Foundry? Start with the [Microsoft Foundry Agent Service workshop](https://microsoft-foundry.github.io/foundry-agent-service-workshop/) or the [Microsoft Foundry documentation](https://learn.microsoft.com/azure/foundry/).
+
 <div class="home-story" markdown>
 <div class="home-story__text" markdown>
 
