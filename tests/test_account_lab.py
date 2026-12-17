@@ -85,9 +85,10 @@ def test_trace_has_correlation_ids_and_sanitized_attributes(traced):
     assert "model_request" not in spans(exporter)
     full_numbers = {a["account_number"] for a in account_lab.FIXTURE.values()}
     for span in finished:
-        for value in span.attributes.values():
+        for key, value in span.attributes.items():
             assert str(value) not in full_numbers
-            assert not re.search(r"\d{8,}", str(value))
+            if key != "lab.request_id":  # random hex ID can legitimately hold a run of digits
+                assert not re.search(r"\d{8,}", str(value))
 
 
 def test_debug_capture_is_opt_in(traced, monkeypatch):
