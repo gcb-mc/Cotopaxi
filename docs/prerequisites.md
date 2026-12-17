@@ -6,6 +6,11 @@
 The tools and accounts you need before starting any camp. Install the command-line tools, sign in to Azure, and verify everything in one short check.
 </div>
 
+!!! note "Recommended background"
+    This workshop is beginner-friendly overall, but assumes some familiarity with Azure AI services. It focuses on agent observability and best practices in Microsoft Foundry, rather than teaching Foundry from scratch.
+
+    New to Foundry? Start with the [Microsoft Foundry Agent Service workshop](https://microsoft-foundry.github.io/foundry-agent-service-workshop/) or the [Microsoft Foundry documentation](https://learn.microsoft.com/azure/foundry/).
+
 ## Azure subscription
 
 You need an Azure subscription where you can create resources, or an existing Foundry project with the necessary permissions. No subscription? [Create a free Azure account](https://azure.microsoft.com/free/).
