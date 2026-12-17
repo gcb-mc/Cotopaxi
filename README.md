@@ -2,40 +2,122 @@
 
 **Instrument. Trace. Diagnose. Evaluate. Govern.**
 
-An independent AI agent observability and evaluation workshop for developers and platform engineers. It uses Microsoft Foundry, so you need an Azure subscription.
+An independent, hands-on AI agent observability and evaluation workshop for developers and platform engineers, built around Microsoft Foundry and OpenTelemetry.
 
-[Read the site](https://gcb-mc.github.io/Cotopaxi/) · [Foundry tracing guide](docs/guides/foundry-agent-tracing.md)
+A successful request is not always a correct answer. Use synthetic banking scenarios to trace what an agent did, diagnose failures that do not raise exceptions, and validate a fix before it ships.
 
-The workshop content is being rewritten.
+[Workshop site](https://gcb-mc.github.io/Cotopaxi/) · [Prerequisites](docs/prerequisites.md) · [Base Camp](docs/camps/base-camp.md) · [Contributing](CONTRIBUTING.md)
 
-## Build the website
+## What you can do
 
-For the tools checklist and step-by-step Windows preview instructions, see [Prerequisites & Setup](docs/prerequisites.md).
+| Experience | What you will work through | Azure required? |
+|---|---|---|
+| [Base Camp](docs/camps/base-camp.md) | Deploy a container-based banking assistant, inspect model and tool traces, reproduce a missing inactive-account notice, update the instructions, and run regression checks | Yes |
+| [Invisible-failure bonus lab](docs/camps/base-camp.md#bonus-lab-the-invisible-failure-30-minutes) | Compare a healthy lookup, a wrong-account response, and a guarded response using deterministic local traces | No, unless exporting telemetry |
+| [Foundry prompt-agent tracing guide](docs/guides/foundry-agent-tracing.md) | Set up tracing for a prompt agent as a separate, simpler starting point | Yes |
+| [Server-side vs client-side tracing](docs/guides/server-vs-client-tracing.md) | Understand where instrumentation runs and which signals each approach captures | Reading only |
 
-Python 3.12 and uv 0.11.19 are shared by local development, CI and the hosted-agent image. Install uv using [Astral's instructions](https://docs.astral.sh/uv/getting-started/installation/). For an existing checkout, preserve your old environments by selecting a fresh `UV_PROJECT_ENVIRONMENT` before the first sync; Windows ARM64 needs the [x64 setup](docs/guides/setup-script-reference.md#windows-arm64-pandas-or-aiohttp-build-errors).
+**Workshop status:** Base Camp, its runnable examples, and the tracing guides are available. Camps 1-3 are templates, not completed labs.
+
+## Get started
+
+Install Git and [uv 0.11.19](https://docs.astral.sh/uv/getting-started/installation/). uv manages the workshop's Python 3.12 environment. Then clone the repository:
+
+```text
+git clone https://github.com/gcb-mc/Cotopaxi.git
+cd Cotopaxi
+```
+
+Run all commands below from the repository root. Script examples use **Windows (PowerShell)**; the linked guides include **macOS / Linux** commands. For an existing checkout, preserve old environments by selecting a fresh `UV_PROJECT_ENVIRONMENT` before syncing. Windows ARM64 needs the documented [x64 Python setup](docs/guides/setup-script-reference.md#windows-arm64-pandas-or-aiohttp-build-errors).
+
+### Try the invisible failure locally
+
+No Azure subscription, model deployment, or sign-in is needed. The lab uses synthetic data and runs deterministically. Run one mode at a time:
 
 ```powershell
-uv python install
+uv sync --locked
+uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode healthy
+uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode wrong_account
+uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode guarded
+```
+
+Compare transport success, tool success, account matching, and the business outcome. Each run prints a trace ID and local spans. Export to Application Insights is optional and enabled only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. See the [bonus lab walkthrough](docs/camps/base-camp.md#bonus-lab-the-invisible-failure-30-minutes) for the exercise and troubleshooting.
+
+### Run the hosted-agent workshop
+
+Complete [Prerequisites](docs/prerequisites.md), including Azure CLI, an Azure subscription or pre-provisioned Foundry project, and the required permissions. Then sign in and run setup:
+
+```powershell
+az login
+uv run --locked python .\scripts\setup_foundry.py
+```
+
+Setup installs or validates the locked lab environment, guides resource and model selection or creation, configures observability and roles, checks endpoints, and writes a local `.env`. See the [setup script reference](docs/guides/setup-script-reference.md) for existing-project options and troubleshooting.
+
+**Azure costs:** Setup and deployment can create resources, grant roles, and incur charges. Review the selected subscription and resources before proceeding.
+
+Continue with [Base Camp](docs/camps/base-camp.md). Choose one deployment path:
+
+| Path | How it works |
+|---|---|
+| A: workshop script | Build remotely in Azure Container Registry and register a hosted agent version with `deploy_agent.py`; no local Docker is needed |
+| B: Azure Developer CLI | Use the `microsoft.foundry` extension and the guide's `azd` workflow to build and deploy the same agent |
+
+Base Camp uses a **hosted agent**, not a portal-only prompt agent. Setup, deployment, and instruction changes require a terminal; the Foundry portal supports testing, tracing, and evaluation.
+
+The exercise follows a baseline-to-fixed loop: invoke synthetic account scenarios, inspect model and `tool.lookup_account` spans, catch the missing inactive-account notice, redeploy fixed instructions, and rerun reply assertions. A local HTML dashboard combines Log Analytics telemetry with saved regression results to show request flow, latency, available token counts, and pass/fail evidence. The assertions are a starting quality gate, not a comprehensive safety evaluation.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| [`agent-definition/`](agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
+| [`scripts/setup_foundry.py`](scripts/setup_foundry.py) | Interactive workshop environment and Azure setup |
+| [`scripts/basecamp/`](scripts/basecamp/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
+| [`tests/`](tests/) | Offline tests for the agent, lab, setup, dashboard, SDK contracts, site checker, and lock privacy |
+| [`docs/`](docs/) | Workshop pages, tracing guides, setup reference, and resources |
+| [`docs-site/`](docs-site/) | Independently locked MkDocs build environment |
+| [`mkdocs.yml`](mkdocs.yml), [`overrides/`](overrides/) | Site navigation, theme configuration, and template overrides |
+
+## Local development
+
+Python 3.12 and uv 0.11.19 are shared by local development, CI, and the hosted-agent image.
+
+### Offline tests
+
+```text
 uv lock --check
 uv sync --locked
 uv run --locked pytest
-uv lock --check --project docs-site
-uv sync --locked --project docs-site
-uv run --locked --project docs-site mkdocs build --strict
-uv run --locked --project docs-site python .\scripts\check_site.py
-uv run --locked --project docs-site mkdocs serve
 ```
 
-The repository has two independent locks. The root `pyproject.toml` and the `agent-definition` workspace member share `uv.lock` for the labs and hosted agent. `docs-site/pyproject.toml` has its own `docs-site/uv.lock` for the MkDocs site, so a docs build never resolves the Azure SDK stack. They use separate environments (`.venv` and `docs-site/.venv`); if you set `UV_PROJECT_ENVIRONMENT` for the labs, clear it before the docs commands. See [SDK compatibility and dependency maintenance](docs/compatibility.md) for registry policy, preview APIs, adding/updating dependencies, container builds, and reproducing CI. Live Azure scripts are not part of offline pytest.
+These tests do not deploy resources or invoke live Azure services. Deployment, invocation, live regression checks, and dashboard queries are separate operations.
 
-The static site uses MkDocs and shadcn, with a project-site base path `/Cotopaxi/`. Pull requests build and validate but cannot deploy. Pushes to `main` deploy with GitHub Pages Actions and scoped deployment permissions.
+### Build and preview the website
 
-The shared top banner follows the sections in `mkdocs.yml`: Prerequisites, Camps, Guides, and Resources. Each links to its section's first page. Keep Prerequisites as a one-page section; `scripts/check_site.py` checks the banner order and destinations.
+The site uses MkDocs with the shadcn theme. Its environment is separate from the labs, so a docs build does not resolve the Azure SDK stack. Clear any lab environment override before running these **Windows (PowerShell)** commands:
 
-The shared footer in `overrides/templates/footer.html` adds the repository's GitHub issues link to every page while retaining theme attribution. The site checker verifies that each page includes the issue footer.
+```powershell
+Remove-Item Env:UV_PROJECT_ENVIRONMENT -ErrorAction SilentlyContinue
+uv lock --check --project docs-site
+if ($LASTEXITCODE -ne 0) { throw "Docs lock check failed" }
+uv sync --locked --project docs-site
+if ($LASTEXITCODE -ne 0) { throw "Docs environment sync failed" }
+uv run --locked --project docs-site mkdocs build --strict
+if ($LASTEXITCODE -ne 0) { throw "Site build failed" }
+uv run --locked --project docs-site python .\scripts\check_site.py
+if ($LASTEXITCODE -ne 0) { throw "Site checker failed" }
+uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+```
 
-The pinned theme reads Git history, so a source checkout needs at least one commit before a strict build. A small `scripts/theme_urls.py` hook normalizes the theme's raw-Markdown download URLs on Windows without suppressing strict warnings.
+Open <http://127.0.0.1:8000/Cotopaxi/>. A source checkout needs at least one Git commit because the theme reads history. Restore your lab environment override before returning to lab work in the same terminal.
 
-See [contributing](CONTRIBUTING.md).
+The root project and `agent-definition` workspace member share `uv.lock`; `docs-site` has its own lock and environment. See [SDK compatibility and dependency maintenance](docs/compatibility.md) for dependency updates, preview APIs, container builds, and reproducing CI.
 
-Inspired by [Azure-Samples/sherpa](https://github.com/Azure-Samples/sherpa); applicable Azure Samples MIT notices are retained. Original prose and visual treatment. Not an official Microsoft offering or climbing/safety guidance. [MIT license](LICENSE).
+Pull requests build and validate the site without deploying it. Pushes to `main` deploy through GitHub Pages Actions. See [Contributing](CONTRIBUTING.md) for site checks, cross-platform guidance, and the contribution workflow.
+
+## Data, attribution, and license
+
+Use synthetic data only. Do not commit `.env`, credentials, private telemetry, real customer data, or screenshots from private environments.
+
+Inspired by [Azure-Samples/sherpa](https://github.com/Azure-Samples/sherpa); applicable Azure Samples MIT notices are retained. Original prose and visual treatment. This is an independent community workshop, not an official Microsoft offering or climbing/safety guidance. [MIT license](LICENSE).
