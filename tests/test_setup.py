@@ -142,6 +142,52 @@ def test_roles_accept_old_or_new_foundry_user_name_and_grant_by_id(monkeypatch):
     assert setup_foundry.FOUNDRY_USER_ROLE_ID in calls[0]
 
 
+def _agent_role_calls(monkeypatch, assigned_scopes):
+    account = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.CognitiveServices/accounts/acct"
+    project = f"{account}/projects/proj"
+    calls = []
+
+    def fake_az(*args, **kwargs):
+        calls.append(args)
+        if args[:3] == ("role", "assignment", "list"):
+            scope = args[args.index("--scope") + 1]
+            assert "--include-inherited" in args
+            roles = assigned_scopes.get(scope, [])
+            if scope == project:
+                roles = roles + assigned_scopes.get(account, [])
+            return True, roles
+        if args[:3] == ("role", "assignment", "create"):
+            return False, "permission denied"
+        raise AssertionError(f"Unexpected Azure CLI call: {args}")
+
+    monkeypatch.setattr(setup_foundry, "az", fake_az)
+    monkeypatch.setattr(setup_foundry, "record", Mock())
+    cfg = {"oid": "me", "ptype": "User", "account_id": account, "project": "proj", "subscription": "s",
+           "appinsights_id": ""}
+    setup_foundry.step_roles(SimpleNamespace(), cfg, {})
+    result = [call.args for call in setup_foundry.record.call_args_list if call.args[1] == "Build/run agents"][-1]
+    return account, project, calls, result
+
+
+@pytest.mark.parametrize("assigned_at", ["project", "account"])
+def test_roles_accept_project_scoped_or_inherited_agent_access_without_granting(monkeypatch, assigned_at):
+    account = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.CognitiveServices/accounts/acct"
+    scope = f"{account}/projects/proj" if assigned_at == "project" else account
+    _, _, calls, result = _agent_role_calls(monkeypatch, {scope: ["Foundry User"]})
+    assert result[0] == "PASS"
+    assert not any(call[:3] == ("role", "assignment", "create") for call in calls)
+
+
+def test_roles_report_project_scoped_guidance_when_agent_access_is_missing(monkeypatch):
+    _, project, calls, result = _agent_role_calls(monkeypatch, {})
+    grants = [call for call in calls if call[:3] == ("role", "assignment", "create")]
+    assert len(grants) == 1
+    assert grants[0][grants[0].index("--scope") + 1] == project
+    assert setup_foundry.FOUNDRY_USER_ROLE_ID in grants[0]
+    assert result[0] == "FAIL"
+    assert "'Foundry User' on proj" in result[2]
+
+
 def test_roles_recognize_inherited_trace_access_at_linked_workspace(monkeypatch):
     appinsights_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.Insights/components/app"
     workspace_id = "/subscriptions/s/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/logs"

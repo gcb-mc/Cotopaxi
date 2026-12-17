@@ -496,7 +496,9 @@ def step_roles(args, cfg: dict, claims: dict) -> None:
     if not oid:
         record("WARN", "Roles", "Skipped (identity object ID unavailable)")
         return
-    scope = cfg["account_id"]
+    # Check at the selected project: inherited assignments from the account, resource group
+    # and subscription still count, and project-only assignments are recognized.
+    scope = f"{cfg['account_id']}/projects/{cfg['project']}" if cfg.get("project") else cfg["account_id"]
     admin = {"Owner", "Contributor", "User Access Administrator", "Role Based Access Control Administrator"}
     # Create/run agents in the project
     # Roles were renamed (Azure AI User -> Foundry User, etc.); IDs are unchanged, and some tenants still show old names
@@ -507,7 +509,7 @@ def step_roles(args, cfg: dict, claims: dict) -> None:
     if found & (agent_roles - {"Contributor"}):
         record("PASS", "Build/run agents", f"via {', '.join(sorted(found))}")
     else:
-        record("WARN", "Build/run agents", "No Foundry User (or higher) at the Foundry resource; attempting to grant")
+        record("WARN", "Build/run agents", f"No Foundry User (or higher) at {scope.split('/')[-1]} or an inherited parent scope; attempting to grant")
         ok, msg = az("role", "assignment", "create", "--assignee-object-id", oid, "--assignee-principal-type", ptype,
                      "--role", FOUNDRY_USER_ROLE_ID, "--scope", scope, parse=False)
         if ok:
