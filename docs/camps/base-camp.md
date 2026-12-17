@@ -52,16 +52,18 @@ New to server-side vs client-side instrumentation? Read [Server-side vs client-s
 
 Setup and deployment use a **terminal / VS Code**, because hosted agents need code and a container. Testing, tracing and evaluation use the **Foundry portal**. Each of those steps also has a terminal alternative.
 
+This table is a quick comparison. Follow the linked steps for complete commands and file paths.
+
 | Step | Foundry portal | Terminal / VS Code | Needs code? |
 |---|---|---|---|
-| Set up the project, model, roles | Use `scripts/setup_foundry.py` (or ask your admin for a pre-provisioned project) | `scripts/setup_foundry.py` | No |
-| Create the hosted agent | Not available in the portal | Path A: `uv run --locked python scripts\basecamp\deploy_agent.py`; Path B: `azd up` | **Yes**: container code and a deploy command |
-| Connect Application Insights | Manage → Connections | Bicep or script | No |
-| Test the agent | Agent playground | `invoke_agent.py` | No |
-| View traces | Traces tab and Observe → Traces | KQL / `build_dashboard.py` | No |
-| Custom spans for your own tool | n/a | `agent-definition/src/server.py` | **Yes** (OpenTelemetry in your container) |
-| Run evaluations | Evaluations in the portal | `regression_check.py` | No (portal) / small script |
-| Apply the fix | Redeploy a new version | Path A: `deploy_agent.py --variant fixed`; Path B: `azd deploy` | **Yes**: new container version |
+| Set up the project | Use the setup script or ask your admin | [Run setup](../guides/setup-script-reference.md) | No |
+| Deploy the agent | Not available | [Path A: script; Path B: azd](#11-create-the-agent) | **Yes**: deploy code |
+| Connect tracing | Manage → Connections | Bicep or script | No |
+| Test the agent | Agent playground | [Invoke a scenario](#12-test-with-a-scenario) | No |
+| View traces | Traces tab or Observe → Traces | [KQL and dashboard](#waypoint-2-view-telemetry-and-understand-traces) | No |
+| Add tool spans | Not available | [Add server spans](#13-set-up-tracing-server-side) | **Yes**: tool spans |
+| Check replies | Evaluations | [Run reply checks](#32-run-a-basic-evaluation) | No in portal; script in terminal |
+| Apply the fix | Test after redeploy | [Deploy the fix](#43-update-the-agent-instructions) | **Yes**: new version |
 
 !!! warning "What a hosted agent changes versus a prompt agent"
     - **Prompt agent:** instructions, model and tools live in Foundry. You can edit and save everything in the portal, with no code.
