@@ -1,6 +1,6 @@
 import pytest
 
-from check_site import Page, check_banners
+from check_site import Page, check_banners, check_path_choices
 
 
 def parse(content):
@@ -79,3 +79,62 @@ def test_page_outside_rollout_does_not_require_banner():
     page = parse("<article><h1>References</h1><p>Synthetic example.</p></article>")
 
     assert check_banners("resources/references/index.html", page) == []
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        '=== "Method 1: Python script"',
+        "    **Path A: workshop script.**",
+        "### Option B: Python script",
+        '??? info "Path A: workshop script"',
+        '???+ path-a "Path A: workshop script"',
+    ],
+)
+def test_alternative_choices_require_prerequisites_collapsibles(declaration):
+    errors = check_path_choices("docs/camps/example.md", declaration)
+
+    assert len(errors) == 1
+    assert "docs/camps/example.md:1:" in errors[0]
+    assert "path-a/path-b collapsibles" in errors[0]
+
+
+def test_nested_path_choices_preserve_platform_tabs_and_prose_references():
+    source = '''=== "Foundry portal"
+
+    Use Path A or Path B.
+
+=== "Terminal / VS Code"
+
+    ??? path-a "Path A: workshop script"
+
+        === "Windows (PowerShell)"
+
+            Run the script.
+
+        === "macOS / Linux"
+
+            Run the script.
+
+    ??? path-b "Method 2: dashboard"
+
+        Follow the dashboard steps.
+'''
+
+    assert check_path_choices("docs/camps/example.md", source) == []
+
+
+@pytest.mark.parametrize("fence", ["```", "~~~~"])
+def test_path_choice_check_ignores_fenced_examples_but_checks_following_content(fence):
+    source = f'''    {fence}markdown
+    === "Method 1: example only"
+    **Path A: example only.**
+    {fence}
+
+    **Option B: actual choice.**
+'''
+
+    errors = check_path_choices("docs/camps/example.md", source)
+
+    assert len(errors) == 1
+    assert "docs/camps/example.md:6:" in errors[0]

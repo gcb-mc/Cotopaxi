@@ -25,8 +25,10 @@ workshop or promise nonexistent PowerShell scripts.
 4. Read [tab-patterns.md](references/tab-patterns.md) for standalone and nested
    blocks. Each enclosing tab/admonition adds four spaces. Keep blank lines
    around blocks so the Markdown parser recognizes their structure.
-5. Preserve existing Foundry portal / Terminal or method tabs. Put OS-specific
-   commands inside the appropriate terminal choice, not in place of it.
+5. Preserve existing Foundry portal / Terminal and OS tabs. Follow
+   [path-choices](../path-choices/SKILL.md) for alternative paths or methods,
+   using the Prerequisites collapsible template. Put platform and OS tabs
+   inside the appropriate choice, not in place of it.
 6. Document native-process exit checks when needed. Inspect `$LASTEXITCODE`
    immediately in PowerShell; Bash uses `$?`. Do not suggest that
    `$ErrorActionPreference` alone checks native command success.

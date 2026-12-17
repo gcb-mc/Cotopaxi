@@ -9,6 +9,7 @@ Build and check the site with the commands in the README. Check keyboard navigat
 Use the [Windows-support agent](.github/agents/windows-support.agent.md) for
 multi-file Windows maintenance. The repository skills cover
 [page banners](.github/skills/page-banners/SKILL.md),
+[path choices](.github/skills/path-choices/SKILL.md),
 [Windows documentation](.github/skills/windows-docs/SKILL.md), and
 [Windows scripting](.github/skills/windows-scripts/SKILL.md).
 Keep the shared Python implementation; do not generate shell wrappers.
@@ -17,6 +18,9 @@ The initial banner pages are Home, Prerequisites, and Base Camp. Preserve the
 Home hero, page titles, heading anchors, top navigation, and footer. Use OS
 tabs only for differing syntax and keep existing Foundry portal / Terminal
 choices intact.
+Use the Prerequisites collapsible bars for alternative paths and methods
+across all workshop pages and camps. The site checker enforces this pattern;
+see the path-choices skill for standalone and nested examples.
 
 Windows validation is local; the current workflow runs on Linux. From the
 repository root in PowerShell, run `uv run --locked pytest` in the selected lab

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +129,32 @@ def check_banners(relative, page):
     return errors
 
 
+def check_path_choices(relative, source):
+    errors = []
+    fence = None
+    for number, line in enumerate(source.splitlines(), 1):
+        line = line.lstrip()
+        if fence:
+            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", line):
+                fence = None
+            continue
+        match = re.match(r"`{3,}|~{3,}", line)
+        if match:
+            fence = match[0]
+            continue
+        declaration = re.match(
+            r'(?:===\s+"|\*\*|#{1,6}\s+|(?:\?\?\?|\!\!\!)\+?\s+\S+\s+")'
+            r"(?:Path|Method|Option)\s+(?:[A-Z]|\d+):",
+            line,
+        )
+        if declaration and not re.match(r'^\?\?\?\s+path-[ab]\s+"', line):
+            errors.append(
+                f"{relative}:{number}: use Prerequisites path-a/path-b collapsibles "
+                "for alternative paths, methods, and options"
+            )
+    return errors
+
+
 def main():
     pages = {}
     for path in SITE.rglob("*.html"):
@@ -137,6 +164,12 @@ def main():
     if not pages:
         raise ValueError("Build site before checking links")
     errors = []
+    for path in (ROOT / "docs").rglob("*.md"):
+        errors.extend(
+            check_path_choices(
+                path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+            )
+        )
     for relative in BANNER_PAGES:
         if (SITE / relative).resolve() not in pages:
             errors.append(f"{relative}: missing required banner page")

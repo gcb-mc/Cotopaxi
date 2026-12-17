@@ -217,34 +217,38 @@ Server-side tracing sends this prompt agent's run and model-call telemetry to Ap
 
 === "Terminal (CLI)"
 
-    **Option A: Bicep.** Deploy Application Insights and the project connection.
+    ??? path-a "Option A: Bicep"
 
-    ```text
-    <paste or link your Bicep template here, e.g. infra/tracing.bicep>
-    ```
+        Deploy Application Insights and the project connection.
 
-    ```bash
-    az deployment group create \
-      --resource-group <rg> \
-      --template-file infra/tracing.bicep \
-      --parameters foundryAccountName=<resource> projectName=<project>
-    ```
+        ```text
+        <paste or link your Bicep template here, e.g. infra/tracing.bicep>
+        ```
 
-    **Option B: Python script.** Verify the project has a connected Application Insights resource. This only reports presence; never print or commit the connection string.
+        ```bash
+        az deployment group create \
+          --resource-group <rg> \
+          --template-file infra/tracing.bicep \
+          --parameters foundryAccountName=<resource> projectName=<project>
+        ```
 
-    ```python
-    import os
+    ??? path-b "Option B: Python script"
 
-    from azure.ai.projects import AIProjectClient
-    from azure.identity import DefaultAzureCredential
+        Verify the project has a connected Application Insights resource. This only reports presence; never print or commit the connection string.
 
-    client = AIProjectClient(
-        endpoint=os.environ["PROJECT_ENDPOINT"],
-        credential=DefaultAzureCredential(),
-    )
-    conn = client.telemetry.get_application_insights_connection_string()
-    print("Application Insights connection found." if conn else "No connection.")
-    ```
+        ```python
+        import os
+
+        from azure.ai.projects import AIProjectClient
+        from azure.identity import DefaultAzureCredential
+
+        client = AIProjectClient(
+            endpoint=os.environ["PROJECT_ENDPOINT"],
+            credential=DefaultAzureCredential(),
+        )
+        conn = client.telemetry.get_application_insights_connection_string()
+        print("Application Insights connection found." if conn else "No connection.")
+        ```
 
     📄 **SAMPLE OUTPUT:**
 

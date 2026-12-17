@@ -30,6 +30,7 @@ Use the repository-local guidance for the requested task:
 |---|---|
 | Windows usability across setup, scripts and docs | `.github/agents/windows-support.agent.md` |
 | Page-content banners and the Home hero | `.github/skills/page-banners/SKILL.md` |
+| Alternative paths, methods, or options in any page or camp | `.github/skills/path-choices/SKILL.md` |
 | Shell-specific command examples and nested OS tabs | `.github/skills/windows-docs/SKILL.md` |
 | Shared Python Windows fixes or necessary PowerShell integration | `.github/skills/windows-scripts/SKILL.md` |
 
@@ -77,6 +78,12 @@ The theme accent in `mkdocs.yml` stays `oklch(55% 0.17 35)` (rust).
 
 Use `Windows (PowerShell)` and `macOS / Linux` tabs only where syntax differs,
 including inside existing terminal tabs. Keep identical commands single.
+Across workshop pages and camps, use the collapsible choices in Prerequisites
+as the template for alternative paths or methods: `??? path-a "..."` for the
+first choice and `??? path-b "..."` for the second. Preserve Foundry portal /
+Terminal and OS tabs, nesting them inside a choice when needed.
+Follow `.github/skills/path-choices/SKILL.md`; the site checker enforces
+collapsible Path/Method/Option declarations across `docs/`.
 Keep `pymdownx.tabbed` in standard mode: the pinned shadcn theme does not style
 alternate markup. Preserve the focusable radio controls and label focus outline.
 PowerShell automation must check native-process `$LASTEXITCODE` immediately;
