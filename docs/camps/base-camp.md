@@ -163,62 +163,66 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
 
 === "Terminal / VS Code"
 
-    **Path A: workshop script.** Use the registry name you wrote down in Prerequisites. Before the first deploy, run this read-only role check (recommended). It lists your role assignments, changes nothing, and catches a missing push role in seconds, instead of after the image upload.
+    ??? path-a "Path A: workshop script"
 
-    ```powershell
-    uv run --locked python .\scripts\basecamp\check_roles.py --path a --registry "<your-acr-name>"
-    ```
-
-    Then deploy:
-
-    === "Windows (PowerShell)"
+        Use the registry name you wrote down in Prerequisites. Before the first deploy, run this read-only role check (recommended). It lists your role assignments, changes nothing, and catches a missing push role in seconds, instead of after the image upload.
 
         ```powershell
-        uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>"
+        uv run --locked python .\scripts\basecamp\check_roles.py --path a --registry "<your-acr-name>"
         ```
 
-    === "macOS / Linux"
+        Then deploy:
 
-        ```bash
-        uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>"
-        ```
+        === "Windows (PowerShell)"
 
-    The script first checks the agent name `bank-assistant-hosted01` in your project. An unused name is created. A name that is already a hosted agent gets a new version (this is how Waypoint 4 redeploys). A name that belongs to a prompt agent stops the script before the build. It then builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
+            ```powershell
+            uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>"
+            ```
 
-    **Path B: `azd up`.** Run these from the repository root. The same commands work on every OS.
+        === "macOS / Linux"
 
-    1. Create the azd project from the existing code, and choose **Use an existing Foundry project** when prompted. Select the subscription, project and region from setup.
+            ```bash
+            uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>"
+            ```
 
-        ```
-        azd ai agent init --protocol responses --deploy-mode container
-        ```
+        The script first checks the agent name `bank-assistant-hosted01` in your project. An unused name is created. A name that is already a hosted agent gets a new version (this is how Waypoint 4 redeploys). A name that belongs to a prompt agent stops the script before the build. It then builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
 
-    2. Open the generated `azure.yaml`. Point the agent service at this repo's Dockerfile, built from the repository root, and set the agent's environment variables. Use the model deployment name from your `.env`:
+    ??? path-b "Path B: azd up"
 
-        ```yaml
-        services:
-          bank-assistant-hosted01:
-            host: azure.ai.agent
-            docker:
-              path: agent-definition/Dockerfile
-              context: .
-            env:
-              MODEL_DEPLOYMENT_NAME: <your-model-deployment-name>
-              INSTRUCTIONS_VARIANT: baseline
-              PYTHONNOUSERSITE: "1"
-        ```
+        Run these from the repository root. The same commands work on every OS.
 
-    3. Provision, build and deploy, then check that the version is active:
+        1. Create the azd project from the existing code, and choose **Use an existing Foundry project** when prompted. Select the subscription, project and region from setup.
 
-        ```
-        azd up
-        azd ai agent show
-        ```
+            ```
+            azd ai agent init --protocol responses --deploy-mode container
+            ```
 
-    azd builds the image remotely in the registry it creates for your project and grants the project identity pull access, so you don't pass a registry name. The agent must be named `bank-assistant-hosted01` (the service name above; hosted agent names can't contain underscores), because `invoke_agent.py` and the later camps look it up by that name. azd stores its environment values in a local `.azure\` folder, so don't commit it.
+        2. Open the generated `azure.yaml`. Point the agent service at this repo's Dockerfile, built from the repository root, and set the agent's environment variables. Use the model deployment name from your `.env`:
 
-    !!! warning "Path B is not yet validated against this repo"
-        The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
+            ```yaml
+            services:
+              bank-assistant-hosted01:
+                host: azure.ai.agent
+                docker:
+                  path: agent-definition/Dockerfile
+                  context: .
+                env:
+                  MODEL_DEPLOYMENT_NAME: <your-model-deployment-name>
+                  INSTRUCTIONS_VARIANT: baseline
+                  PYTHONNOUSERSITE: "1"
+            ```
+
+        3. Provision, build and deploy, then check that the version is active:
+
+            ```
+            azd up
+            azd ai agent show
+            ```
+
+        azd builds the image remotely in the registry it creates for your project and grants the project identity pull access, so you don't pass a registry name. The agent must be named `bank-assistant-hosted01` (the service name above; hosted agent names can't contain underscores), because `invoke_agent.py` and the later camps look it up by that name. azd stores its environment values in a local `.azure\` folder, so don't commit it.
+
+        !!! warning "Path B is not yet validated against this repo"
+            The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
 
     📄 **SAMPLE OUTPUT:** successful deploy.
 
