@@ -361,7 +361,7 @@ Goal: read the span hierarchy (agent → model → tool) and know where each pie
 
 Then pick **one** method to explore the traces visually.
 
-=== "Method 1: Python script and local HTML file"
+??? path-a "Method 1: Python script and local HTML file"
 
     === "Windows (PowerShell)"
 
@@ -421,7 +421,7 @@ Then pick **one** method to explore the traces visually.
 
         Menu names can change between portal releases. If you don't see **Workspace** on the Application Insights page, check **Properties** for the **Workspace** link.
 
-=== "Method 2: Foundry dashboard"
+??? path-b "Method 2: Foundry dashboard"
 
     <!-- TODO: add steps and link for the Foundry agent monitoring dashboard. -->
 

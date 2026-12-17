@@ -77,6 +77,10 @@ The theme accent in `mkdocs.yml` stays `oklch(55% 0.17 35)` (rust).
 
 Use `Windows (PowerShell)` and `macOS / Linux` tabs only where syntax differs,
 including inside existing terminal tabs. Keep identical commands single.
+Across workshop pages and camps, use the collapsible choices in Prerequisites
+as the template for alternative paths or methods: `??? path-a "..."` for the
+first choice and `??? path-b "..."` for the second. Preserve Foundry portal /
+Terminal and OS tabs, nesting them inside a choice when needed.
 Keep `pymdownx.tabbed` in standard mode: the pinned shadcn theme does not style
 alternate markup. Preserve the focusable radio controls and label focus outline.
 PowerShell automation must check native-process `$LASTEXITCODE` immediately;
