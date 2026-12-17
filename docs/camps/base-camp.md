@@ -549,26 +549,28 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 
 === "Terminal / VS Code"
 
-    **Path A: workshop script.**
+    ??? path-a "Path A: workshop script"
 
-    === "Windows (PowerShell)"
+        === "Windows (PowerShell)"
 
-        ```powershell
-        uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>" --variant fixed
+            ```powershell
+            uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>" --variant fixed
+            ```
+
+        === "macOS / Linux"
+
+            ```bash
+            uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>" --variant fixed
+            ```
+
+    ??? path-b "Path B: azd up"
+
+        In `azure.yaml`, change `INSTRUCTIONS_VARIANT` from `baseline` to `fixed`, then deploy a new version and check that it is active:
+
         ```
-
-    === "macOS / Linux"
-
-        ```bash
-        uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>" --variant fixed
+        azd deploy
+        azd ai agent show
         ```
-
-    **Path B: `azd up`.** In `azure.yaml`, change `INSTRUCTIONS_VARIANT` from `baseline` to `fixed`, then deploy a new version and check that it is active:
-
-    ```
-    azd deploy
-    azd ai agent show
-    ```
 
     📄 **SAMPLE OUTPUT:**
 
