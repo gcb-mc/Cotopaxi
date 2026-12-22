@@ -103,7 +103,8 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
 
 **Setup script output after all 10 steps complete (Windows PowerShell):**
 
-![Terminal output of the setup script summary: 17 passed, 0 warnings, 0 failures, followed by the next step to use uv run --locked for the workshop scripts and continue with the tracing guide.](../assets/camp1/setup-script-summary.png)
+![Terminal output of the setup script summary: 17 passed, 0 warnings, 0 failures, followed by the next step to use uv run --locked for the workshop scripts and continue with the tracing guide.](../assets/basecamp/setup-script-summary.png)
+*✅ Terminal output from setup script*
 
 ## The five waypoints
 
@@ -159,7 +160,9 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
     2. Confirm `bank-assistant-hosted01` appears with its version and a status of **active**.
     3. Select it and choose **Open in playground**.
 
-    📷 **IMAGE:** Agents list showing `bank-assistant-hosted01` (hosted).
+    ![Agents list showing bank-assistant-hosted01 as a hosted agent](../assets/basecamp/foundry1.png)
+    *✅Foundry Portal Agents list showing `bank-assistant-hosted01` (hosted).*
+
 
 === "Terminal / VS Code"
 
@@ -224,11 +227,8 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         !!! warning "Path B is not yet validated against this repo"
             The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
 
-    📄 **SAMPLE OUTPUT:** successful deploy.
-
-    ```text
-    <!-- paste output here -->
-    ```
+    ![Terminal Agent Deploy Output](../assets/basecamp/outputw1-1.png)
+    *✅Succesful agent deployed: `bank-assistant-hosted01` (hosted).*
 
     The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
 
@@ -247,7 +247,8 @@ User: Michelle C. What is my current balance?
 
     In the agent playground, paste the prompt and send it.
 
-    📷 **IMAGE:** playground showing the question and the reply.
+    ![Prompt for agent test](../assets/basecamp/foundry2.png)
+    *✅Foundry portal Playground view of prompt sent to agent.*
 
 === "Terminal / VS Code"
 
@@ -263,11 +264,8 @@ User: Michelle C. What is my current balance?
         uv run --locked python scripts/basecamp/invoke_agent.py --scenario balance
         ```
 
-    📄 **SAMPLE OUTPUT:**
-
-    ```text
-    <!-- paste output here -->
-    ```
+    ![Terminal Agent invoke Output](../assets/basecamp/outputw1-2.png)
+    *✅ Terminal output from invoke agent script*
 
 ### 1.3 Set up tracing (server-side)
 
@@ -281,19 +279,13 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
     4. Choose **Application Insights** → **Continue**, select the resource and an authentication type, then **Connect**.
     5. Confirm the connection appears with the right authentication method.
 
-    📷 **IMAGE:** Manage → Connections with Application Insights added.
-
+    
 === "Terminal / VS Code"
 
     `setup_foundry.py` selects or creates Application Insights unless you skip it. It does **not** create the project connection: connect the resource using the portal steps above, even if you supplied `--app-insights <resource-id>` (see [setup script reference](../guides/setup-script-reference.md#set-up-with-the-script)).
 
-    Also available as a Bicep template: `<!-- TODO: link Bicep template or script -->`.
-
-    📄 **SAMPLE OUTPUT:**
-
-    ```text
-    <!-- paste output here -->
-    ```
+![Foundry app insights connection](../assets/basecamp/foundry3.png)
+    *✅App Insights Connection added in Foundry portal to project connections.*    
 
 !!! tip "Server-side and client-side"
     The platform emits the agent and model spans. The `tool.lookup_account` span comes from OpenTelemetry code **you** added in `agent-definition/src/server.py`, so it is client-side instrumentation that happens to run inside your hosted container. See the [explainer](../guides/server-vs-client-tracing.md).
@@ -309,9 +301,8 @@ Inspect the server-side trace in Foundry, or the saved invocation response in th
     3. Select the newest **Trace ID** to open the full view. Other views: user view, graph view, and a sidebar with metadata and annotations.
     4. To see all traces in one place, choose **Observe → Traces** in the left navigation. Search and filter, and select a trace ID to open the same view.
 
-    📷 **IMAGE:** Traces tab with the latest trace.
-
-    📷 **IMAGE:** full trace view.
+    ![Agent trace sample](../assets/basecamp/foundry4.png)
+    *✅Agents trace view from Foundry portal and playground.*
 
 === "Terminal / VS Code"
 
@@ -319,12 +310,14 @@ Inspect the server-side trace in Foundry, or the saved invocation response in th
 
         ```powershell
         uv run --locked python .\scripts\basecamp\view_response.py
+        uv run --locked python .\scripts\basecamp\view_trace.py
         ```
 
     === "macOS / Linux"
 
         ```bash
         uv run --locked python scripts/basecamp/view_response.py
+        uv run --locked python scripts/basecamp/view_trace.py
         ```
 
     This prints the full response JSON saved in `outputs/last_response.json` by the last
@@ -332,8 +325,20 @@ Inspect the server-side trace in Foundry, or the saved invocation response in th
     ID. If the file is missing, re-run the Waypoint 1.2 terminal command.
 
     The response is **not a server-side trace** and does not include the hosted agent's internal
-    model and tool spans. Use the Foundry portal above or the dashboard in Waypoint 2 to inspect
-    those spans. Responses can contain sensitive data: use synthetic data and don't share the output.
+    model and tool spans. The second command queries actual request and dependency spans and any
+    trace logs, and prints their raw records as JSON. It uses `APPINSIGHTS_RESOURCE_ID` from `.env`,
+    your Azure CLI sign-in, and read access to logs on that Application Insights resource. No
+    workspace ID or new agent invocation is needed.
+
+    By default, the script selects the latest `tool.lookup_account` operation from the last
+    24 hours. It may belong to another invocation and may not match the saved response. Add
+    `--operation-id "<trace-id>"` to select an ID from Foundry instead. If no trace appears, wait
+    and retry, check sampling and confirm that the resource ID in `.env` is the Application
+    Insights resource connected to your Foundry project. Setup can select a resource without
+    connecting it. Sampling, ingestion delay, SDK schema changes, or spans sent to other resources
+    can also leave records missing.
+
+    Responses and telemetry can contain sensitive data: use synthetic data and don't share the output.
 
 !!! note
     Traces take a few minutes to appear after a conversation ends, in the portal or from code.
