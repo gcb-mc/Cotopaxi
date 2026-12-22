@@ -36,6 +36,18 @@ hooks:
   - .github/docs/scripts/theme_urls.py
 extra_css:
   - stylesheets/cotopaxi.css
+extra:
+  camp_1_waypoints:
+    - title: "Waypoint 1: Set up tracing"
+      anchor: waypoint-1-set-up-tracing-of-the-agent
+    - title: "Waypoint 2: View telemetry and traces"
+      anchor: waypoint-2-view-telemetry-and-understand-traces
+    - title: "Waypoint 3: Understand evaluations"
+      anchor: waypoint-3-understand-evaluations
+    - title: "Waypoint 4: Implement the fix"
+      anchor: waypoint-4-implement-the-fix-in-the-observability-process
+    - title: "Waypoint 5: Validate the fix"
+      anchor: waypoint-5-validate-the-fix
 nav:
   - Home: index.md
   - Prerequisites:

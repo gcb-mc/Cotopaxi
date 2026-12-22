@@ -1,0 +1,10 @@
+<details class="camp-waypoints{% if mobile_waypoints %} camp-waypoints-mobile{% endif %}"
+    data-camp-waypoints{% if sidebar_item.active %} open{% endif %}>
+    <summary>Camp 1</summary>
+    <ul>
+        <li><a href="{{ sidebar_item.url | url }}"{% if mobile_waypoints %} onclick="document.getElementById('bottom-sidebar').close()"{% endif %}>Overview</a></li>
+        {% for waypoint in config.extra.camp_1_waypoints %}
+        <li><a href="{{ sidebar_item.url | url }}#{{ waypoint.anchor }}"{% if mobile_waypoints %} onclick="document.getElementById('bottom-sidebar').close()"{% endif %}>{{ waypoint.title }}</a></li>
+        {% endfor %}
+    </ul>
+</details>

@@ -91,6 +91,17 @@ article .tabbed-set > input[type="radio"] {
 #page-header { flex-wrap: wrap; gap: .75rem; }
 article #page-header > h1 { flex-basis: 100%; overflow-wrap: normal; word-break: normal; }
 [data-slot="sidebar-menu-button"] { height: auto; min-height: 30px; width: 100%; line-height: 1.4; }
+.camp-waypoints summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem; font-size: .8rem; font-weight: 500; border-radius: var(--radius); }
+.camp-waypoints summary::-webkit-details-marker { display: none; }
+.camp-waypoints summary::after { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.camp-waypoints:not([open]) summary::after { transform: rotate(-45deg); }
+.camp-waypoints ul { list-style: none; margin: .25rem 0 .25rem .875rem; padding: 0 0 0 .625rem; border-left: 1px solid var(--cotopaxi-stone); }
+.camp-waypoints li a { display: block; padding: .45rem .5rem; border-radius: var(--radius); font-size: .8rem; line-height: 1.4; }
+.camp-waypoints summary:hover, .camp-waypoints a:hover { background: var(--accent); color: var(--accent-foreground); }
+#bottom-sidebar { min-width: 0 !important; width: min(504px, calc(100vw - 1rem)); max-width: calc(100vw - 1rem); padding: 0; }
+#bottom-sidebar > [data-slot="popover-content"] { width: 100%; max-width: 100%; }
+.camp-waypoints-mobile summary { font-size: 1.5rem; padding: 0; }
+.camp-waypoints-mobile li a { font-size: 1rem; }
 @media (max-width: 640px) {
   article #page-header > h1 { font-size: 1.8rem; }
 }
