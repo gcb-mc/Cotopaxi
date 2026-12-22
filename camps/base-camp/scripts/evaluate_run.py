@@ -41,7 +41,7 @@ def main():
         load_dotenv(ROOT / ".env", override=True)
         endpoint = os.environ.get("PROJECT_ENDPOINT")
         if not endpoint:
-            raise SystemExit("PROJECT_ENDPOINT is required for publication; run Camp 1 setup.")
+            raise SystemExit("PROJECT_ENDPOINT is required for publication; run Base Camp setup.")
         data_path = OUTPUT / f"{args.trace_id}-evaluation.jsonl"
         data_path.write_text(
             json.dumps({"response": payload["response"], "ground_truth": GROUND_TRUTH}) + "\n",

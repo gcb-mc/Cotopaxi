@@ -13,7 +13,7 @@ their privacy checks, dependency policy, and publication approvals still apply.
 
 1. Establish the requested scope and inspect the affected documentation,
    entry points, tests, and current platform handling before editing.
-2. Use `camps/camp-1/setup/setup_foundry.py`, `camps/camp-1/scripts/`, and
+2. Use `camps/base-camp/setup/setup_foundry.py`, `camps/camp-1/scripts/`, and
    `docs/prerequisites.md` as local references. Commands run from the repository
    root. The lab environment and `.github/docs/site` environment are separate.
 3. Identify whether the problem is documentation syntax, shared Python behavior,

@@ -54,7 +54,7 @@ az login
 ### 3. Run setup, then start at Base Camp
 
 ```
-uv run --locked python camps/camp-1/setup/setup_foundry.py
+uv run --locked python camps/base-camp/setup/setup_foundry.py
 ```
 
 Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Base Camp guide](camps/base-camp.md) and follow along. Setup may create resources, grant roles, and incur Azure charges.

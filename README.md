@@ -50,7 +50,7 @@ Complete [Prerequisites](docs/prerequisites.md), including Azure CLI, an Azure s
 
 ```powershell
 az login
-uv run --locked python .\camps\camp-1\setup\setup_foundry.py
+uv run --locked python .\camps\base-camp\setup\setup_foundry.py
 ```
 
 Setup installs or validates the locked lab environment, guides resource and model selection or creation, configures observability and roles, checks endpoints, and writes a local `.env`. See the [setup script reference](docs/guides/setup-script-reference.md) for existing-project options and troubleshooting.
@@ -72,11 +72,11 @@ The exercise follows a baseline-to-fixed loop: invoke synthetic account scenario
 
 | Path | Contents |
 |---|---|
-| [`camps/`](camps/) | One folder per workshop camp; Camp 1 contains its README, assets, setup, scripts, and hosted-agent package |
-| [`camps/base-camp/`](camps/base-camp/) | Local agent, synthetic tool, trace viewer, and evaluation exercise |
+| [`camps/`](camps/) | One folder per workshop camp; Camp 1 contains its README, assets, scripts, and hosted-agent package |
+| [`camps/base-camp/`](camps/base-camp/) | Shared setup, local agent, synthetic tool, trace viewer, and evaluation exercise |
 | [`camps/camp-1/README.md`](camps/camp-1/README.md) | Camp 1 entry point and links to its published walkthrough |
 | [`camps/camp-1/agent-definition/`](camps/camp-1/agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
-| [`camps/camp-1/setup/setup_foundry.py`](camps/camp-1/setup/setup_foundry.py) | Interactive workshop environment and Azure setup |
+| [`camps/base-camp/setup/setup_foundry.py`](camps/base-camp/setup/setup_foundry.py) | Interactive workshop environment and Azure setup |
 | [`camps/camp-1/scripts/`](camps/camp-1/scripts/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
 | [`tests/`](tests/) | Offline tests for the agent, lab, setup, dashboard, SDK contracts, site checker, and lock privacy |
 | [`docs/`](docs/) | Published workshop pages, tracing guides, setup reference, assets, and resources |

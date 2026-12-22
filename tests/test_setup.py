@@ -9,6 +9,13 @@ import deploy_agent
 import setup_foundry
 
 
+def test_setup_uses_repository_root_from_base_camp():
+    root = Path(__file__).resolve().parents[1]
+    assert Path(setup_foundry.__file__).resolve() == root / "camps" / "base-camp" / "setup" / "setup_foundry.py"
+    assert setup_foundry.ROOT == root
+    assert setup_foundry.ENV_FILE == root / ".env"
+
+
 def _agent_details(kind):
     versions = {"latest": {"definition": {"kind": kind}}} if kind else {}
     return SimpleNamespace(as_dict=lambda: {"name": deploy_agent.AGENT_NAME, "versions": versions})

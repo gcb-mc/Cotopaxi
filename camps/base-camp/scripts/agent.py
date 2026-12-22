@@ -148,7 +148,7 @@ def main():
     endpoint = os.environ.get("PROJECT_ENDPOINT")
     model = os.environ.get("MODEL_DEPLOYMENT_NAME")
     if not endpoint or not model:
-        raise SystemExit("PROJECT_ENDPOINT and MODEL_DEPLOYMENT_NAME are required; run Camp 1 setup.")
+        raise SystemExit("PROJECT_ENDPOINT and MODEL_DEPLOYMENT_NAME are required; run Base Camp setup.")
     provider, memory, checked = create_provider(args.export_azure)
     try:
         project = AIProjectClient(

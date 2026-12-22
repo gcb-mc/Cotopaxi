@@ -6,20 +6,20 @@ Run a small agent on your computer, observe its work, add a tool span, and evalu
 
 ## Before you begin
 
-Complete [Prerequisites](../prerequisites.md). From the repository root, sign in and use the same setup as Camp 1:
+Complete [Prerequisites](../prerequisites.md). From the repository root, sign in and run the shared setup for Base Camp and Camp 1:
 
 === "Windows (PowerShell)"
 
     ```powershell
     az login
-    uv run --locked python .\camps\camp-1\setup\setup_foundry.py
+    uv run --locked python .\camps\base-camp\setup\setup_foundry.py
     ```
 
 === "macOS / Linux"
 
     ```bash
     az login
-    uv run --locked python camps/camp-1/setup/setup_foundry.py
+    uv run --locked python camps/base-camp/setup/setup_foundry.py
     ```
 
 Select an existing or new Foundry project, a tool-capable model deployment, and Application Insights. Setup writes the project endpoint, model deployment name, tenant and Application Insights resource ID to the root `.env`. It can register providers, create resources, grant roles and incur charges even when reusing a project. It does not write the Application Insights connection string. See the [setup reference](../guides/setup-script-reference.md) for permissions and existing-project options.

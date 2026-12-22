@@ -7,7 +7,7 @@ description: Fix Windows compatibility in Cotopaxi shared Python entry points or
 
 Keep one Python implementation wherever possible. Read repository instructions,
 the affected entry point, its shared helpers, and tests before editing.
-`camps/camp-1/setup/setup_foundry.py` and `camps/camp-1/scripts/` are the actual local tools;
+`camps/base-camp/setup/setup_foundry.py` and `camps/camp-1/scripts/` are the actual local tools;
 this repository does not require Bash/PowerShell pairs or azd lifecycle hooks.
 
 ## Diagnose and implement

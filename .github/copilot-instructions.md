@@ -22,7 +22,7 @@ govern. Workshop prose and runnable examples must describe the same workflow.
   register a hosted agent version, invoke scenarios, run reply assertions,
   then combine regression history with Log Analytics telemetry in a dashboard.
   Run these as scripts from the repository root; they use sibling imports.
-- `camps/camp-1/setup/setup_foundry.py` orchestrates local dependencies, Azure login,
+- `camps/base-camp/setup/setup_foundry.py` orchestrates local dependencies, Azure login,
   resource/model selection or creation, observability, roles, endpoint checks,
   and root `.env` generation. It is not merely a dependency installer.
 

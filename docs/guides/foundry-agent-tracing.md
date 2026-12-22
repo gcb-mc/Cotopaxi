@@ -24,13 +24,13 @@ Product behavior checked **2026-12-14** against [Set up tracing in Microsoft Fou
 
 See the [setup script reference](setup-script-reference.md#set-up-with-the-script) for step-by-step instructions.
 
-`camps/camp-1/setup/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
+`camps/base-camp/setup/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
 
 ```powershell
 uv sync --locked
-uv run --locked python .\camps\camp-1\setup\setup_foundry.py
-uv run --locked python .\camps\camp-1\setup\setup_foundry.py --existing
-uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help
+uv run --locked python .\camps\base-camp\setup\setup_foundry.py
+uv run --locked python .\camps\base-camp\setup\setup_foundry.py --existing
+uv run --locked python .\camps\base-camp\setup\setup_foundry.py --help
 ```
 
 📄 **SAMPLE OUTPUT:**
