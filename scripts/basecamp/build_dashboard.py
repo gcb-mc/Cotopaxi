@@ -53,6 +53,8 @@ def query(workspace_id: str, kql: str) -> list[dict]:
     response = LogsQueryClient(credential()).query_workspace(workspace_id, kql, timespan=timedelta(days=1))
     if response.status != LogsQueryStatus.SUCCESS:
         raise SystemExit(f"Query failed or partial: {response.partial_error}")
+    if not response.tables:
+        return []
     table = response.tables[0]
     return [dict(zip(table.columns, row)) for row in table.rows]
 

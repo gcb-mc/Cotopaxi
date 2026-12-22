@@ -300,7 +300,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
 
 ### 1.4 Re-run and confirm traces
 
-Run the same scenario again, then check Foundry and Application Insights.
+View the trace from the scenario you ran in Waypoint 1.2.
 
 === "Foundry portal"
 
@@ -318,29 +318,25 @@ Run the same scenario again, then check Foundry and Application Insights.
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
+        uv run --locked python .\scripts\basecamp\view_trace.py --workspace-id "<log-analytics-workspace-id>"
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/basecamp/invoke_agent.py --scenario balance
+        uv run --locked python scripts/basecamp/view_trace.py --workspace-id "<log-analytics-workspace-id>"
         ```
 
-    Then in the Azure portal open your Application Insights resource → **Investigate → Transaction search**, or run this in Logs:
+    The script prints the raw request and dependency records, including their `OperationId` and
+    properties, as JSON. It uses your Azure CLI sign-in and requires **Log Analytics Reader** on
+    the workspace. Use the workspace's GUID, not the Application Insights resource ID; see
+    [how to find it in Waypoint 2](#waypoint-2-view-telemetry-and-understand-traces).
 
-    ```kusto
-    AppDependencies
-    | where TimeGenerated > ago(30m)
-    | project TimeGenerated, Name, DurationMs, OperationId
-    | order by TimeGenerated desc
-    ```
-
-    📄 **SAMPLE OUTPUT:**
-
-    ```text
-    <!-- paste output here -->
-    ```
+    By default it shows the most recent `tool.lookup_account` trace in the workspace from the
+    last 24 hours. In a shared workspace, this could be another run or agent, especially while
+    your trace is still being ingested. To select a known trace instead, add
+    `--operation-id "<trace-id>"` using the trace ID from Foundry. No new invocation is made.
+    Raw properties may contain prompts and responses: use synthetic data and don't share the output.
 
 !!! note
     Traces take a few minutes to appear after a conversation ends, in the portal or from code.
