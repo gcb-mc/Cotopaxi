@@ -6,18 +6,19 @@ An independent, hands-on AI agent observability and evaluation workshop for deve
 
 A successful request is not always a correct answer. Use synthetic banking scenarios to trace what an agent did, diagnose failures that do not raise exceptions, and validate a fix before it ships.
 
-[Workshop site](https://gcb-mc.github.io/Cotopaxi/) · [Prerequisites](docs/prerequisites.md) · [Camp 1](docs/camps/camp-1.md) · [Contributing](CONTRIBUTING.md)
+[Workshop site](https://gcb-mc.github.io/Cotopaxi/) · [Prerequisites](docs/prerequisites.md) · [Base Camp](docs/camps/base-camp.md) · [Camp 1](docs/camps/camp-1.md) · [Contributing](CONTRIBUTING.md)
 
 ## What you can do
 
 | Experience | What you will work through | Azure required? |
 |---|---|---|
+| [Base Camp](docs/camps/base-camp.md) | Run a local agent, inspect its traces, add a tool span, and evaluate a response | Yes, for the model |
 | [Camp 1](docs/camps/camp-1.md) | Deploy a container-based banking assistant, inspect model and tool traces, reproduce a missing inactive-account notice, update the instructions, and run regression checks | Yes |
 | [Invisible-failure bonus lab](docs/camps/camp-1.md#bonus-lab-the-invisible-failure-30-minutes) | Compare a healthy lookup, a wrong-account response, and a guarded response using deterministic local traces | No, unless exporting telemetry |
 | [Foundry prompt-agent tracing guide](docs/guides/foundry-agent-tracing.md) | Set up tracing for a prompt agent as a separate, simpler starting point | Yes |
 | [Server-side vs client-side tracing](docs/guides/server-vs-client-tracing.md) | Understand where instrumentation runs and which signals each approach captures | Reading only |
 
-**Workshop status:** Camp 1, its runnable examples, and the tracing guides are available. Camps 2-3 are templates, not completed labs.
+**Workshop status:** Base Camp, Camp 1, their runnable examples, and the tracing guides are available. Camps 2-3 are templates, not completed labs.
 
 ## Get started
 
@@ -56,7 +57,7 @@ Setup installs or validates the locked lab environment, guides resource and mode
 
 **Azure costs:** Setup and deployment can create resources, grant roles, and incur charges. Review the selected subscription and resources before proceeding.
 
-Continue with [Camp 1](docs/camps/camp-1.md). Choose one deployment path:
+Start with [Base Camp](docs/camps/base-camp.md) to run and trace a local agent. For the hosted-agent exercise, continue with [Camp 1](docs/camps/camp-1.md) and choose one deployment path:
 
 | Path | How it works |
 |---|---|
@@ -72,6 +73,7 @@ The exercise follows a baseline-to-fixed loop: invoke synthetic account scenario
 | Path | Contents |
 |---|---|
 | [`camps/`](camps/) | One folder per workshop camp; Camp 1 contains its README, assets, setup, scripts, and hosted-agent package |
+| [`camps/base-camp/`](camps/base-camp/) | Local agent, synthetic tool, trace viewer, and evaluation exercise |
 | [`camps/camp-1/README.md`](camps/camp-1/README.md) | Camp 1 entry point and links to its published walkthrough |
 | [`camps/camp-1/agent-definition/`](camps/camp-1/agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
 | [`camps/camp-1/setup/setup_foundry.py`](camps/camp-1/setup/setup_foundry.py) | Interactive workshop environment and Azure setup |

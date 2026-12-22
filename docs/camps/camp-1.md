@@ -7,7 +7,7 @@
 Learn what observability means for agents, see an invisible production failure, analyze it, and apply a fix to reach a governed, evaluated, observable agent. This is a beginner-friendly Microsoft workshop.
 </div>
 
-Camp 1 is the first stop. It introduces the loop you will use throughout the series:
+After [Base Camp](base-camp.md), Camp 1 develops the loop you will use throughout the series:
 
 **instrument → trace → diagnose → evaluate → govern**
 

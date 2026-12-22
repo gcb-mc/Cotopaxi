@@ -175,7 +175,7 @@ def main():
     checked = 0
     topbar = {
         "Prerequisites": "prerequisites/",
-        "Camps": "camps/camp-1/",
+        "Camps": "camps/base-camp/",
         "Guides": "guides/foundry-agent-tracing/",
         "Resources": "resources/references/",
     }
