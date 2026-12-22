@@ -149,7 +149,7 @@ Evaluate the saved tool-enabled run by its trace ID:
 
 The deterministic checks require at least one tool call and an answer containing both `sunny` and `18`; failures return a nonzero exit code. The pinned Azure AI Evaluation SDK also calculates token-overlap F1 against the synthetic reference `sunny 18`. F1 is a descriptive score, not the pass/fail gate or a full measure of quality. Results can vary with model output; a passing check does not prove the agent is safe.
 
-To request SDK project tracking, add `--publish` to the same command. This opt-in uploads the synthetic response and reference and may require additional project permissions and service availability. The SDK runs the evaluator locally; this is not a Foundry cloud evaluation job. It reports a project results URL only if the SDK returns one; otherwise publication is unconfirmed. The [local SDK documentation](https://learn.microsoft.com/azure/foundry-classic/how-to/develop/evaluate-sdk) currently describes the **Foundry classic** portal, so new-portal visibility is not guaranteed. Guest-tenant authentication for SDK tracking can differ from the agent's explicitly tenant-pinned CLI credential.
+
 
 Product guidance checked **2026-12-22**: [Azure Monitor OpenTelemetry configuration](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration) and [local SDK evaluation](https://learn.microsoft.com/azure/foundry-classic/how-to/develop/evaluate-sdk).
 
