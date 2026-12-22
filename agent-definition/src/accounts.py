@@ -2,30 +2,43 @@
 
 from __future__ import annotations
 
-# name, account type, account number, balance (USD), notice
-_ROWS = [
-    ("Linda B.", "Checking", "01234578", 4210, "active"),
-    ("Marcus T.", "Savings", "01749263", 12850, "active"),
-    ("Rachel K.", "Checking", "02385147", 1635, "active"),
-    ("Daniel M.", "Savings", "03176492", 7840, "inactive"),
-    ("Sophia R.", "Checking", "04629315", 5920, "active"),
-    ("James P.", "Checking", "05281764", 875, "active"),
-    ("Nicole S.", "Savings", "06413829", 21450, "active"),
-    ("Kevin L.", "Checking", "07192536", 3280, "inactive"),
-    ("Michelle C.", "Savings", "08364721", 9640, "active"),
-    ("Robert H.", "Checking", "09527138", 2765, "active"),
-]
+import csv
+from pathlib import Path
 
-ACCOUNTS = {
-    name.lower(): {
-        "owner": name,
-        "account_type": kind,
-        "account_number": number,
-        "balance_usd": balance,
-        "notice": notice,
-    }
-    for name, kind, number, balance, notice in _ROWS
-}
+DATA_FILE = Path(__file__).resolve().parent / "data" / "synthetic_accounts.csv"
+_COLUMNS = ("owner", "account_type", "account_number", "balance_usd", "notice")
+
+
+def load_accounts(path: Path = DATA_FILE) -> dict[str, dict]:
+    """Read the accounts CSV into records keyed by lower-cased owner name."""
+    accounts: dict[str, dict] = {}
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        missing = [column for column in _COLUMNS if column not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path.name} is missing column(s): {', '.join(missing)}")
+        for line, row in enumerate(reader, start=2):
+            owner = row["owner"].strip()
+            key = owner.lower()
+            if key in accounts:
+                raise ValueError(f"{path.name} line {line}: duplicate owner '{owner}'")
+            try:
+                balance = int(row["balance_usd"])
+            except ValueError:
+                raise ValueError(
+                    f"{path.name} line {line}: balance_usd must be a whole number"
+                ) from None
+            accounts[key] = {
+                "owner": owner,
+                "account_type": row["account_type"].strip(),
+                "account_number": row["account_number"].strip(),  # keep leading zeros
+                "balance_usd": balance,
+                "notice": row["notice"].strip(),
+            }
+    return accounts
+
+
+ACCOUNTS = load_accounts()
 
 
 def lookup_account(owner_name: str) -> dict:
