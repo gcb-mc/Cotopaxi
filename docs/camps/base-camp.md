@@ -149,7 +149,12 @@ Evaluate the saved tool-enabled run by its trace ID:
 
 The deterministic checks require at least one tool call and an answer containing both `sunny` and `18`; failures return a nonzero exit code. The pinned Azure AI Evaluation SDK also calculates token-overlap F1 against the synthetic reference `sunny 18`. F1 is a descriptive score, not the pass/fail gate or a full measure of quality. Results can vary with model output; a passing check does not prove the agent is safe.
 
+## Recap
 
+- **Run:** You called a Foundry model from a local agent and added a synthetic weather tool that runs locally.
+- **Trace:** You inspected saved invocation and model spans in the terminal without running the agent again.
+- **Instrument and investigate:** You enabled a separate tool span, then inspected the new trace locally and queried it in Application Insights.
+- **Evaluate:** You checked the saved response for tool use and expected weather details, and calculated a descriptive F1 score.
 
 Product guidance checked **2026-12-22**: [Azure Monitor OpenTelemetry configuration](https://learn.microsoft.com/azure/azure-monitor/app/opentelemetry-configuration) and [local SDK evaluation](https://learn.microsoft.com/azure/foundry-classic/how-to/develop/evaluate-sdk).
 
