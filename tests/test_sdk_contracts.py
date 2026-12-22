@@ -47,6 +47,7 @@ def test_responses_round_trip_without_azure(agent_name):
         ) as client:
             response = client.responses.create(model="synthetic-model", input="Synthetic request")
     assert response.output_text == "Synthetic reply"
+    assert json.loads(response.model_dump_json())["id"] == "resp_synthetic"
     assert len(requests) == 1
     expected = "/agents/bank_assistant/endpoint/protocols/openai/responses" if agent_name else "/openai/v1/responses"
     assert requests[0].url.path.endswith(expected)

@@ -300,7 +300,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
 
 ### 1.4 Re-run and confirm traces
 
-View the trace from the scenario you ran in Waypoint 1.2.
+Inspect the server-side trace in Foundry, or the saved invocation response in the terminal.
 
 === "Foundry portal"
 
@@ -318,25 +318,22 @@ View the trace from the scenario you ran in Waypoint 1.2.
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\basecamp\view_trace.py --workspace-id "<log-analytics-workspace-id>"
+        uv run --locked python .\scripts\basecamp\view_response.py
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/basecamp/view_trace.py --workspace-id "<log-analytics-workspace-id>"
+        uv run --locked python scripts/basecamp/view_response.py
         ```
 
-    The script prints the raw request and dependency records, including their `OperationId` and
-    properties, as JSON. It uses your Azure CLI sign-in and requires **Log Analytics Reader** on
-    the workspace. Use the workspace's GUID, not the Application Insights resource ID; see
-    [how to find it in Waypoint 2](#waypoint-2-view-telemetry-and-understand-traces).
+    This prints the full response JSON saved in `outputs/last_response.json` by the last
+    successful run of `invoke_agent.py`; it does not invoke the agent again or require a workspace
+    ID. If the file is missing, re-run the Waypoint 1.2 terminal command.
 
-    By default it shows the most recent `tool.lookup_account` trace in the workspace from the
-    last 24 hours. In a shared workspace, this could be another run or agent, especially while
-    your trace is still being ingested. To select a known trace instead, add
-    `--operation-id "<trace-id>"` using the trace ID from Foundry. No new invocation is made.
-    Raw properties may contain prompts and responses: use synthetic data and don't share the output.
+    The response is **not a server-side trace** and does not include the hosted agent's internal
+    model and tool spans. Use the Foundry portal above or the dashboard in Waypoint 2 to inspect
+    those spans. Responses can contain sensitive data: use synthetic data and don't share the output.
 
 !!! note
     Traces take a few minutes to appear after a conversation ends, in the portal or from code.
