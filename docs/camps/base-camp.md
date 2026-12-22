@@ -171,10 +171,6 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         uv run --locked python .\scripts\basecamp\check_roles.py --path a --registry "<your-acr-name>"
         ```
 
-        **Example role-check output:**
-
-        ![Terminal output showing six role checks passed and zero to fix.](../assets/camp1/base-camp-role-check.png)
-
         Then deploy:
 
         === "Windows (PowerShell)"
@@ -227,6 +223,12 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
 
         !!! warning "Path B is not yet validated against this repo"
             The `azd` steps follow Microsoft Learn ([Deploy a hosted agent](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent), [Quickstart: Deploy your own code](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-deploy-own-code)). The `docker` block in `azure.yaml` is the part to confirm against your azd version.
+
+    📄 **SAMPLE OUTPUT:** successful deploy.
+
+    ```text
+    <!-- paste output here -->
+    ```
 
     The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
 
