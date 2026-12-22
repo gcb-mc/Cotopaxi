@@ -36,9 +36,9 @@ No Azure subscription, model deployment, or sign-in is needed. The lab uses synt
 
 ```powershell
 uv sync --locked
-uv run --locked python .\scripts\camp1\run_failure_lab.py --mode healthy
-uv run --locked python .\scripts\camp1\run_failure_lab.py --mode wrong_account
-uv run --locked python .\scripts\camp1\run_failure_lab.py --mode guarded
+uv run --locked python .\camps\camp-1\scripts\run_failure_lab.py --mode healthy
+uv run --locked python .\camps\camp-1\scripts\run_failure_lab.py --mode wrong_account
+uv run --locked python .\camps\camp-1\scripts\run_failure_lab.py --mode guarded
 ```
 
 Compare transport success, tool success, account matching, and the business outcome. Each run prints a trace ID and local spans. Export to Application Insights is optional and enabled only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. See the [bonus lab walkthrough](docs/camps/camp-1.md#bonus-lab-the-invisible-failure-30-minutes) for the exercise and troubleshooting.
@@ -49,7 +49,7 @@ Complete [Prerequisites](docs/prerequisites.md), including Azure CLI, an Azure s
 
 ```powershell
 az login
-uv run --locked python .\scripts\setup_foundry.py
+uv run --locked python .\camps\camp-1\setup\setup_foundry.py
 ```
 
 Setup installs or validates the locked lab environment, guides resource and model selection or creation, configures observability and roles, checks endpoints, and writes a local `.env`. See the [setup script reference](docs/guides/setup-script-reference.md) for existing-project options and troubleshooting.
@@ -71,13 +71,17 @@ The exercise follows a baseline-to-fixed loop: invoke synthetic account scenario
 
 | Path | Contents |
 |---|---|
-| [`agent-definition/`](agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
-| [`scripts/setup_foundry.py`](scripts/setup_foundry.py) | Interactive workshop environment and Azure setup |
-| [`scripts/camp1/`](scripts/camp1/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
+| [`camps/`](camps/) | One folder per workshop camp; Camp 1 contains its README, assets, setup, scripts, and hosted-agent package |
+| [`camps/camp-1/README.md`](camps/camp-1/README.md) | Camp 1 entry point and links to its published walkthrough |
+| [`camps/camp-1/agent-definition/`](camps/camp-1/agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
+| [`camps/camp-1/setup/setup_foundry.py`](camps/camp-1/setup/setup_foundry.py) | Interactive workshop environment and Azure setup |
+| [`camps/camp-1/scripts/`](camps/camp-1/scripts/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
 | [`tests/`](tests/) | Offline tests for the agent, lab, setup, dashboard, SDK contracts, site checker, and lock privacy |
-| [`docs/`](docs/) | Workshop pages, tracing guides, setup reference, and resources |
-| [`docs-site/`](docs-site/) | Independently locked MkDocs build environment |
-| [`mkdocs.yml`](mkdocs.yml), [`overrides/`](overrides/) | Site navigation, theme configuration, and template overrides |
+| [`docs/`](docs/) | Published workshop pages, tracing guides, setup reference, assets, and resources |
+| [`.github/docs/site/`](.github/docs/site/) | Independently locked MkDocs build environment |
+| [`.github/docs/scripts/`](.github/docs/scripts/) | MkDocs URL hook and generated-site checker |
+| [`.github/docs/overrides/`](.github/docs/overrides/) | MkDocs theme templates |
+| [`.github/`](.github/), [`.vscode/`](.vscode/) | Repository automation and editor recommendations |
 
 ## Local development
 
@@ -99,20 +103,20 @@ The site uses MkDocs with the shadcn theme. Its environment is separate from the
 
 ```powershell
 Remove-Item Env:UV_PROJECT_ENVIRONMENT -ErrorAction SilentlyContinue
-uv lock --check --project docs-site
+uv lock --check --project .github/docs/site
 if ($LASTEXITCODE -ne 0) { throw "Docs lock check failed" }
-uv sync --locked --project docs-site
+uv sync --locked --project .github/docs/site
 if ($LASTEXITCODE -ne 0) { throw "Docs environment sync failed" }
-uv run --locked --project docs-site mkdocs build --strict
+uv run --locked --project .github/docs/site mkdocs build --strict
 if ($LASTEXITCODE -ne 0) { throw "Site build failed" }
-uv run --locked --project docs-site python .\scripts\check_site.py
+uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py
 if ($LASTEXITCODE -ne 0) { throw "Site checker failed" }
-uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+uv run --locked --project .github/docs/site mkdocs serve --dev-addr 127.0.0.1:8000
 ```
 
 Open <http://127.0.0.1:8000/Cotopaxi/>. A source checkout needs at least one Git commit because the theme reads history. Restore your lab environment override before returning to lab work in the same terminal.
 
-The root project and `agent-definition` workspace member share `uv.lock`; `docs-site` has its own lock and environment. See [SDK compatibility and dependency maintenance](docs/compatibility.md) for dependency updates, preview APIs, container builds, and reproducing CI.
+The root project and `camps/camp-1/agent-definition` workspace member share `uv.lock`; `.github/docs/site` has its own lock and environment. See [SDK compatibility and dependency maintenance](docs/compatibility.md) for dependency updates, preview APIs, container builds, and reproducing CI.
 
 Pull requests build and validate the site without deploying it. Pushes to `main` deploy through GitHub Pages Actions. See [Contributing](CONTRIBUTING.md) for site checks, cross-platform guidance, and the contribution workflow.
 

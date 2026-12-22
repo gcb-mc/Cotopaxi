@@ -1,7 +1,7 @@
 """Build the hosted agent image in ACR and register a new agent version (Waypoints 1 and 4).
 
-    uv run --locked python scripts/camp1/deploy_agent.py --registry <acr-name>
-    uv run --locked python scripts/camp1/deploy_agent.py --registry <acr-name> --variant fixed
+    uv run --locked python camps/camp-1/scripts/deploy_agent.py --registry <acr-name>
+    uv run --locked python camps/camp-1/scripts/deploy_agent.py --registry <acr-name> --variant fixed
 
 Needs: Azure CLI login, an Azure Container Registry you can push to, and the
 Foundry Project Manager role on the project. The project's managed identity also needs
@@ -26,7 +26,8 @@ def build_image(registry: str, tag: str) -> str:
         sys.exit("Azure CLI (az) not found. Install it, then run: az login")
     image = f"{registry}.azurecr.io/{AGENT_NAME}:{tag}"
     cmd = [az, "acr", "build", "--registry", registry, "--image", f"{AGENT_NAME}:{tag}",
-           "--platform", "linux/amd64", "--file", str(Path("agent-definition") / "Dockerfile"), str(ROOT)]
+           "--platform", "linux/amd64", "--file",
+           str(Path("camps") / "camp-1" / "agent-definition" / "Dockerfile"), str(ROOT)]
     print("Building image in ACR (no local Docker needed)...")
     if subprocess.run(cmd, cwd=ROOT).returncode != 0:
         sys.exit(
@@ -58,7 +59,7 @@ def check_agent_name(project) -> None:
         return
     sys.exit(
         f"The name '{AGENT_NAME}' is already used by a {kind or 'non-hosted'} agent in this project.\n"
-        "A hosted agent needs its own name. Change AGENT_NAME in scripts/camp1/_common.py "
+        "A hosted agent needs its own name. Change AGENT_NAME in camps/camp-1/scripts/_common.py "
         "(letters, digits and hyphens only), or delete the other agent in the Foundry portal."
     )
 

@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("lockfile", ["uv.lock", "docs-site/uv.lock"])
+@pytest.mark.parametrize("lockfile", ["uv.lock", ".github/docs/site/uv.lock"])
 def test_lock_contains_no_credentials_temporary_tokens_or_absolute_local_sources(lockfile):
     lock = tomllib.loads((ROOT / lockfile).read_text(encoding="utf-8"))
     for package in lock["package"]:

@@ -41,13 +41,13 @@ throughout the repository's workshop pages and camps. Read the affected page,
         === "Windows (PowerShell)"
 
             ```powershell
-            uv run --locked python .\scripts\camp1\deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python .\camps\camp-1\scripts\deploy_agent.py --registry "<your-acr-name>"
             ```
 
         === "macOS / Linux"
 
             ```bash
-            uv run --locked python scripts/camp1/deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python camps/camp-1/scripts/deploy_agent.py --registry "<your-acr-name>"
             ```
 
     ??? path-b "Path B: azd up"
@@ -61,7 +61,7 @@ Load `.github/skills/windows-docs/SKILL.md` when shell examples are involved.
 
 ## Verification
 
-Build the site strictly and run `scripts/check_site.py` using the `docs-site`
+Build the site strictly and run `.github/docs/scripts/check_site.py` using the `.github/docs/site`
 environment. The checker rejects Path/Method/Option declarations that do not
 use these collapsibles, ignoring examples inside fenced code.
 

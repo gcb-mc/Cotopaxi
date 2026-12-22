@@ -72,7 +72,7 @@ This table is a quick comparison. Follow the linked steps for complete commands 
 
 ## Prerequisites
 
-Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.py`, or ask your admin for a pre-provisioned project). You need:
+Complete [Prerequisites](../prerequisites.md) first (run `camps/camp-1/setup/setup_foundry.py`, or ask your admin for a pre-provisioned project). You need:
 
 - Python and the `uv` package installer
 - A terminal, or VS Code with GitHub Copilot
@@ -89,7 +89,7 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
     git clone https://github.com/gcb-mc/Cotopaxi.git
     cd Cotopaxi
     uv sync --locked
-    uv run --locked python .\scripts\setup_foundry.py
+    uv run --locked python .\camps\camp-1\setup\setup_foundry.py
     ```
 
 === "macOS / Linux"
@@ -98,7 +98,7 @@ Complete [Prerequisites](../prerequisites.md) first (run `scripts/setup_foundry.
     git clone https://github.com/gcb-mc/Cotopaxi.git
     cd Cotopaxi
     uv sync --locked
-    uv run --locked python scripts/setup_foundry.py
+    uv run --locked python camps/camp-1/setup/setup_foundry.py
     ```
 
 **Setup script output after all 10 steps complete (Windows PowerShell):**
@@ -126,7 +126,7 @@ Create the `bank-assistant-hosted01` hosted agent, test it, and turn on tracing.
 
 ### 1.1 Create the agent
 
-The agent code is in `agent-definition/`. It exposes the Responses protocol and one tool, `lookup_account`, that reads 10 synthetic accounts. The baseline system prompt is:
+The agent code is in `camps/camp-1/agent-definition/`. It exposes the Responses protocol and one tool, `lookup_account`, that reads 10 synthetic accounts. The baseline system prompt is:
 
 ```text
 You are a banking assistant agent that provides customers answers about their accounts.
@@ -171,7 +171,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         Use the registry name you wrote down in Prerequisites. Before the first deploy, run this read-only role check (recommended). It lists your role assignments, changes nothing, and catches a missing push role in seconds, instead of after the image upload.
 
         ```powershell
-        uv run --locked python .\scripts\camp1\check_roles.py --path a --registry "<your-acr-name>"
+        uv run --locked python .\camps\camp-1\scripts\check_roles.py --path a --registry "<your-acr-name>"
         ```
 
         Then deploy:
@@ -179,13 +179,13 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
         === "Windows (PowerShell)"
 
             ```powershell
-            uv run --locked python .\scripts\camp1\deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python .\camps\camp-1\scripts\deploy_agent.py --registry "<your-acr-name>"
             ```
 
         === "macOS / Linux"
 
             ```bash
-            uv run --locked python scripts/camp1/deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python camps/camp-1/scripts/deploy_agent.py --registry "<your-acr-name>"
             ```
 
         The script first checks the agent name `bank-assistant-hosted01` in your project. An unused name is created. A name that is already a hosted agent gets a new version (this is how Waypoint 4 redeploys). A name that belongs to a prompt agent stops the script before the build. It then builds the image in Azure Container Registry (no local Docker needed), creates a hosted agent version, and waits for it to become active.
@@ -207,7 +207,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
               bank-assistant-hosted01:
                 host: azure.ai.agent
                 docker:
-                  path: agent-definition/Dockerfile
+                  path: camps/camp-1/agent-definition/Dockerfile
                   context: .
                 env:
                   MODEL_DEPLOYMENT_NAME: <your-model-deployment-name>
@@ -233,7 +233,7 @@ You deploy with the path you chose in [Prerequisites](../prerequisites.md#choose
     The build uses the repository root as its context so it can consume the shared `uv.lock`; the allowlisted `.dockerignore` excludes local environments, plans and secrets. See [SDK compatibility](../compatibility.md#hosted-agent-image).
 
 !!! note "Where this needs code"
-    Everything in `agent-definition/` is code. You don't have to write it, but a hosted agent can't exist without it.
+    Everything in `camps/camp-1/agent-definition/` is code. You don't have to write it, but a hosted agent can't exist without it.
 
 ### 1.2 Test with a scenario
 
@@ -255,13 +255,13 @@ User: Michelle C. What is my current balance?
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\camp1\invoke_agent.py --scenario balance
+        uv run --locked python .\camps\camp-1\scripts\invoke_agent.py --scenario balance
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/camp1/invoke_agent.py --scenario balance
+        uv run --locked python camps/camp-1/scripts/invoke_agent.py --scenario balance
         ```
 
     ![Terminal Agent invoke Output](../assets/camp1/outputw1-2.png)
@@ -288,7 +288,7 @@ Hosted agents emit OpenTelemetry on their own and Foundry injects the Applicatio
     *✅App Insights Connection added in Foundry portal to project connections.*    
 
 !!! tip "Server-side and client-side"
-    The platform emits the agent and model spans. The `tool.lookup_account` span comes from OpenTelemetry code **you** added in `agent-definition/src/server.py`, so it is client-side instrumentation that happens to run inside your hosted container. See the [explainer](../guides/server-vs-client-tracing.md).
+    The platform emits the agent and model spans. The `tool.lookup_account` span comes from OpenTelemetry code **you** added in `camps/camp-1/agent-definition/src/server.py`, so it is client-side instrumentation that happens to run inside your hosted container. See the [explainer](../guides/server-vs-client-tracing.md).
 
 ### 1.4 Re-run and confirm traces
 
@@ -309,15 +309,15 @@ Inspect the server-side trace in Foundry, or the saved invocation response in th
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\camp1\view_response.py
-        uv run --locked python .\scripts\camp1\view_trace.py
+        uv run --locked python .\camps\camp-1\scripts\view_response.py
+        uv run --locked python .\camps\camp-1\scripts\view_trace.py
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/camp1/view_response.py
-        uv run --locked python scripts/camp1/view_trace.py
+        uv run --locked python camps/camp-1/scripts/view_response.py
+        uv run --locked python camps/camp-1/scripts/view_trace.py
         ```
 
     This prints the full response JSON saved in `outputs/last_response.json` by the last
@@ -368,13 +368,13 @@ Then pick **one** method to explore the traces visually.
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\camp1\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+        uv run --locked python .\camps\camp-1\scripts\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/camp1/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+        uv run --locked python camps/camp-1/scripts/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
         ```
 
     Opens `outputs/dashboard.html`. At the top is one visual of your latest request that called the tool: **agent request → model call → `tool.lookup_account` → model call → response**. Each step shows its latency, the model calls show input and output tokens, and the tool step shows its arguments and result. Below it are span counts, p50 / p95 latency and the latest regression results. Adjust the KQL and attribute names in the script if yours differ.
@@ -446,13 +446,13 @@ User: Daniel M. What is my current balance?
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\scripts\camp1\invoke_agent.py --scenario inactive
+    uv run --locked python .\camps\camp-1\scripts\invoke_agent.py --scenario inactive
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python scripts/camp1/invoke_agent.py --scenario inactive
+    uv run --locked python camps/camp-1/scripts/invoke_agent.py --scenario inactive
     ```
 
 📄 **SAMPLE OUTPUT:** reply that gives the balance with no inactive notice.
@@ -462,7 +462,7 @@ User: Daniel M. What is my current balance?
 ```
 
 !!! note "Design assumption"
-    The baseline prompt asks for one short sentence, which makes the model likely to drop the notice. Models vary, so if yours already mentions it, shorten the baseline prompt in `agent-definition/src/instructions.py`.
+    The baseline prompt asks for one short sentence, which makes the model likely to drop the notice. Models vary, so if yours already mentions it, shorten the baseline prompt in `camps/camp-1/agent-definition/src/instructions.py`.
 
 ### 3.2 Run a basic evaluation
 
@@ -482,13 +482,13 @@ User: Daniel M. What is my current balance?
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\camp1\regression_check.py
+        uv run --locked python .\camps\camp-1\scripts\regression_check.py
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/camp1/regression_check.py
+        uv run --locked python camps/camp-1/scripts/regression_check.py
         ```
 
     The script checks the replies against two rules (inactive account must say so; active account must give the balance). It exits non-zero on a failure, so it works as a CI gate.
@@ -528,7 +528,7 @@ Use the alert and the trace to triage, escalate and record evidence.
 
 ```yaml
 - name: Agent regression gate
-  run: uv run --locked python scripts/camp1/regression_check.py
+  run: uv run --locked python camps/camp-1/scripts/regression_check.py
 ```
 
 ### 4.3 Update the agent instructions
@@ -537,7 +537,7 @@ The fix is a new system prompt. In this camp:
 
 > "Keep answers short. If the account notice is 'inactive', always tell the customer the account is inactive before you state the balance."
 
-<!-- TODO: confirm final wording. It lives in agent-definition/src/instructions.py as FIXED. -->
+<!-- TODO: confirm final wording. It lives in camps/camp-1/agent-definition/src/instructions.py as FIXED. -->
 
 For a hosted agent the prompt is part of the container, so the fix is a **new version**:
 
@@ -552,13 +552,13 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
         === "Windows (PowerShell)"
 
             ```powershell
-            uv run --locked python .\scripts\camp1\deploy_agent.py --registry "<your-acr-name>" --variant fixed
+            uv run --locked python .\camps\camp-1\scripts\deploy_agent.py --registry "<your-acr-name>" --variant fixed
             ```
 
         === "macOS / Linux"
 
             ```bash
-            uv run --locked python scripts/camp1/deploy_agent.py --registry "<your-acr-name>" --variant fixed
+            uv run --locked python camps/camp-1/scripts/deploy_agent.py --registry "<your-acr-name>" --variant fixed
             ```
 
     ??? path-b "Path B: azd up"
@@ -587,17 +587,17 @@ For a hosted agent the prompt is part of the container, so the fix is a **new ve
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\scripts\camp1\invoke_agent.py --scenario inactive
-    uv run --locked python .\scripts\camp1\regression_check.py
-    uv run --locked python .\scripts\camp1\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+    uv run --locked python .\camps\camp-1\scripts\invoke_agent.py --scenario inactive
+    uv run --locked python .\camps\camp-1\scripts\regression_check.py
+    uv run --locked python .\camps\camp-1\scripts\build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python scripts/camp1/invoke_agent.py --scenario inactive
-    uv run --locked python scripts/camp1/regression_check.py
-    uv run --locked python scripts/camp1/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
+    uv run --locked python camps/camp-1/scripts/invoke_agent.py --scenario inactive
+    uv run --locked python camps/camp-1/scripts/regression_check.py
+    uv run --locked python camps/camp-1/scripts/build_dashboard.py --workspace-id "<log-analytics-workspace-id>"
     ```
 
 📄 **SAMPLE OUTPUT:** reply that now mentions the account is inactive.
@@ -644,9 +644,9 @@ A customer asks: **"What is the balance of my checking account ending in 4578?"*
 | 5 min | Compare both traces and discuss monitoring and evaluation | Explain operational versus semantic success |
 
 ```powershell
-uv run --locked python scripts\camp1\run_failure_lab.py --mode healthy
-uv run --locked python scripts\camp1\run_failure_lab.py --mode wrong_account
-uv run --locked python scripts\camp1\run_failure_lab.py --mode guarded
+uv run --locked python camps\camp-1\scripts\run_failure_lab.py --mode healthy
+uv run --locked python camps\camp-1\scripts\run_failure_lab.py --mode wrong_account
+uv run --locked python camps\camp-1\scripts\run_failure_lab.py --mode guarded
 ```
 
 Each run prints the scenario, question, response, HTTP and tool status, validation result, a trace ID, and the spans with their sanitized attributes. To send the spans to Application Insights as well, set `APPLICATIONINSIGHTS_CONNECTION_STRING` before running, then open **Transaction search** in Application Insights and filter on `operation_Id` equal to the printed trace ID (or search for it under your project's **Observability** > **Traces** page).
@@ -708,7 +708,7 @@ Each run prints the scenario, question, response, HTTP and tool status, validati
 |---|---|
 | No traces after several minutes | Application Insights not connected on the project. Connect it, then redeploy or re-run |
 | Version stays in a non-active state | Path A: the project's managed identity lacks **AcrPull** on the registry, or the image is `arm64`; build with `az acr build`. Path B: run `azd ai agent show`, and check the `docker` block in `azure.yaml` |
-| Path A build fails with `when specifying push, at least one credential is required` | You are missing a push role on the registry. Owner is not enough. If `az acr show -n <your-acr-name> --query roleAssignmentMode` returns `AbacRepositoryPermissions`, assign yourself **Container Registry Repository Writer**; if it returns `LegacyRegistryPermissions`, assign **AcrPush**. Wait a few minutes, run `az login` again, and retry. Run `scripts\camp1\check_roles.py --path a --registry "<your-acr-name>"` to confirm. If the registry's mode is changed later, re-check, because the right role changes with it |
+| Path A build fails with `when specifying push, at least one credential is required` | You are missing a push role on the registry. Owner is not enough. If `az acr show -n <your-acr-name> --query roleAssignmentMode` returns `AbacRepositoryPermissions`, assign yourself **Container Registry Repository Writer**; if it returns `LegacyRegistryPermissions`, assign **AcrPush**. Wait a few minutes, run `az login` again, and retry. Run `camps\camp-1\scripts\check_roles.py --path a --registry "<your-acr-name>"` to confirm. If the registry's mode is changed later, re-check, because the right role changes with it |
 | Scripts use the wrong subscription, project or endpoint even though `.env` is right | An old value is set in your shell (check with `Get-ChildItem Env: \| Where-Object Name -match 'AZURE_\|FOUNDRY_\|PROJECT_ENDPOINT'`). The Camp 1 scripts let `.env` win, but other tools use the shell value. Clear it with `Remove-Item Env:AZURE_SUBSCRIPTION_ID`; if it comes back in new terminals, remove it from your Windows user environment variables |
 | `az acr build` can't find the registry, but it exists | The registry may be in a different subscription from the Foundry project. Run `az account set --subscription "<registry-subscription>"` before the Path A deploy. The project can stay in another subscription |
 | `403` on deploy | Missing **Foundry Project Manager** at the project scope |

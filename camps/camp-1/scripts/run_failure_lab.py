@@ -1,8 +1,8 @@
 """Run the "invisible failure" lab offline (no Azure needed) and print the trace it produced.
 
-    uv run --locked python scripts/camp1/run_failure_lab.py --mode healthy
-    uv run --locked python scripts/camp1/run_failure_lab.py --mode wrong_account
-    uv run --locked python scripts/camp1/run_failure_lab.py --mode guarded
+    uv run --locked python camps/camp-1/scripts/run_failure_lab.py --mode healthy
+    uv run --locked python camps/camp-1/scripts/run_failure_lab.py --mode wrong_account
+    uv run --locked python camps/camp-1/scripts/run_failure_lab.py --mode guarded
 
 To also send the spans to Application Insights, set APPLICATIONINSIGHTS_CONNECTION_STRING first.
 All data is synthetic. Set LAB_DEBUG_CAPTURE=1 to add the synthetic balance to the tool span.

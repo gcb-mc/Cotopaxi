@@ -24,13 +24,13 @@ Product behavior checked **2026-12-14** against [Set up tracing in Microsoft Fou
 
 See the [setup script reference](setup-script-reference.md#set-up-with-the-script) for step-by-step instructions.
 
-`scripts/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
+`camps/camp-1/setup/setup_foundry.py` signs you in, selects a subscription, creates (or validates an existing) Foundry project and model deployment, selects/creates Application Insights, checks roles, syncs the selected uv environment, and writes a `.env` file with the values below. Connect Application Insights to the project separately in the portal.
 
 ```powershell
 uv sync --locked
-uv run --locked python .\scripts\setup_foundry.py
-uv run --locked python .\scripts\setup_foundry.py --existing
-uv run --locked python .\scripts\setup_foundry.py --help
+uv run --locked python .\camps\camp-1\setup\setup_foundry.py
+uv run --locked python .\camps\camp-1\setup\setup_foundry.py --existing
+uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help
 ```
 
 📄 **SAMPLE OUTPUT:**
@@ -85,7 +85,7 @@ Robert H., Checking, 09527138, 2765, active
 
 === "Terminal (CLI)"
 
-    Create `scripts/prompt_agent.py`. This is a separate prompt-agent example: do **not** replace the hosted `agent-definition/src/server.py` used by Camp 1.
+    Create `prompt_agent.py` in a working directory of your choice. This is a separate prompt-agent example: do **not** replace the hosted `camps/camp-1/agent-definition/src/server.py` used by Camp 1.
 
     ```python
     """Create (or version) the bank-assistant agent in a Foundry project."""

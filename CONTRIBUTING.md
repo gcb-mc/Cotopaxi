@@ -24,14 +24,14 @@ see the path-choices skill for standalone and nested examples.
 
 Windows validation is local; the current workflow runs on Linux. From the
 repository root in PowerShell, run `uv run --locked pytest` in the selected lab
-environment and the safe `uv run --locked python .\scripts\setup_foundry.py --help`
+environment and the safe `uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help`
 check. Before docs commands, clear a lab environment override:
 
 ```powershell
 Remove-Item Env:UV_PROJECT_ENVIRONMENT -ErrorAction SilentlyContinue
-uv run --locked --project docs-site mkdocs build --strict
+uv run --locked --project .github/docs/site mkdocs build --strict
 if ($LASTEXITCODE -ne 0) { throw "Site build failed" }
-uv run --locked --project docs-site python .\scripts\check_site.py
+uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py
 if ($LASTEXITCODE -ne 0) { throw "Site checker failed" }
 ```
 

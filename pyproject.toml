@@ -22,8 +22,8 @@ default-groups = ["dev"]
 no-build-package = ["pandas", "numpy", "aiohttp"]
 
 [tool.uv.workspace]
-members = ["agent-definition"]
-exclude = ["docs-site"]
+members = ["camps/camp-1/agent-definition"]
+exclude = [".github/docs/site"]
 
 [tool.uv.sources]
 bank-assistant = { workspace = true }

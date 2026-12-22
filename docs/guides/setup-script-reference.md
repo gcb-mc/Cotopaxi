@@ -88,7 +88,7 @@ uv sync --locked
 uv run --locked python -c "import sys, sysconfig; print(sys.version); print(sysconfig.get_platform())"
 ```
 
-The shared workspace installs the local tools, hosted-agent package, and offline tests. The documentation site has its own `docs-site` environment and lock (see "Preview this site locally" below). Do not run ad hoc package upgrades or regenerate `uv.lock` to bypass a failed sync.
+The shared workspace installs the local tools, hosted-agent package, and offline tests. The documentation site has its own `.github/docs/site` environment and lock (see "Preview this site locally" below). Do not run ad hoc package upgrades or regenerate `uv.lock` to bypass a failed sync.
 
 The repository uses the explicitly selected public Microsoft package-feed proxy for all uv installs. Network access to that index and its artifact endpoints is required; no credentials belong in the manifest or lockfile. See [registry and lockfile policy](../compatibility.md#registry-and-lockfile-policy).
 
@@ -99,13 +99,13 @@ First inspect the options without touching Azure:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\scripts\setup_foundry.py --help
+    uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python scripts/setup_foundry.py --help
+    uv run --locked python camps/camp-1/setup/setup_foundry.py --help
     ```
 
 Then start interactive setup:
@@ -113,13 +113,13 @@ Then start interactive setup:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\scripts\setup_foundry.py
+    uv run --locked python .\camps\camp-1\setup\setup_foundry.py
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python scripts/setup_foundry.py
+    uv run --locked python camps/camp-1/setup/setup_foundry.py
     ```
 
 At each menu choose an existing item or deliberately create a new one. **Creating resources can incur charges.**
@@ -129,13 +129,13 @@ To select an existing project explicitly:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\scripts\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    uv run --locked python .\camps\camp-1\setup\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python scripts/setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    uv run --locked python camps/camp-1/setup/setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
     ```
 
 Select the existing model deployment at the menu. `--model` names a model to deploy; `--deployment` names the deployment. Do not confuse the two.
@@ -226,13 +226,13 @@ In VS Code, use **Python: Select Interpreter** and choose the project environmen
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\setup_foundry.py --skip-install --subscription "<name-or-id>"
+        uv run --locked python .\camps\camp-1\setup\setup_foundry.py --skip-install --subscription "<name-or-id>"
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/setup_foundry.py --skip-install --subscription "<name-or-id>"
+        uv run --locked python camps/camp-1/setup/setup_foundry.py --skip-install --subscription "<name-or-id>"
         ```
 
     Add `--venv <path>` if you use a non-default environment. On the sign-in menu, choose "Continue as ..." to reuse your session.
@@ -264,7 +264,7 @@ uv pip check --python .\.venv-uv\Scripts\python.exe
 Expect Python `3.12.x`, `win-amd64`, passing offline tests, and `All installed packages are compatible`. Repeat both environment-variable settings in new terminals. Then resume:
 
 ```powershell
-uv run --locked python .\scripts\setup_foundry.py --venv .venv-uv --skip-install
+uv run --locked python .\camps\camp-1\setup\setup_foundry.py --venv .venv-uv --skip-install
 ```
 
 This continues into Azure sign-in/resource selection. The skip option checks the synchronized environment rather than silently accepting missing packages. Select `.venv-uv\Scripts\python.exe` in VS Code. No existing environment needs to be deleted.
@@ -278,23 +278,23 @@ lab environment override before syncing or running docs commands:
 
     ```powershell
     Remove-Item Env:UV_PROJECT_ENVIRONMENT -ErrorAction SilentlyContinue
-    uv sync --locked --project docs-site
+    uv sync --locked --project .github/docs/site
     if ($LASTEXITCODE -ne 0) { throw "Docs environment sync failed" }
-    uv run --locked --project docs-site mkdocs build --strict
+    uv run --locked --project .github/docs/site mkdocs build --strict
     if ($LASTEXITCODE -ne 0) { throw "Site build failed" }
-    uv run --locked --project docs-site python .\scripts\check_site.py
+    uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py
     if ($LASTEXITCODE -ne 0) { throw "Site checker failed" }
-    uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+    uv run --locked --project .github/docs/site mkdocs serve --dev-addr 127.0.0.1:8000
     ```
 
 === "macOS / Linux"
 
     ```bash
     unset UV_PROJECT_ENVIRONMENT
-    uv sync --locked --project docs-site &&
-    uv run --locked --project docs-site mkdocs build --strict &&
-    uv run --locked --project docs-site python scripts/check_site.py &&
-    uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+    uv sync --locked --project .github/docs/site &&
+    uv run --locked --project .github/docs/site mkdocs build --strict &&
+    uv run --locked --project .github/docs/site python .github/docs/scripts/check_site.py &&
+    uv run --locked --project .github/docs/site mkdocs serve --dev-addr 127.0.0.1:8000
     ```
 
 Use a Git clone (the theme reads history), then open [http://127.0.0.1:8000/Cotopaxi/](http://127.0.0.1:8000/Cotopaxi/). See [dependency maintenance](../compatibility.md#maintaining-dependencies) to add/update packages or reproduce CI.
