@@ -16,6 +16,13 @@ BANNER_PAGES = {
     "camps/camp-2/index.html": "expedition-page",
     "camps/camp-3/index.html": "expedition-page",
 }
+WAYPOINT_ANCHORS = [
+    "waypoint-1-set-up-tracing-of-the-agent",
+    "waypoint-2-view-telemetry-and-understand-traces",
+    "waypoint-3-understand-evaluations",
+    "waypoint-4-implement-the-fix-in-the-observability-process",
+    "waypoint-5-validate-the-fix",
+]
 
 
 @dataclass
@@ -43,10 +50,17 @@ class Page(HTMLParser):
         self.banner_depth = 0
         self.banner_text = None
         self.in_banner_heading = False
+        self.waypoint_navs = []
+        self.waypoint_nav = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = set(attrs.get("class", "").split())
+        if tag == "details" and "data-camp-waypoints" in attrs:
+            self.waypoint_nav = []
+            self.waypoint_navs.append(self.waypoint_nav)
+        if tag == "a" and self.waypoint_nav is not None and attrs.get("href"):
+            self.waypoint_nav.append(attrs["href"])
         if tag == "article":
             self.in_article = True
         if tag == "h1" and self.in_article:
@@ -89,6 +103,8 @@ class Page(HTMLParser):
             self.footer_text += data
 
     def handle_endtag(self, tag):
+        if tag == "details" and self.waypoint_nav is not None:
+            self.waypoint_nav = None
         if tag == "p":
             self.banner_text = None
         if tag == "h2":
@@ -182,6 +198,16 @@ def main():
     for path, page in pages.items():
         relative = path.relative_to(SITE.resolve()).as_posix()
         errors.extend(check_banners(relative, page))
+        nav_count = 2 if relative.startswith("camps/") else 1
+        if len(page.waypoint_navs) != nav_count:
+            errors.append(f"{relative}: expected {nav_count} Camp 1 waypoint menus")
+        for waypoint_nav in page.waypoint_navs:
+            expected = [BASE + "camps/camp-1/"] + [
+                BASE + "camps/camp-1/#" + anchor for anchor in WAYPOINT_ANCHORS
+            ]
+            actual = [urljoin(BASE + relative, href) for href in waypoint_nav]
+            if actual != expected:
+                errors.append(f"{relative}: incorrect Camp 1 waypoint links")
         if (
             "Questions or issues? Open an issue on GitHub."
             not in " ".join(page.footer_text.split())
