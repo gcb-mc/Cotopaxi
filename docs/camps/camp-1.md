@@ -7,7 +7,7 @@
 Learn what observability means for agents, see an invisible production failure, analyze it, and apply a fix to reach a governed, evaluated, observable agent. This is a beginner-friendly Microsoft workshop.
 </div>
 
-Camp 1 is the first stop. It introduces the loop you will use throughout the series:
+After [Base Camp](base-camp.md), Camp 1 develops the loop you will use throughout the series:
 
 **instrument → trace → diagnose → evaluate → govern**
 
@@ -72,7 +72,7 @@ This table is a quick comparison. Follow the linked steps for complete commands 
 
 ## Prerequisites
 
-Complete [Prerequisites](../prerequisites.md) first (run `camps/camp-1/setup/setup_foundry.py`, or ask your admin for a pre-provisioned project). You need:
+Complete [Prerequisites](../prerequisites.md) first (run `camps/base-camp/setup/setup_foundry.py`, or ask your admin for a pre-provisioned project). You need:
 
 - Python and the `uv` package installer
 - A terminal, or VS Code with GitHub Copilot
@@ -89,7 +89,7 @@ Complete [Prerequisites](../prerequisites.md) first (run `camps/camp-1/setup/set
     git clone https://github.com/gcb-mc/Cotopaxi.git
     cd Cotopaxi
     uv sync --locked
-    uv run --locked python .\camps\camp-1\setup\setup_foundry.py
+    uv run --locked python .\camps\base-camp\setup\setup_foundry.py
     ```
 
 === "macOS / Linux"
@@ -98,7 +98,7 @@ Complete [Prerequisites](../prerequisites.md) first (run `camps/camp-1/setup/set
     git clone https://github.com/gcb-mc/Cotopaxi.git
     cd Cotopaxi
     uv sync --locked
-    uv run --locked python camps/camp-1/setup/setup_foundry.py
+    uv run --locked python camps/base-camp/setup/setup_foundry.py
     ```
 
 **Setup script output after all 10 steps complete (Windows PowerShell):**

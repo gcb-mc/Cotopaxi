@@ -99,13 +99,13 @@ First inspect the options without touching Azure:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help
+    uv run --locked python .\camps\base-camp\setup\setup_foundry.py --help
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python camps/camp-1/setup/setup_foundry.py --help
+    uv run --locked python camps/base-camp/setup/setup_foundry.py --help
     ```
 
 Then start interactive setup:
@@ -113,13 +113,13 @@ Then start interactive setup:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\camps\camp-1\setup\setup_foundry.py
+    uv run --locked python .\camps\base-camp\setup\setup_foundry.py
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python camps/camp-1/setup/setup_foundry.py
+    uv run --locked python camps/base-camp/setup/setup_foundry.py
     ```
 
 At each menu choose an existing item or deliberately create a new one. **Creating resources can incur charges.**
@@ -129,13 +129,13 @@ To select an existing project explicitly:
 === "Windows (PowerShell)"
 
     ```powershell
-    uv run --locked python .\camps\camp-1\setup\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    uv run --locked python .\camps\base-camp\setup\setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
     ```
 
 === "macOS / Linux"
 
     ```bash
-    uv run --locked python camps/camp-1/setup/setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
+    uv run --locked python camps/base-camp/setup/setup_foundry.py --existing --project-endpoint "https://<account>.services.ai.azure.com/api/projects/<project>"
     ```
 
 Select the existing model deployment at the menu. `--model` names a model to deploy; `--deployment` names the deployment. Do not confuse the two.
@@ -226,13 +226,13 @@ In VS Code, use **Python: Select Interpreter** and choose the project environmen
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\camps\camp-1\setup\setup_foundry.py --skip-install --subscription "<name-or-id>"
+        uv run --locked python .\camps\base-camp\setup\setup_foundry.py --skip-install --subscription "<name-or-id>"
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python camps/camp-1/setup/setup_foundry.py --skip-install --subscription "<name-or-id>"
+        uv run --locked python camps/base-camp/setup/setup_foundry.py --skip-install --subscription "<name-or-id>"
         ```
 
     Add `--venv <path>` if you use a non-default environment. On the sign-in menu, choose "Continue as ..." to reuse your session.
@@ -264,7 +264,7 @@ uv pip check --python .\.venv-uv\Scripts\python.exe
 Expect Python `3.12.x`, `win-amd64`, passing offline tests, and `All installed packages are compatible`. Repeat both environment-variable settings in new terminals. Then resume:
 
 ```powershell
-uv run --locked python .\camps\camp-1\setup\setup_foundry.py --venv .venv-uv --skip-install
+uv run --locked python .\camps\base-camp\setup\setup_foundry.py --venv .venv-uv --skip-install
 ```
 
 This continues into Azure sign-in/resource selection. The skip option checks the synchronized environment rather than silently accepting missing packages. Select `.venv-uv\Scripts\python.exe` in VS Code. No existing environment needs to be deleted.

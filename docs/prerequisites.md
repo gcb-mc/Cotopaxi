@@ -27,7 +27,7 @@ Use synthetic data only. Never use real customer data.
 | Git | Clone the workshop repo | [Download](https://git-scm.com/downloads) |
 | uv, version **0.11.19** | Installs and manages **Python 3.12**, so no separate Python is needed | [Installation](https://docs.astral.sh/uv/getting-started/installation/) |
 | Azure CLI | Sign in and run setup | [Install guide](https://learn.microsoft.com/cli/azure/install-azure-cli) |
-| Azure Developer CLI (azd), 1.37.0 or later | Deploy the hosted agent with Path B below | [Install guide](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) |
+| Azure Developer CLI (azd), 1.37.0 or later | Optional for Base Camp; deploy the Camp 1 hosted agent with Path B below | [Install guide](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) |
 | VS Code (recommended) | Editor and Copilot | [Download](https://code.visualstudio.com/) |
 
 === "Windows (PowerShell)"
@@ -60,11 +60,11 @@ az version
 azd version
 ```
 
-Expect your subscription from `az account show` and a version from each tool. `uv --version` should report 0.11.19 and `azd version` 1.37.0 or later.
+Expect your subscription from `az account show` and a version from each installed tool. `uv --version` should report 0.11.19; if using Camp 1 Path B, `azd version` should report 1.37.0 or later.
 
 ## Choose how to deploy the hosted agent
 
-Camp 1 creates a hosted agent in the Foundry project from setup. Pick **one** way to deploy it now, and do only that path's extra setup below. Camp 1 shows the commands for both.
+Base Camp runs locally and does not need a registry or `azd`. For Camp 1, pick **one** way to deploy its hosted agent and do only that path's extra setup below. Camp 1 shows the commands for both.
 
 | | Path A: workshop script | Path B: `azd up` |
 |---|---|---|
@@ -133,24 +133,24 @@ Both use the Foundry project from setup. Details: [Deploy a hosted agent](https:
 
 ## What each camp needs
 
-| Requirement | Camp 1 | Camp 2 | Camp 3 | Camp 4 |
-|---|:---:|:---:|:---:|:---:|
-| Azure subscription | ✓ | | | |
-| Git | ✓ | | | |
-| uv (manages Python 3.12) | ✓ | | | |
-| Azure CLI, signed in | ✓ | | | |
-| Foundry project with a deployed model | ✓ | | | |
-| Application Insights connected to the project | ✓ | | | |
-| Azure Container Registry you can push to, and its name | Path A only | | | |
-| Azure Developer CLI 1.37.0 or later | ✓ | | | |
-| `microsoft.foundry` azd extension | Path B only | | | |
-| Hosted-agent roles | ✓ | | | |
+| Requirement | Base Camp | Camp 1 | Camp 2 | Camp 3 | Camp 4 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Azure subscription | ✓ | ✓ | | | |
+| Git | ✓ | ✓ | | | |
+| uv (manages Python 3.12) | ✓ | ✓ | | | |
+| Azure CLI, signed in | ✓ | ✓ | | | |
+| Foundry project with a deployed model | ✓ | ✓ | | | |
+| Application Insights | Waypoint 3 | ✓ | | | |
+| Azure Container Registry you can push to, and its name | | Path A only | | | |
+| Azure Developer CLI 1.37.0 or later | | Path B only | | | |
+| `microsoft.foundry` azd extension | | Path B only | | | |
+| Hosted-agent roles | | ✓ | | | |
 
 Columns for later camps stay empty until those camps are written.
 
 ## Next step
 
-Continue with [Camp 1](camps/camp-1.md). Its setup runs `camps/camp-1/setup/setup_foundry.py`, which creates or validates the Foundry project, model and Application Insights. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
+Continue with [Base Camp](camps/base-camp.md). Its `camps/base-camp/setup/setup_foundry.py` creates or validates the Foundry project, model and Application Insights for both camps. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
 
 ## Troubleshooting
 

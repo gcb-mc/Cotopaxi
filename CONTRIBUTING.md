@@ -24,7 +24,7 @@ see the path-choices skill for standalone and nested examples.
 
 Windows validation is local; the current workflow runs on Linux. From the
 repository root in PowerShell, run `uv run --locked pytest` in the selected lab
-environment and the safe `uv run --locked python .\camps\camp-1\setup\setup_foundry.py --help`
+environment and the safe `uv run --locked python .\camps\base-camp\setup\setup_foundry.py --help`
 check. Before docs commands, clear a lab environment override:
 
 ```powershell

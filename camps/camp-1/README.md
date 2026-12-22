@@ -11,7 +11,9 @@ assistant. Its published, step-by-step lesson is in the
   prompt variants, and container definition.
 - `scripts/`: deployment, invocation, tracing, dashboard, and regression
   utilities.
-- `setup/`: Foundry project and local environment setup.
+
+The shared [Base Camp setup](../base-camp/setup/setup_foundry.py) prepares the
+Foundry project and local environment for this camp.
 
 Run commands from the repository root so the shared `uv.lock` and `.env` are
 used. Start with [Prerequisites](../../docs/prerequisites.md).

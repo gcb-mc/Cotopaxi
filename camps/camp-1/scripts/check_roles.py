@@ -4,7 +4,7 @@
     uv run --locked python camps/camp-1/scripts/check_roles.py --path a --registry <acr-name>
     uv run --locked python camps/camp-1/scripts/check_roles.py --path b
 
-Reads .env (written by camps/camp-1/setup/setup_foundry.py) and lists role assignments with Azure CLI.
+Reads .env (written by camps/base-camp/setup/setup_foundry.py) and lists role assignments with Azure CLI.
 It never creates or changes anything. Role changes can take a few minutes to appear.
 """
 

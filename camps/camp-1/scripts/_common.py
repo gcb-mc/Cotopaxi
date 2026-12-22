@@ -20,7 +20,7 @@ def load_env() -> None:
 def need(name: str) -> str:
     value = os.environ.get(name)
     if not value:
-        sys.exit(f"Missing {name}. Run camps/camp-1/setup/setup_foundry.py first (it writes .env).")
+        sys.exit(f"Missing {name}. Run camps/base-camp/setup/setup_foundry.py first (it writes .env).")
     return value
 
 

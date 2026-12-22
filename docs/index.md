@@ -9,7 +9,7 @@ title: Cotopaxi
 
 Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Govern what ships.
 
-[Begin the journey](camps/camp-1.md){ .home-cta }
+[Begin the journey](camps/base-camp.md){ .home-cta }
 </div>
 
 !!! note "Recommended background"
@@ -22,7 +22,7 @@ Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Gove
 
 ## The route ahead
 
-The workshop content is being rewritten. In the meantime, start with the [guide to setting up tracing for a Foundry prompt agent](guides/foundry-agent-tracing.md).
+Start with [Base Camp](camps/base-camp.md), then continue to the hosted-agent exercise in [Camp 1](camps/camp-1.md).
 
 This independent community workshop is not an official Microsoft offering.
 
@@ -51,13 +51,13 @@ uv --version   # 0.11.19
 az login
 ```
 
-### 3. Run setup, then start at Camp 1
+### 3. Run setup, then start at Base Camp
 
 ```
-uv run --locked python camps/camp-1/setup/setup_foundry.py
+uv run --locked python camps/base-camp/setup/setup_foundry.py
 ```
 
-Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Camp 1 guide](camps/camp-1.md) and follow along.
+Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Base Camp guide](camps/base-camp.md) and follow along. Setup may create resources, grant roles, and incur Azure charges.
 
 !!! note "First time?"
     Check the [Prerequisites](prerequisites.md) for installing Git, uv and Azure CLI, full setup options, and Azure permissions.
