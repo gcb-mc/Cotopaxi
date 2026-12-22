@@ -343,6 +343,17 @@ Inspect the server-side trace in Foundry, or the saved invocation response in th
 !!! note
     Traces take a few minutes to appear after a conversation ends, in the portal or from code.
 
+??? info "Compare Base Camp and Camp 1 agents"
+
+    Both are Python agents that call a Foundry model; neither runs the model locally.
+
+    | | Base Camp | Camp 1 |
+    |---|---|---|
+    | **Runtime** | Runs on your computer | Runs as a hosted agent in Foundry |
+    | **Tool** | Returns synthetic weather | Looks up synthetic bank accounts |
+    | **Tracing** | Saves local spans; optionally exports to Application Insights | Uses hosted-agent tracing plus a custom account-tool span |
+    | **Evaluation** | Checks the weather response and calculates an F1 score | Detects a missing inactive-account notice, then checks the fix |
+
 ---
 
 ## Waypoint 2: View telemetry and understand traces
