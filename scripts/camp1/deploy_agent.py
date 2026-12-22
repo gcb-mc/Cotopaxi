@@ -1,11 +1,11 @@
 """Build the hosted agent image in ACR and register a new agent version (Waypoints 1 and 4).
 
-    uv run --locked python scripts/basecamp/deploy_agent.py --registry <acr-name>
-    uv run --locked python scripts/basecamp/deploy_agent.py --registry <acr-name> --variant fixed
+    uv run --locked python scripts/camp1/deploy_agent.py --registry <acr-name>
+    uv run --locked python scripts/camp1/deploy_agent.py --registry <acr-name> --variant fixed
 
 Needs: Azure CLI login, an Azure Container Registry you can push to, and the
 Foundry Project Manager role on the project. The project's managed identity also needs
-AcrPull on the registry (see the Base Camp page).
+AcrPull on the registry (see the Camp 1 page).
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def check_agent_name(project) -> None:
         return
     sys.exit(
         f"The name '{AGENT_NAME}' is already used by a {kind or 'non-hosted'} agent in this project.\n"
-        "A hosted agent needs its own name. Change AGENT_NAME in scripts/basecamp/_common.py "
+        "A hosted agent needs its own name. Change AGENT_NAME in scripts/camp1/_common.py "
         "(letters, digits and hyphens only), or delete the other agent in the Foundry portal."
     )
 

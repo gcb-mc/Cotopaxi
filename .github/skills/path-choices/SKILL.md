@@ -41,13 +41,13 @@ throughout the repository's workshop pages and camps. Read the affected page,
         === "Windows (PowerShell)"
 
             ```powershell
-            uv run --locked python .\scripts\basecamp\deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python .\scripts\camp1\deploy_agent.py --registry "<your-acr-name>"
             ```
 
         === "macOS / Linux"
 
             ```bash
-            uv run --locked python scripts/basecamp/deploy_agent.py --registry "<your-acr-name>"
+            uv run --locked python scripts/camp1/deploy_agent.py --registry "<your-acr-name>"
             ```
 
     ??? path-b "Path B: azd up"
@@ -56,7 +56,7 @@ throughout the repository's workshop pages and camps. Read the affected page,
 ````
 
 For standalone choices, remove the outer terminal tab and four leading
-spaces from both details blocks. Base Camp Waypoint 2 demonstrates this.
+spaces from both details blocks. Camp 1 Waypoint 2 demonstrates this.
 Load `.github/skills/windows-docs/SKILL.md` when shell examples are involved.
 
 ## Verification

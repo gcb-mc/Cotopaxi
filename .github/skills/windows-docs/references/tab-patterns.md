@@ -33,13 +33,13 @@ commands; they do not require new scripts or extensions.
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario balance
+        uv run --locked python .\scripts\camp1\invoke_agent.py --scenario balance
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/basecamp/invoke_agent.py --scenario balance
+        uv run --locked python scripts/camp1/invoke_agent.py --scenario balance
         ```
 ````
 

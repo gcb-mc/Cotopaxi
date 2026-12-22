@@ -1,4 +1,4 @@
-"""Shared helpers for the Base Camp scripts: load .env, build credential and project client."""
+"""Shared helpers for the Camp 1 scripts: load .env, build credential and project client."""
 
 from __future__ import annotations
 

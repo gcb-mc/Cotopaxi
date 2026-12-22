@@ -9,7 +9,7 @@ title: Cotopaxi
 
 Instrument an agent. Trace a request. Diagnose a failure. Evaluate quality. Govern what ships.
 
-[Begin the journey](camps/base-camp.md){ .home-cta }
+[Begin the journey](camps/camp-1.md){ .home-cta }
 </div>
 
 !!! note "Recommended background"
@@ -51,13 +51,13 @@ uv --version   # 0.11.19
 az login
 ```
 
-### 3. Run setup, then start at Base Camp
+### 3. Run setup, then start at Camp 1
 
 ```
 uv run --locked python scripts/setup_foundry.py
 ```
 
-Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Base Camp guide](camps/base-camp.md) and follow along.
+Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Camp 1 guide](camps/camp-1.md) and follow along.
 
 !!! note "First time?"
     Check the [Prerequisites](prerequisites.md) for installing Git, uv and Azure CLI, full setup options, and Azure permissions.

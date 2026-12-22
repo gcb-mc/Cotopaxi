@@ -11,7 +11,7 @@ and `scripts/check_site.py` before changing markup.
 
 ## Scope and structure
 
-Home, Prerequisites, and Base Camp are the initial banner pages. Do not roll
+Home, Prerequisites, and Camp 1 are the initial banner pages. Do not roll
 out banners to other pages unless requested. Keep their subject matter and
 titles; the workshop remains instrument -> trace -> diagnose -> evaluate ->
 govern.
@@ -50,7 +50,7 @@ content wrappers with the Prerequisites / Camps / Guides / Resources topbar.
   wrapping rather than hiding or truncating content.
 - Use Markdown-relative documentation links compatible with `/Cotopaxi/`.
   Raw HTML asset URLs resolve from the served page URL, not the Markdown file:
-  a future local image on `/Cotopaxi/camps/base-camp/` would need a URL relative
+  a future local image on `/Cotopaxi/camps/camp-1/` would need a URL relative
   to that location. Confirm its generated target with the site checker.
 - Do not add images, remote fonts, icon services, analytics, dependencies, or
   copied brand assets to make a text banner work.

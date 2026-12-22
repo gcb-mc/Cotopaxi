@@ -1,4 +1,4 @@
-"""Print server-side telemetry for a recent Base Camp operation as JSON."""
+"""Print server-side telemetry for a recent Camp 1 operation as JSON."""
 
 from __future__ import annotations
 

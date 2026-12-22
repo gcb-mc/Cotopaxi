@@ -12,7 +12,7 @@ Start with [Prerequisites](../prerequisites.md) to install and verify the tools.
 - Synthetic data only. Never use real customer data.
 
 !!! tip "Ask your admin"
-    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, deployed chat model, connected Application Insights, and the required project/telemetry roles. Hosted-agent deployment also needs registry access (Path A) or the Azure Developer CLI (Path B), and additional roles described in [Base Camp](../camps/base-camp.md#prerequisites). Reusing resources does not make the setup script read-only: it can register providers and attempt role assignments.
+    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, deployed chat model, connected Application Insights, and the required project/telemetry roles. Hosted-agent deployment also needs registry access (Path A) or the Azure Developer CLI (Path B), and additional roles described in [Camp 1](../camps/camp-1.md#prerequisites). Reusing resources does not make the setup script read-only: it can register providers and attempt role assignments.
 
 ## Set up with the script
 
@@ -195,7 +195,7 @@ To inspect dependency compatibility directly, target the selected interpreter ex
     uv pip check --python .venv-uv/bin/python
     ```
 
-In VS Code, use **Python: Select Interpreter** and choose the project environment (`.venv` or your custom path). Activation is optional. Continue with [Base Camp](../camps/base-camp.md) or the separate [prompt-agent tracing guide](foundry-agent-tracing.md).
+In VS Code, use **Python: Select Interpreter** and choose the project environment (`.venv` or your custom path). Activation is optional. Continue with [Camp 1](../camps/camp-1.md) or the separate [prompt-agent tracing guide](foundry-agent-tracing.md).
 
 ### Troubleshooting
 

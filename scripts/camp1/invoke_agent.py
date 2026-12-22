@@ -1,7 +1,7 @@
 """Send a scenario to the deployed hosted agent and print the reply (Waypoints 1, 3 and 5).
 
-    uv run --locked python scripts/basecamp/invoke_agent.py "User: Michelle C. What is my current balance?"
-    uv run --locked python scripts/basecamp/invoke_agent.py --scenario inactive
+    uv run --locked python scripts/camp1/invoke_agent.py "User: Michelle C. What is my current balance?"
+    uv run --locked python scripts/camp1/invoke_agent.py --scenario inactive
 
 Prints the reply and saves it to outputs/last_reply.json, plus the full response
 to outputs/last_response.json.
