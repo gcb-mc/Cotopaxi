@@ -13,7 +13,7 @@ their privacy checks, dependency policy, and publication approvals still apply.
 
 1. Establish the requested scope and inspect the affected documentation,
    entry points, tests, and current platform handling before editing.
-2. Use `scripts/setup_foundry.py`, `scripts/basecamp/`, and
+2. Use `scripts/setup_foundry.py`, `scripts/camp1/`, and
    `docs/prerequisites.md` as local references. Commands run from the repository
    root. The lab environment and `docs-site` environment are separate.
 3. Identify whether the problem is documentation syntax, shared Python behavior,

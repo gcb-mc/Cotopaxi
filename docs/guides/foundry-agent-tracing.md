@@ -85,7 +85,7 @@ Robert H., Checking, 09527138, 2765, active
 
 === "Terminal (CLI)"
 
-    Create `scripts/prompt_agent.py`. This is a separate prompt-agent example: do **not** replace the hosted `agent-definition/src/server.py` used by Base Camp.
+    Create `scripts/prompt_agent.py`. This is a separate prompt-agent example: do **not** replace the hosted `agent-definition/src/server.py` used by Camp 1.
 
     ```python
     """Create (or version) the bank-assistant agent in a Foundry project."""

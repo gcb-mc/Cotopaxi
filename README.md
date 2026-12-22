@@ -6,18 +6,18 @@ An independent, hands-on AI agent observability and evaluation workshop for deve
 
 A successful request is not always a correct answer. Use synthetic banking scenarios to trace what an agent did, diagnose failures that do not raise exceptions, and validate a fix before it ships.
 
-[Workshop site](https://gcb-mc.github.io/Cotopaxi/) · [Prerequisites](docs/prerequisites.md) · [Base Camp](docs/camps/base-camp.md) · [Contributing](CONTRIBUTING.md)
+[Workshop site](https://gcb-mc.github.io/Cotopaxi/) · [Prerequisites](docs/prerequisites.md) · [Camp 1](docs/camps/camp-1.md) · [Contributing](CONTRIBUTING.md)
 
 ## What you can do
 
 | Experience | What you will work through | Azure required? |
 |---|---|---|
-| [Base Camp](docs/camps/base-camp.md) | Deploy a container-based banking assistant, inspect model and tool traces, reproduce a missing inactive-account notice, update the instructions, and run regression checks | Yes |
-| [Invisible-failure bonus lab](docs/camps/base-camp.md#bonus-lab-the-invisible-failure-30-minutes) | Compare a healthy lookup, a wrong-account response, and a guarded response using deterministic local traces | No, unless exporting telemetry |
+| [Camp 1](docs/camps/camp-1.md) | Deploy a container-based banking assistant, inspect model and tool traces, reproduce a missing inactive-account notice, update the instructions, and run regression checks | Yes |
+| [Invisible-failure bonus lab](docs/camps/camp-1.md#bonus-lab-the-invisible-failure-30-minutes) | Compare a healthy lookup, a wrong-account response, and a guarded response using deterministic local traces | No, unless exporting telemetry |
 | [Foundry prompt-agent tracing guide](docs/guides/foundry-agent-tracing.md) | Set up tracing for a prompt agent as a separate, simpler starting point | Yes |
 | [Server-side vs client-side tracing](docs/guides/server-vs-client-tracing.md) | Understand where instrumentation runs and which signals each approach captures | Reading only |
 
-**Workshop status:** Base Camp, its runnable examples, and the tracing guides are available. Camps 1-3 are templates, not completed labs.
+**Workshop status:** Camp 1, its runnable examples, and the tracing guides are available. Camps 2-3 are templates, not completed labs.
 
 ## Get started
 
@@ -36,12 +36,12 @@ No Azure subscription, model deployment, or sign-in is needed. The lab uses synt
 
 ```powershell
 uv sync --locked
-uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode healthy
-uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode wrong_account
-uv run --locked python .\scripts\basecamp\run_failure_lab.py --mode guarded
+uv run --locked python .\scripts\camp1\run_failure_lab.py --mode healthy
+uv run --locked python .\scripts\camp1\run_failure_lab.py --mode wrong_account
+uv run --locked python .\scripts\camp1\run_failure_lab.py --mode guarded
 ```
 
-Compare transport success, tool success, account matching, and the business outcome. Each run prints a trace ID and local spans. Export to Application Insights is optional and enabled only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. See the [bonus lab walkthrough](docs/camps/base-camp.md#bonus-lab-the-invisible-failure-30-minutes) for the exercise and troubleshooting.
+Compare transport success, tool success, account matching, and the business outcome. Each run prints a trace ID and local spans. Export to Application Insights is optional and enabled only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. See the [bonus lab walkthrough](docs/camps/camp-1.md#bonus-lab-the-invisible-failure-30-minutes) for the exercise and troubleshooting.
 
 ### Run the hosted-agent workshop
 
@@ -56,14 +56,14 @@ Setup installs or validates the locked lab environment, guides resource and mode
 
 **Azure costs:** Setup and deployment can create resources, grant roles, and incur charges. Review the selected subscription and resources before proceeding.
 
-Continue with [Base Camp](docs/camps/base-camp.md). Choose one deployment path:
+Continue with [Camp 1](docs/camps/camp-1.md). Choose one deployment path:
 
 | Path | How it works |
 |---|---|
 | A: workshop script | Build remotely in Azure Container Registry and register a hosted agent version with `deploy_agent.py`; no local Docker is needed |
 | B: Azure Developer CLI | Use the `microsoft.foundry` extension and the guide's `azd` workflow to build and deploy the same agent |
 
-Base Camp uses a **hosted agent**, not a portal-only prompt agent. Setup, deployment, and instruction changes require a terminal; the Foundry portal supports testing, tracing, and evaluation.
+Camp 1 uses a **hosted agent**, not a portal-only prompt agent. Setup, deployment, and instruction changes require a terminal; the Foundry portal supports testing, tracing, and evaluation.
 
 The exercise follows a baseline-to-fixed loop: invoke synthetic account scenarios, inspect model and `tool.lookup_account` spans, catch the missing inactive-account notice, redeploy fixed instructions, and rerun reply assertions. A local HTML dashboard combines Log Analytics telemetry with saved regression results to show request flow, latency, available token counts, and pass/fail evidence. The assertions are a starting quality gate, not a comprehensive safety evaluation.
 
@@ -73,7 +73,7 @@ The exercise follows a baseline-to-fixed loop: invoke synthetic account scenario
 |---|---|
 | [`agent-definition/`](agent-definition/) | Packaged Python hosted agent, Responses-protocol server, account tool, synthetic fixtures, prompt variants, and Dockerfile |
 | [`scripts/setup_foundry.py`](scripts/setup_foundry.py) | Interactive workshop environment and Azure setup |
-| [`scripts/basecamp/`](scripts/basecamp/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
+| [`scripts/camp1/`](scripts/camp1/) | Role checks, deployment, invocation, regression checks, dashboard generation, and the offline failure lab |
 | [`tests/`](tests/) | Offline tests for the agent, lab, setup, dashboard, SDK contracts, site checker, and lock privacy |
 | [`docs/`](docs/) | Workshop pages, tracing guides, setup reference, and resources |
 | [`docs-site/`](docs-site/) | Independently locked MkDocs build environment |

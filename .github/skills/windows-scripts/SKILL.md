@@ -7,7 +7,7 @@ description: Fix Windows compatibility in Cotopaxi shared Python entry points or
 
 Keep one Python implementation wherever possible. Read repository instructions,
 the affected entry point, its shared helpers, and tests before editing.
-`scripts/setup_foundry.py` and `scripts/basecamp/` are the actual local tools;
+`scripts/setup_foundry.py` and `scripts/camp1/` are the actual local tools;
 this repository does not require Bash/PowerShell pairs or azd lifecycle hooks.
 
 ## Diagnose and implement
@@ -17,7 +17,7 @@ this repository does not require Bash/PowerShell pairs or azd lifecycle hooks.
    service failures. Do not use a live Azure call as a diagnostic shortcut.
 2. Prefer `pathlib.Path`, explicit repository-root resolution, argument lists
    for subprocesses, and executable discovery through `shutil.which`.
-   Preserve the root working directory needed by basecamp sibling imports.
+   Preserve the root working directory needed by camp1 sibling imports.
 3. Extend the existing shared code rather than adding `.ps1` wrappers around
    Python. Preserve flags, outputs, error behavior, `.env` loading, and
    guest-tenant-aware `AzureCliCredential`.

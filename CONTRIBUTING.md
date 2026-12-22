@@ -14,7 +14,7 @@ multi-file Windows maintenance. The repository skills cover
 [Windows scripting](.github/skills/windows-scripts/SKILL.md).
 Keep the shared Python implementation; do not generate shell wrappers.
 
-The initial banner pages are Home, Prerequisites, and Base Camp. Preserve the
+The initial banner pages are Home, Prerequisites, and Camp 1. Preserve the
 Home hero, page titles, heading anchors, top navigation, and footer. Use OS
 tabs only for differing syntax and keep existing Foundry portal / Terminal
 choices intact.

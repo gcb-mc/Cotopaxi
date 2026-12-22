@@ -41,8 +41,7 @@ nav:
   - Prerequisites:
       - Workshop prerequisites: prerequisites.md
   - Camps:
-      - Base Camp: camps/base-camp.md
-      - Camp 1 (template): camps/camp-1.md
+      - Camp 1: camps/camp-1.md
       - Camp 2 (template): camps/camp-2.md
       - Camp 3 (template): camps/camp-3.md
   - Guides:

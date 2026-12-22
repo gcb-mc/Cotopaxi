@@ -18,7 +18,7 @@ You need an Azure subscription where you can create resources, or an existing Fo
 Use synthetic data only. Never use real customer data.
 
 !!! tip "Ask your admin"
-    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, a deployed chat model, connected Application Insights, and the project and telemetry roles listed in [Base Camp](camps/base-camp.md#prerequisites).
+    If your tenant restricts resource creation, ask for a pre-provisioned Foundry project, a deployed chat model, connected Application Insights, and the project and telemetry roles listed in [Camp 1](camps/camp-1.md#prerequisites).
 
 ## Install & verify
 
@@ -64,7 +64,7 @@ Expect your subscription from `az account show` and a version from each tool. `u
 
 ## Choose how to deploy the hosted agent
 
-Base Camp creates a hosted agent in the Foundry project from setup. Pick **one** way to deploy it now, and do only that path's extra setup below. Base Camp shows the commands for both.
+Camp 1 creates a hosted agent in the Foundry project from setup. Pick **one** way to deploy it now, and do only that path's extra setup below. Camp 1 shows the commands for both.
 
 | | Path A: workshop script | Path B: `azd up` |
 |---|---|---|
@@ -99,7 +99,7 @@ Both use the Foundry project from setup. Details: [Deploy a hosted agent](https:
 
         See [Quickstart: Create a registry in the Azure portal](https://learn.microsoft.com/azure/container-registry/container-registry-get-started-portal).
 
-    Write the name down. Base Camp uses it in place of `<your-acr-name>`.
+    Write the name down. Camp 1 uses it in place of `<your-acr-name>`.
 
     **Check how the registry authorizes roles, then grant yourself the push role.** Owner alone can't push images. The role depends on the registry's permissions mode, and the mode can differ between registries (and can be changed), so check it:
 
@@ -120,7 +120,7 @@ Both use the Foundry project from setup. Details: [Deploy a hosted agent](https:
 
     You can also add it in the portal under the registry's **Access control (IAM)** > **Add role assignment**. It can take a few minutes to apply; run `az login` again afterwards.
 
-    The project's managed identity also needs the **AcrPull** role on this registry (same **Access control (IAM)** page). If the registry is in a different subscription from your Foundry project, run `az account set --subscription "<registry-subscription>"` before deploying. [Base Camp](camps/base-camp.md#prerequisites) details all roles required beyond the ones listed on this page.
+    The project's managed identity also needs the **AcrPull** role on this registry (same **Access control (IAM)** page). If the registry is in a different subscription from your Foundry project, run `az account set --subscription "<registry-subscription>"` before deploying. [Camp 1](camps/camp-1.md#prerequisites) details all roles required beyond the ones listed on this page.
 
 ??? path-b "Path B: add the Foundry extension"
 
@@ -133,31 +133,31 @@ Both use the Foundry project from setup. Details: [Deploy a hosted agent](https:
 
 ## What each camp needs
 
-| Requirement | Base Camp | Camp 1 | Camp 2 | Camp 3 | Camp 4 |
-|---|:---:|:---:|:---:|:---:|:---:|
-| Azure subscription | ✓ | | | | |
-| Git | ✓ | | | | |
-| uv (manages Python 3.12) | ✓ | | | | |
-| Azure CLI, signed in | ✓ | | | | |
-| Foundry project with a deployed model | ✓ | | | | |
-| Application Insights connected to the project | ✓ | | | | |
-| Azure Container Registry you can push to, and its name | Path A only | | | | |
-| Azure Developer CLI 1.37.0 or later | ✓ | | | | |
-| `microsoft.foundry` azd extension | Path B only | | | | |
-| Hosted-agent roles | ✓ | | | | |
+| Requirement | Camp 1 | Camp 2 | Camp 3 | Camp 4 |
+|---|:---:|:---:|:---:|:---:|
+| Azure subscription | ✓ | | | |
+| Git | ✓ | | | |
+| uv (manages Python 3.12) | ✓ | | | |
+| Azure CLI, signed in | ✓ | | | |
+| Foundry project with a deployed model | ✓ | | | |
+| Application Insights connected to the project | ✓ | | | |
+| Azure Container Registry you can push to, and its name | Path A only | | | |
+| Azure Developer CLI 1.37.0 or later | ✓ | | | |
+| `microsoft.foundry` azd extension | Path B only | | | |
+| Hosted-agent roles | ✓ | | | |
 
 Columns for later camps stay empty until those camps are written.
 
 ## Next step
 
-Continue with [Base Camp](camps/base-camp.md). Its setup runs `scripts/setup_foundry.py`, which creates or validates the Foundry project, model and Application Insights. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
+Continue with [Camp 1](camps/camp-1.md). Its setup runs `scripts/setup_foundry.py`, which creates or validates the Foundry project, model and Application Insights. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
 
 ## Troubleshooting
 
 | Symptom | What to check |
 |---|---|
 | `uv` or `az` not found | Reopen the terminal after installing |
-| `azd ai agent init` fails (Path B) | Run `azd version` to confirm 1.37.0 or later, then reinstall the extension with `azd ext install microsoft.foundry`. Base Camp runs this command in step 1.1 |
+| `azd ai agent init` fails (Path B) | Run `azd version` to confirm 1.37.0 or later, then reinstall the extension with `azd ext install microsoft.foundry`. Camp 1 runs this command in step 1.1 |
 | uv version differs from 0.11.19 | Install the pinned version above; CI and Docker use it |
 | Tenant mismatch or `401` | Sign in to the resource tenant with `az login --tenant <tenant-id>` |
 | Wrong subscription selected | Run `az account set --subscription "<name-or-id>"`, then `az account show`. If a script still uses an old value, check for a stale `AZURE_SUBSCRIPTION_ID` in your shell (`Get-ChildItem Env:AZURE_*`) and remove it with `Remove-Item Env:AZURE_SUBSCRIPTION_ID` |

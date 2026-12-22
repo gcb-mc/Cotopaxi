@@ -4,7 +4,7 @@ Compatibility checked **2026-12-15**. The repository uses a uv workspace with on
 
 ## Repository inventory
 
-The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, separate Foundry/docs requirements files, a separately packaged Python agent, a pip-based `agent-definition/Dockerfile`, an ACR build in `scripts/basecamp/deploy_agent.py`, and one GitHub Actions documentation workflow. No devcontainer, `azure.yaml`, Bicep/Terraform deployment, or existing lint/type-check/test configuration was present. Provisioning remains in the existing Azure CLI setup script; this migration does not introduce another deployment framework. Base Camp's optional Path B has readers generate their own local `azure.yaml` with `azd ai agent init`; none is committed.
+The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, separate Foundry/docs requirements files, a separately packaged Python agent, a pip-based `agent-definition/Dockerfile`, an ACR build in `scripts/camp1/deploy_agent.py`, and one GitHub Actions documentation workflow. No devcontainer, `azure.yaml`, Bicep/Terraform deployment, or existing lint/type-check/test configuration was present. Provisioning remains in the existing Azure CLI setup script; this migration does not introduce another deployment framework. Camp 1's optional Path B has readers generate their own local `azure.yaml` with `azd ai agent init`; none is committed.
 
 ## Selected versions and rationale
 
@@ -42,7 +42,7 @@ The previous unbounded requirements files have been removed rather than maintain
 
 A stable SDK can contain preview APIs. The lock also includes upstream-required beta telemetry dependencies, including the Azure Monitor exporter, Azure Core OpenTelemetry tracing, OpenTelemetry instrumentation/semantic conventions, and GenAI instrumentation utilities. They are retained because the selected stable telemetry/runtime packages require them, not because a global prerelease upgrade was enabled. Review changes to these packages and their service behavior explicitly. There is no blanket `--pre` installation in setup or deployment.
 
-The two Base Camp string assertions are still live regression checks, not replacements for Foundry evaluators. Prompt-agent examples remain a separate guide; they must not overwrite the hosted server.
+The two Camp 1 string assertions are still live regression checks, not replacements for Foundry evaluators. Prompt-agent examples remain a separate guide; they must not overwrite the hosted server.
 
 ## Registry and lockfile policy
 
@@ -110,7 +110,7 @@ The root `.dockerignore` is an allowlist: only workspace manifests/lock/Python p
 ## Validation and remaining limits
 
 - Locked sync and **25 offline tests passed** on Python 3.12.13 x64: SDK/plugin imports, mocked project/model and agent-endpoint Responses requests, hosted definition serialization, explicit preview scope, real tool dispatch/loop bound, setup sync failures, subscription confirmation, Application Insights discovery without the CLI extension, Foundry User role handling, ACR command construction and lock URL safety. The agent-only, non-editable dependency subset also passed imports separately from the full development environment. A Linux amd64 dependency-resolution dry run passed; that is not Linux runtime execution.
-- Azure integration is **not** part of pytest or PR checks. After explicit authorization, use the Base Camp deploy/invoke/regression commands with synthetic data and a non-production project. They can incur charges.
+- Azure integration is **not** part of pytest or PR checks. After explicit authorization, use the Camp 1 deploy/invoke/regression commands with synthetic data and a non-production project. They can incur charges.
 - **GitHub-hosted CI passed** on the pull request that introduced this layout (PR #9): `uv lock --check`, locked sync, pytest, the Linux amd64 image build and import smoke test, and the strict docs build all succeeded on GitHub runners using the Microsoft proxy locks. This also shows runners can reach the proxy. Local Docker image execution remains **unverified**: the installed Docker CLI could not connect to `dockerDesktopLinuxEngine`. Outside contributors' network access to the proxy is still unconfirmed.
 - The requested Azure SDK for Python **GitHub changelog check was blocked** by the Azure organization's SAML SSO authorization (`gh api` returned HTTP 403). The installed distribution metadata/source and Microsoft Learn were checked instead. An authorized maintainer must review the changelog before approving SDK version changes; it was not bypassed through another access path.
 - No live agent inference, hosted deployment, role grant or credential-requiring evaluation was run as migration validation. An initial agent-only import initialized automatic telemetry and its exporter request timed out; no successful export was established. Subsequent validation probes explicitly disable OpenTelemetry, as do pytest and the image smoke check. Production telemetry remains enabled by the existing runtime. Import/payload tests cannot establish tenant/region availability or live service behavior.

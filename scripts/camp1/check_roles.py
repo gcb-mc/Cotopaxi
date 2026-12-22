@@ -1,8 +1,8 @@
-"""Optional, read-only check of the Azure roles Base Camp needs.
+"""Optional, read-only check of the Azure roles Camp 1 needs.
 
-    uv run --locked python scripts/basecamp/check_roles.py                       # setup roles only
-    uv run --locked python scripts/basecamp/check_roles.py --path a --registry <acr-name>
-    uv run --locked python scripts/basecamp/check_roles.py --path b
+    uv run --locked python scripts/camp1/check_roles.py                       # setup roles only
+    uv run --locked python scripts/camp1/check_roles.py --path a --registry <acr-name>
+    uv run --locked python scripts/camp1/check_roles.py --path b
 
 Reads .env (written by scripts/setup_foundry.py) and lists role assignments with Azure CLI.
 It never creates or changes anything. Role changes can take a few minutes to appear.
@@ -101,7 +101,7 @@ def main() -> None:
     if not oid:
         sys.exit("Could not read your identity. Run: az login")
 
-    print("\nSetup and Base Camp roles")
+    print("\nSetup and Camp 1 roles")
     check("Invoke and test the agent (Foundry User)", oid, project_id, USERS,
           "Ask an Owner to assign Foundry User on the Foundry project or resource")
     check("Deploy a hosted agent (Foundry Project Manager)", oid, project_id, MANAGERS,

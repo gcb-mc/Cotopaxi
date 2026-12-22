@@ -21,7 +21,7 @@ def banner(variant="expedition-page", eyebrow="Workshop setup", summary="Synthet
     ("relative", "content"),
     [
         ("prerequisites/index.html", banner(summary="Prepare <strong>uv</strong> locally.")),
-        ("camps/base-camp/index.html", banner(eyebrow="Observability fundamentals")),
+        ("camps/camp-1/index.html", banner(eyebrow="Observability fundamentals")),
         (
             "index.html",
             '<div class="expedition expedition-home"><p class="eyebrow">Evidence first</p>'

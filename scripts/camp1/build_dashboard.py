@@ -1,6 +1,6 @@
 """Pull recent agent spans from Log Analytics and write a local HTML dashboard (Waypoints 2 and 5).
 
-    uv run --locked python scripts/basecamp/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
+    uv run --locked python scripts/camp1/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
 
 Opens outputs/dashboard.html with one visual of the latest request (agent request -> model call ->
 tool.lookup_account -> model call -> response) showing latency, tokens and the tool arguments and
@@ -169,9 +169,9 @@ def main() -> None:
         latest = history[-1]["results"] if history else []
     reg_rows = [{"case": r["case"], "result": "PASS" if r["passed"] else "FAIL", "reply": r["reply"]} for r in latest]
 
-    page = f"""<!doctype html><meta charset="utf-8"><title>Base Camp dashboard</title>
+    page = f"""<!doctype html><meta charset="utf-8"><title>Camp 1 dashboard</title>
 <style>{STYLE}</style>
-<h1>Base Camp agent dashboard</h1>
+<h1>Camp 1 agent dashboard</h1>
 <h2>Latest request: agent request &rarr; model call &rarr; tool &rarr; model call &rarr; response</h2>{render_trace(steps)}
 <h2>Spans in the last 24 hours</h2>{table(spans, ["Name", "spans", "p50_ms", "p95_ms"])}
 <h2>Latest regression run</h2>{table(reg_rows, ["case", "result", "reply"])}"""

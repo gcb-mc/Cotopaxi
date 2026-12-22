@@ -16,7 +16,7 @@ artifacts/
 
 .env
 
-# azd environment values (Base Camp Path B)
+# azd environment values (Camp 1 Path B)
 .azure/
 
 outputs/

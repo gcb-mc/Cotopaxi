@@ -12,7 +12,6 @@ BASE = "https://gcb-mc.github.io/Cotopaxi/"
 BANNER_PAGES = {
     "index.html": "expedition-home",
     "prerequisites/index.html": "expedition-page",
-    "camps/base-camp/index.html": "expedition-page",
     "camps/camp-1/index.html": "expedition-page",
     "camps/camp-2/index.html": "expedition-page",
     "camps/camp-3/index.html": "expedition-page",
@@ -176,7 +175,7 @@ def main():
     checked = 0
     topbar = {
         "Prerequisites": "prerequisites/",
-        "Camps": "camps/base-camp/",
+        "Camps": "camps/camp-1/",
         "Guides": "guides/foundry-agent-tracing/",
         "Resources": "resources/references/",
     }

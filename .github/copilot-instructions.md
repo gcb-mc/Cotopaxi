@@ -14,7 +14,7 @@ govern. Workshop prose and runnable examples must describe the same workflow.
   port 8088. The Responses-protocol handler calls a Foundry model, dispatches
   `lookup_account` against synthetic records, and bounds the tool loop to four
   iterations.
-- `scripts/basecamp/` drives the exercise: build an image remotely in ACR and
+- `scripts/camp1/` drives the exercise: build an image remotely in ACR and
   register a hosted agent version, invoke scenarios, run reply assertions,
   then combine regression history with Log Analytics telemetry in a dashboard.
   Run these as scripts from the repository root; they use sibling imports.
@@ -45,7 +45,7 @@ check local Windows syntax and UI behavior before the Git workflow below.
 Never use live Azure operations as routine validation.
 
 Page-content banners are separate from top navigation. Home uses the distinct
-`.expedition-home` hero; Prerequisites and Base Camp use `.expedition-page`.
+`.expedition-home` hero; Prerequisites and Camp 1 use `.expedition-page`.
 Do not extend the rollout without a request. Preserve the theme-rendered page
 title, heading anchors, and TOC rather than adding an H1 inside a banner.
 
@@ -180,11 +180,11 @@ and `bank-assistant-hosted01` deployed:
 
 ```powershell
 # One scenario (prints and saves the reply; does not assert correctness).
-uv run --locked python .\scripts\basecamp\invoke_agent.py --scenario inactive
+uv run --locked python .\scripts\camp1\invoke_agent.py --scenario inactive
 # Both regression assertions; nonzero exit on failure.
-uv run --locked python .\scripts\basecamp\regression_check.py
+uv run --locked python .\scripts\camp1\regression_check.py
 # One existing regression assertion.
-uv run --locked python -c "import sys; sys.path.insert(0, r'scripts\basecamp'); import regression_check as gate; gate.CASES = [case for case in gate.CASES if case[0] == 'inactive-notice']; gate.main()"
+uv run --locked python -c "import sys; sys.path.insert(0, r'scripts\camp1'); import regression_check as gate; gate.CASES = [case for case in gate.CASES if case[0] == 'inactive-notice']; gate.main()"
 ```
 
 These are live Azure calls, not offline tests. Regression runs append their
@@ -203,12 +203,12 @@ result. Invocation overwrites `outputs/last_reply.json`.
   retain this hook rather than suppressing strict-build warnings.
 - `overrides/templates/footer.html` supplies the issue link on every page and
   retains theme attribution. Footer text and destination are checked.
-- Base Camp deliberately contrasts `baseline` and `fixed` instructions.
+- Camp 1 deliberately contrasts `baseline` and `fixed` instructions.
   `INSTRUCTIONS_VARIANT` selects the prompt at container startup, and
   `deploy_agent.py --variant fixed` creates a new image and agent version.
   Preserve the baseline's missing inactive-account instruction: diagnosing it
   is the lesson. Keep account fixtures, prompt variants, invocation scenarios,
-  regression predicates and `docs/camps/base-camp.md` consistent.
+  regression predicates and `docs/camps/camp-1.md` consistent.
 - Local scripts share root `.env` loading, `AGENT_NAME` and project-client
   construction through `_common.py`. They use
   `AzureCliCredential(tenant_id=AZURE_TENANT_ID)` for guest-tenant support.

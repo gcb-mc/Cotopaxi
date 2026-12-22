@@ -7,7 +7,7 @@ description: Maintain accurate Windows PowerShell and macOS/Linux command exampl
 
 Read the requested page, `.github/copilot-instructions.md`, and the referenced
 Python entry points. Start with `docs/prerequisites.md` and
-`docs/camps/base-camp.md` as local examples. Do not copy examples from another
+`docs/camps/camp-1.md` as local examples. Do not copy examples from another
 workshop or promise nonexistent PowerShell scripts.
 
 ## Procedure

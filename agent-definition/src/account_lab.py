@@ -1,4 +1,4 @@
-"""Base Camp lab: an agent answer can be wrong even when every operational signal is green.
+"""Camp 1 lab: an agent answer can be wrong even when every operational signal is green.
 
 Everything here is synthetic and runs offline. The retrieval bug is injected deterministically and
 the answer is composed by plain code, so no model call happens and none is traced. Only account
