@@ -177,7 +177,7 @@ dependencies = [
     { name = "openai" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-ai-projects/2.12/azure_ai_projects-2.12.0.tar.gz", hash = "sha256:8ca7f40649a955ccf19d47680aa7aad7c28742fcf50a51624cb4e0028037987a", size = 1420004, upload-time = "2026-12-10T21:41:43Z" }
+sdist = { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-ai-projects/2.12/azure_ai_projects-2.12.0.tar.gz", hash = "sha256:8ca7f40649a955ccf19d47680aa7aad7c28742fcf50a51624cb4e0028037987a", size = 1420004, upload-time = "2026-12-18T13:29:36Z" }
 wheels = [
     { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-ai-projects/2.12/azure_ai_projects-2.12.0-py3-none-any.whl", hash = "sha256:cf3979e8c19e95e91e138b162425c665bd579fdb848f6029d51c6a96bac3833e", size = 705262, upload-time = "2026-12-11T21:42:04Z" },
 ]
@@ -262,7 +262,7 @@ dependencies = [
     { name = "psutil" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-monitor-opentelemetry-exporter/1b61/azure_monitor_opentelemetry_exporter-1.0.0b61.tar.gz", hash = "sha256:4f089ff78b09c03b4441fba3b8dce5ff1e82eb4ac6d076dbac0ed1626abbb1fb", size = 445682, upload-time = "2026-12-10T20:45:26Z" }
+sdist = { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-monitor-opentelemetry-exporter/1b61/azure_monitor_opentelemetry_exporter-1.0.0b61.tar.gz", hash = "sha256:4f089ff78b09c03b4441fba3b8dce5ff1e82eb4ac6d076dbac0ed1626abbb1fb", size = 445682, upload-time = "2026-12-18T19:17:29Z" }
 wheels = [
     { url = "https://ms-feed-25.pkgs.visualstudio.com/6f084628-a36d-42cb-934d-057357e379dc/_packaging/49d7402f-07bb-4b18-a9ce-086e6e98a554/pypi/download/azure-monitor-opentelemetry-exporter/1b61/azure_monitor_opentelemetry_exporter-1.0.0b61-py2.py3-none-any.whl", hash = "sha256:ef834d47698e6930f5f0cc3e267ad3eec17f4054b6a8c1d798520a4d94a78bea", size = 282971, upload-time = "2026-12-11T20:45:38Z" },
 ]
@@ -299,7 +299,7 @@ wheels = [
 [[package]]
 name = "bank-assistant"
 version = "0.1.0"
-source = { editable = "agent-definition" }
+source = { editable = "camps/camp-1/agent-definition" }
 dependencies = [
     { name = "azure-ai-agentserver-responses" },
     { name = "azure-ai-projects" },
@@ -442,7 +442,7 @@ requires-dist = [
     { name = "azure-ai-evaluation", specifier = "==1.18.12" },
     { name = "azure-monitor-opentelemetry", specifier = "==1.8.12" },
     { name = "azure-monitor-query", specifier = "==2.0.0" },
-    { name = "bank-assistant", editable = "agent-definition" },
+    { name = "bank-assistant", editable = "camps/camp-1/agent-definition" },
     { name = "opentelemetry-sdk", specifier = "==1.45.3" },
     { name = "python-dotenv", specifier = "==1.2.4" },
 ]

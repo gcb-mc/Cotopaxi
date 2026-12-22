@@ -33,13 +33,13 @@ commands; they do not require new scripts or extensions.
     === "Windows (PowerShell)"
 
         ```powershell
-        uv run --locked python .\scripts\camp1\invoke_agent.py --scenario balance
+        uv run --locked python .\camps\camp-1\scripts\invoke_agent.py --scenario balance
         ```
 
     === "macOS / Linux"
 
         ```bash
-        uv run --locked python scripts/camp1/invoke_agent.py --scenario balance
+        uv run --locked python camps/camp-1/scripts/invoke_agent.py --scenario balance
         ```
 ````
 
@@ -66,7 +66,7 @@ This invocation is a live Azure call, not a local verification command.
 Commands shared by both shells stay outside these tabs:
 
 ```text
-uv run --locked --project docs-site mkdocs build --strict
+uv run --locked --project .github/docs/site mkdocs build --strict
 ```
 
 ## Immediate exit-code inspection

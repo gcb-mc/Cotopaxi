@@ -7,18 +7,22 @@ workshop, organized around instrument -> trace -> diagnose -> evaluate ->
 govern. Workshop prose and runnable examples must describe the same workflow.
 
 - The website is Markdown in `docs/`, built with MkDocs and the pinned shadcn
-  theme. `mkdocs.yml` defines navigation, Markdown extensions, styling and theme
-  overrides. GitHub Pages serves it under `/Cotopaxi/`, not the domain root.
-- `agent-definition/` is a separately packaged Python hosted agent, not a
+  theme. `.github/docs/site/` contains its independent build environment; `.github/docs/scripts/`
+  and `.github/docs/overrides/` contain site-only helpers and theme templates. GitHub
+  Pages serves it under `/Cotopaxi/`, not the domain root.
+- `camps/` contains one directory per camp. Keep each camp's README, scripts,
+  assets, setup, and runtime code in its own folder; shared project metadata
+  stays at the repository root.
+- `camps/camp-1/agent-definition/` is a separately packaged Python hosted agent, not a
   portal-only prompt agent. Its Docker image runs `python -m src.server` on
   port 8088. The Responses-protocol handler calls a Foundry model, dispatches
   `lookup_account` against synthetic records, and bounds the tool loop to four
   iterations.
-- `scripts/camp1/` drives the exercise: build an image remotely in ACR and
+- `camps/camp-1/scripts/` drives the exercise: build an image remotely in ACR and
   register a hosted agent version, invoke scenarios, run reply assertions,
   then combine regression history with Log Analytics telemetry in a dashboard.
   Run these as scripts from the repository root; they use sibling imports.
-- `scripts/setup_foundry.py` orchestrates local dependencies, Azure login,
+- `camps/camp-1/setup/setup_foundry.py` orchestrates local dependencies, Azure login,
   resource/model selection or creation, observability, roles, endpoint checks,
   and root `.env` generation. It is not merely a dependency installer.
 
@@ -141,9 +145,9 @@ approval. Keep code and docs changes in separate commits or PRs when asked.
 
 Run commands from the repository root. These examples use Windows PowerShell.
 Python 3.12 and uv 0.11.19 are shared by local development, CI and containers.
-The root `pyproject.toml` and `agent-definition` workspace member share `uv.lock`
-(labs and hosted agent). The MkDocs site has its own `docs-site/pyproject.toml`
-and `docs-site/uv.lock`, in a separate environment; clear `UV_PROJECT_ENVIRONMENT`
+The root `pyproject.toml` and `camps/camp-1/agent-definition` workspace member share `uv.lock`
+(labs and hosted agent). The MkDocs site has its own `.github/docs/site/pyproject.toml`
+and `.github/docs/site/uv.lock`, in a separate environment; clear `UV_PROJECT_ENVIRONMENT`
 before docs commands. Do not install or upgrade packages with pip, hand-edit a
 lock, or regenerate one to bypass a failed locked sync. See `docs/compatibility.md`
 for SDK/preview policy.
@@ -151,11 +155,11 @@ for SDK/preview policy.
 Website setup, build, validation and preview:
 
 ```powershell
-uv lock --check --project docs-site
-uv sync --locked --project docs-site
-uv run --locked --project docs-site mkdocs build --strict
-uv run --locked --project docs-site python .\scripts\check_site.py
-uv run --locked --project docs-site mkdocs serve --dev-addr 127.0.0.1:8000
+uv lock --check --project .github/docs/site
+uv sync --locked --project .github/docs/site
+uv run --locked --project .github/docs/site mkdocs build --strict
+uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py
+uv run --locked --project .github/docs/site mkdocs serve --dev-addr 127.0.0.1:8000
 ```
 
 Lab environment and offline tests:
@@ -180,11 +184,11 @@ and `bank-assistant-hosted01` deployed:
 
 ```powershell
 # One scenario (prints and saves the reply; does not assert correctness).
-uv run --locked python .\scripts\camp1\invoke_agent.py --scenario inactive
+uv run --locked python .\camps\camp-1\scripts\invoke_agent.py --scenario inactive
 # Both regression assertions; nonzero exit on failure.
-uv run --locked python .\scripts\camp1\regression_check.py
+uv run --locked python .\camps\camp-1\scripts\regression_check.py
 # One existing regression assertion.
-uv run --locked python -c "import sys; sys.path.insert(0, r'scripts\camp1'); import regression_check as gate; gate.CASES = [case for case in gate.CASES if case[0] == 'inactive-notice']; gate.main()"
+uv run --locked python -c "import sys; sys.path.insert(0, r'camps\camp-1\scripts'); import regression_check as gate; gate.CASES = [case for case in gate.CASES if case[0] == 'inactive-notice']; gate.main()"
 ```
 
 These are live Azure calls, not offline tests. Regression runs append their
@@ -194,14 +198,14 @@ result. Invocation overwrites `outputs/last_reply.json`.
 
 ## Cross-file conventions
 
-- Keep navigation and `scripts/check_site.py` synchronized. The current top
+- Keep navigation and `.github/docs/scripts/check_site.py` synchronized. The current top
   banner order is Prerequisites, Camps, Guides, Resources; each points to its
   section's first page. Prerequisites stays a one-page section. The checker
   encodes the labels and destinations explicitly.
 - Use relative documentation links compatible with `/Cotopaxi/`.
-  `scripts/theme_urls.py` normalizes shadcn raw-Markdown URLs on Windows;
+  `.github/docs/scripts/theme_urls.py` normalizes shadcn raw-Markdown URLs on Windows;
   retain this hook rather than suppressing strict-build warnings.
-- `overrides/templates/footer.html` supplies the issue link on every page and
+- `.github/docs/overrides/templates/footer.html` supplies the issue link on every page and
   retains theme attribution. Footer text and destination are checked.
 - Camp 1 deliberately contrasts `baseline` and `fixed` instructions.
   `INSTRUCTIONS_VARIANT` selects the prompt at container startup, and
@@ -230,7 +234,7 @@ result. Invocation overwrites `outputs/last_reply.json`.
   Do not silently downgrade Python or enable source builds to bypass wheel errors.
   Do not run setup or deployment as routine validation: they can create
   resources, register providers, grant roles and incur Azure charges.
-- ACR/Docker builds use the repository root and `agent-definition/Dockerfile`
+- ACR/Docker builds use the repository root and `camps/camp-1/agent-definition/Dockerfile`
   so they can consume the shared lock. Keep the root `.dockerignore` allowlist;
   never upload environments, local configuration or session plans as build context.
 - Follow `CONTRIBUTING.md`: label authored/generated data synthetic, never

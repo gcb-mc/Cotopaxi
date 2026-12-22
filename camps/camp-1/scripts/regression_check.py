@@ -1,6 +1,6 @@
 """Regression gate for the Camp 1 failure: inactive accounts must be flagged (Waypoints 3 to 5).
 
-    uv run --locked python scripts/camp1/regression_check.py
+    uv run --locked python camps/camp-1/scripts/regression_check.py
 
 Runs the 'inactive' scenario (Daniel M.) and the control scenario (Michelle C.) against the
 deployed agent, checks each reply, and exits non-zero if the gate fails. Add it to CI as a

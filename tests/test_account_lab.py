@@ -104,7 +104,7 @@ def test_runner_works_offline_without_azure():
     env = {k: v for k, v in __import__("os").environ.items() if k != "APPLICATIONINSIGHTS_CONNECTION_STRING"}
     env.pop("OTEL_SDK_DISABLED", None)
     out = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "camp1" / "run_failure_lab.py"), "--mode", "guarded"],
+        [sys.executable, str(ROOT / "camps" / "camp-1" / "scripts" / "run_failure_lab.py"), "--mode", "guarded"],
         capture_output=True, text=True, env=env, cwd=ROOT, check=True,
     ).stdout
     assert SAFE_MESSAGE in out and "Trace ID:" in out and "lab.validation_result = mismatch" in out

@@ -7,7 +7,7 @@ description: Fix Windows compatibility in Cotopaxi shared Python entry points or
 
 Keep one Python implementation wherever possible. Read repository instructions,
 the affected entry point, its shared helpers, and tests before editing.
-`scripts/setup_foundry.py` and `scripts/camp1/` are the actual local tools;
+`camps/camp-1/setup/setup_foundry.py` and `camps/camp-1/scripts/` are the actual local tools;
 this repository does not require Bash/PowerShell pairs or azd lifecycle hooks.
 
 ## Diagnose and implement
@@ -50,5 +50,5 @@ Use mocks for Azure and subprocess side effects. Inspect an entry point before
 using `--help`; `setup_foundry.py --help` is covered by the existing workflow.
 
 For changed docs, use `windows-docs`, build the separate docs project strictly,
-and run `scripts/check_site.py`. Report what ran on Windows and what was only
+and run `.github/docs/scripts/check_site.py`. Report what ran on Windows and what was only
 reviewed; never claim cross-platform execution from source inspection alone.

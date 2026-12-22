@@ -307,6 +307,8 @@ def test_acr_build_uses_workspace_context_and_linux_platform(monkeypatch):
     assert deploy_agent.build_image("synthetic", "baseline") == "synthetic.azurecr.io/bank-assistant-hosted01:baseline"
     command = run.call_args.args[0]
     assert command[-1] == str(deploy_agent.ROOT)
-    assert command[command.index("--file") + 1] == str(Path("agent-definition") / "Dockerfile")
+    assert command[command.index("--file") + 1] == str(
+        Path("camps") / "camp-1" / "agent-definition" / "Dockerfile"
+    )
     assert command[command.index("--platform") + 1] == "linux/amd64"
     assert run.call_args.kwargs["cwd"] == deploy_agent.ROOT

@@ -13,9 +13,9 @@ their privacy checks, dependency policy, and publication approvals still apply.
 
 1. Establish the requested scope and inspect the affected documentation,
    entry points, tests, and current platform handling before editing.
-2. Use `scripts/setup_foundry.py`, `scripts/camp1/`, and
+2. Use `camps/camp-1/setup/setup_foundry.py`, `camps/camp-1/scripts/`, and
    `docs/prerequisites.md` as local references. Commands run from the repository
-   root. The lab environment and `docs-site` environment are separate.
+   root. The lab environment and `.github/docs/site` environment are separate.
 3. Identify whether the problem is documentation syntax, shared Python behavior,
    or a genuinely Windows-only integration. Do not invent shell counterparts,
    wrapper scripts, or deployment hooks.
@@ -43,8 +43,8 @@ their privacy checks, dependency policy, and publication approvals still apply.
 
 1. Run focused offline tests for code changes, then the documented offline
    suite. For docs, clear the lab `UV_PROJECT_ENVIRONMENT` override, build with
-   `uv run --locked --project docs-site mkdocs build --strict`, and run
-   `uv run --locked --project docs-site python .\scripts\check_site.py`.
+   `uv run --locked --project .github/docs/site mkdocs build --strict`, and run
+   `uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py`.
 2. Check changed Windows snippets locally where safe. For UI changes, preview
    `/Cotopaxi/`, check narrow layouts and keyboard interaction, and stop any
    preview started only for verification.

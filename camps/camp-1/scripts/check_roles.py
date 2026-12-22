@@ -1,10 +1,10 @@
 """Optional, read-only check of the Azure roles Camp 1 needs.
 
-    uv run --locked python scripts/camp1/check_roles.py                       # setup roles only
-    uv run --locked python scripts/camp1/check_roles.py --path a --registry <acr-name>
-    uv run --locked python scripts/camp1/check_roles.py --path b
+    uv run --locked python camps/camp-1/scripts/check_roles.py                       # setup roles only
+    uv run --locked python camps/camp-1/scripts/check_roles.py --path a --registry <acr-name>
+    uv run --locked python camps/camp-1/scripts/check_roles.py --path b
 
-Reads .env (written by scripts/setup_foundry.py) and lists role assignments with Azure CLI.
+Reads .env (written by camps/camp-1/setup/setup_foundry.py) and lists role assignments with Azure CLI.
 It never creates or changes anything. Role changes can take a few minutes to appear.
 """
 

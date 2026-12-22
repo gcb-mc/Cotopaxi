@@ -21,11 +21,11 @@ The original paths were stdlib `venv`/pip setup in `scripts/setup_foundry.py`, s
 | `azure-monitor-opentelemetry` | **1.8.12** | Preserves the installed telemetry distribution. The hosted protocol library still owns its exporter; no duplicate exporter is added. |
 | `azure-monitor-query` | **2.0.0** | Preserves the installed Log Analytics SDK and dashboard imports. |
 | OpenTelemetry API / SDK | **1.45.3** | Matches the existing environment and locked telemetry dependencies. |
-| Docs | MkDocs 1.6.1, mkdocs-shadcn 0.10.7, pymdown-extensions 10.21, Pygments 2.19.2 | Same versions as before, now in their own `docs-site` project and lock. The site build needs none of the Azure SDK stack, so an SDK resolution problem cannot block it, and a docs-only update cannot move SDK versions. |
+| Docs | MkDocs 1.6.1, mkdocs-shadcn 0.10.7, pymdown-extensions 10.21, Pygments 2.19.2 | Same versions as before, now in their own `.github/docs/site` project and lock. The site build needs none of the Azure SDK stack, so an SDK resolution problem cannot block it, and a docs-only update cannot move SDK versions. |
 
-`agent-definition/pyproject.toml` is the separately packaged `bank-assistant` workspace member. The root is a non-packaged workshop project that depends on it and adds evaluation/monitoring utilities; pytest is its default dependency group. `uv sync --locked` installs the complete local/CI lab environment; the image installs only the agent member from the **same lock**, with the same resolved runtime versions. Platform-specific wheels and OS-only dependencies can differ.
+`camps/camp-1/agent-definition/pyproject.toml` is the separately packaged `bank-assistant` workspace member. The root is a non-packaged workshop project that depends on it and adds evaluation/monitoring utilities; pytest is its default dependency group. `uv sync --locked` installs the complete local/CI lab environment; the image installs only the agent member from the **same lock**, with the same resolved runtime versions. Platform-specific wheels and OS-only dependencies can differ.
 
-`docs-site/` is a second, independent project with its own `uv.lock` (excluded from the root workspace) holding only the site tooling. Docs commands use `--project docs-site` and its own environment.
+`.github/docs/site/` is a second, independent project with its own `uv.lock` (excluded from the root workspace) holding only the site tooling. Docs commands use `--project .github/docs/site` and its own environment.
 
 The previous unbounded requirements files have been removed rather than maintained as a second dependency source. Python 3.11 and native Windows ARM64 are not supported targets for this lock; use x64 Python 3.12 on Windows ARM64 as described in [setup script reference](guides/setup-script-reference.md#windows-arm64-pandas-or-aiohttp-build-errors). An existing environment is not a mechanism for changing Python architecture.
 
@@ -50,9 +50,9 @@ The selected default index is `https://packagefeedproxy.microsoft.io/pypi/simple
 
 Use the same index configuration in local development, CI and Docker. The lock contains stable HTTPS proxy/artifact URLs and hashes, not expiring SAS query strings, usernames, passwords, machine-specific paths, or credentials. An offline test checks artifact URL safety. Do not substitute signed download links into a lockfile or disable TLS validation. If a target network cannot reach this index or its artifact hosts, installation must fail visibly; a registry migration needs its own regenerated/reviewed lock and validation.
 
-Commit each project's manifest and lock together: `pyproject.toml`, `agent-definition/pyproject.toml`, `.python-version` and `uv.lock` for the labs; `docs-site/pyproject.toml` and `docs-site/uv.lock` for the site. Keep environments, caches, `.env`, plans and secrets out of Git and build contexts. Never edit resolved versions or hashes in a lockfile by hand.
+Commit each project's manifest and lock together: `pyproject.toml`, `camps/camp-1/agent-definition/pyproject.toml`, `.python-version` and `uv.lock` for the labs; `.github/docs/site/pyproject.toml` and `.github/docs/site/uv.lock` for the site. Keep environments, caches, `.env`, plans and secrets out of Git and build contexts. Never edit resolved versions or hashes in a lockfile by hand.
 
-**Switching to pypi.org.** The proxy is the only index reachable from the authoring environment. GitHub-hosted runners resolved it successfully in CI, but for outside contributors `https://pypi.org/simple` is the better default. On a machine that can reach PyPI and `files.pythonhosted.org`, remove the `[[tool.uv.index]]` block from both `pyproject.toml` files, then run `uv lock` and `uv lock --project docs-site`. Review that no package versions changed, run the full validation below, and commit manifests and locks together. Until then, `uv lock --check` in CI continues to match the committed proxy-based locks.
+**Switching to pypi.org.** The proxy is the only index reachable from the authoring environment. GitHub-hosted runners resolved it successfully in CI, but for outside contributors `https://pypi.org/simple` is the better default. On a machine that can reach PyPI and `files.pythonhosted.org`, remove the `[[tool.uv.index]]` block from both `pyproject.toml` files, then run `uv lock` and `uv lock --project .github/docs/site`. Review that no package versions changed, run the full validation below, and commit manifests and locks together. Until then, `uv lock --check` in CI continues to match the committed proxy-based locks.
 
 ## Maintaining dependencies
 
@@ -62,13 +62,13 @@ Install the pinned uv release and follow [local setup](prerequisites.md). Run fr
 uv lock --check
 uv sync --locked
 uv run --locked pytest
-uv lock --check --project docs-site
-uv sync --locked --project docs-site
-uv run --locked --project docs-site mkdocs build --strict
-uv run --locked --project docs-site python .\scripts\check_site.py
+uv lock --check --project .github/docs/site
+uv sync --locked --project .github/docs/site
+uv run --locked --project .github/docs/site mkdocs build --strict
+uv run --locked --project .github/docs/site python .\.github\docs\scripts\check_site.py
 ```
 
-The labs and docs use separate environments, so clear `UV_PROJECT_ENVIRONMENT` (or set it to `docs-site\.venv`) before the docs commands; otherwise uv would sync the docs project into the lab environment.
+The labs and docs use separate environments, so clear `UV_PROJECT_ENVIRONMENT` (or set it to `.github\docs\site\.venv`) before the docs commands; otherwise uv would sync the docs project into the lab environment.
 
 `--locked` checks that the manifest and lock agree and refuses to change the lock. `--frozen` skips this consistency check; this repository uses `--locked` in CI and Docker too. If a future deployment uses `--frozen`, it must first validate the exact committed lock and all workspace manifests.
 
@@ -78,7 +78,7 @@ To add a workshop dependency:
 uv add <package-name>
 ```
 
-For docs tooling, use `uv add --project docs-site <package-name>`; for development tools, `uv add --dev <package-name>`. For a hosted runtime dependency, use `uv add --package bank-assistant <package-name>`. Review the manifest and lock together; do not install directly into the environment with pip.
+For docs tooling, use `uv add --project .github/docs/site <package-name>`; for development tools, `uv add --dev <package-name>`. For a hosted runtime dependency, use `uv add --package bank-assistant <package-name>`. Review the manifest and lock together; do not install directly into the environment with pip.
 
 For a selected transitive update within the manifests' existing constraints:
 
@@ -90,16 +90,16 @@ uv run --locked pytest
 
 Direct SDK dependencies are pinned intentionally. To upgrade one, select an exact reviewed version and use `uv add --package bank-assistant "azure-ai-projects==<reviewed-version>"` (and compatible OpenAI/Identity versions where required). Read the SDK changelog first, check preview/header changes, run contract tests and the image check, and rehearse the live lab with synthetic data before promotion. Do not change Python in the same SDK-upgrade PR unless that upgrade demonstrably requires it.
 
-Dependabot's **uv** ecosystem opens weekly manifest/lock update PRs for both the labs (`/`) and the docs site (`/docs-site`); GitHub Actions and Docker updates are separately scheduled. Related Foundry SDK changes are grouped, separate from observability updates. No auto-merge is configured. Major SDK upgrades, prerelease dependencies and stable releases that change preview behavior all require human review. Python minor upgrades remain a separately reviewed runtime change; Docker Python major/minor update proposals are excluded.
+Dependabot's **uv** ecosystem opens weekly manifest/lock update PRs for both the labs (`/`) and the docs site (`/.github/docs/site`); GitHub Actions and Docker updates are separately scheduled. Related Foundry SDK changes are grouped, separate from observability updates. No auto-merge is configured. Major SDK upgrades, prerelease dependencies and stable releases that change preview behavior all require human review. Python minor upgrades remain a separately reviewed runtime change; Docker Python major/minor update proposals are excluded.
 
 There was no existing lint/type-check configuration to preserve. Pytest and the existing strict MkDocs/site checks are the offline CI checks; no new formatter or type checker is introduced.
 
 ## Hosted-agent image
 
-Build from the **repository root**, not `agent-definition`, so the build can read the shared lock:
+Build from the **repository root**, not `camps/camp-1/agent-definition`, so the build can read the shared lock:
 
 ```powershell
-docker build --platform linux/amd64 --file .\agent-definition\Dockerfile --tag cotopaxi-agent:local .
+docker build --platform linux/amd64 --file .\camps\camp-1\agent-definition\Dockerfile --tag cotopaxi-agent:local .
 docker run --rm --env OTEL_SDK_DISABLED=true --entrypoint python cotopaxi-agent:local -c "import src.server; import opentelemetry.instrumentation.openai_v2"
 ```
 

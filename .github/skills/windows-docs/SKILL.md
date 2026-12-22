@@ -39,7 +39,7 @@ workshop or promise nonexistent PowerShell scripts.
 
 ## Environment safety
 
-The lab workspace and `docs-site` use independent locks and environments.
+The lab workspace and `.github/docs/site` use independent locks and environments.
 Clear `UV_PROJECT_ENVIRONMENT` before docs commands; restore the lab setting
 when returning to lab work in the same terminal. Preserve old environments
 and the documented Windows ARM64 x64 Python setup.

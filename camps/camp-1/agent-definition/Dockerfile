@@ -5,8 +5,8 @@ ENV PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=
 WORKDIR /app
 
 COPY pyproject.toml uv.lock .python-version ./
-COPY agent-definition/pyproject.toml ./agent-definition/pyproject.toml
-COPY agent-definition/src ./agent-definition/src
+COPY camps/camp-1/agent-definition/pyproject.toml ./camps/camp-1/agent-definition/pyproject.toml
+COPY camps/camp-1/agent-definition/src ./camps/camp-1/agent-definition/src
 RUN uv lock --check && uv sync --locked --package bank-assistant --no-default-groups --no-editable
 
 ENV PATH="/app/.venv/bin:$PATH"

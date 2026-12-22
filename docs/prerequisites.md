@@ -150,7 +150,7 @@ Columns for later camps stay empty until those camps are written.
 
 ## Next step
 
-Continue with [Camp 1](camps/camp-1.md). Its setup runs `scripts/setup_foundry.py`, which creates or validates the Foundry project, model and Application Insights. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
+Continue with [Camp 1](camps/camp-1.md). Its setup runs `camps/camp-1/setup/setup_foundry.py`, which creates or validates the Foundry project, model and Application Insights. For the full workflow, options and fixes, see the [setup script reference](guides/setup-script-reference.md).
 
 ## Troubleshooting
 

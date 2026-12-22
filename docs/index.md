@@ -54,7 +54,7 @@ az login
 ### 3. Run setup, then start at Camp 1
 
 ```
-uv run --locked python scripts/setup_foundry.py
+uv run --locked python camps/camp-1/setup/setup_foundry.py
 ```
 
 Setup installs the locked Python environment, configures Azure, and writes `.env`. Then open the [Camp 1 guide](camps/camp-1.md) and follow along.

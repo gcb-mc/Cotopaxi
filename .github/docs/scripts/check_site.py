@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urljoin, urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 SITE = ROOT / "site"
 BASE = "https://gcb-mc.github.io/Cotopaxi/"
 BANNER_PAGES = {

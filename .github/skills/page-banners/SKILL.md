@@ -7,7 +7,7 @@ description: Add or maintain original Cotopaxi page-content banners in the shadc
 
 Use the site's existing `.expedition` and `.eyebrow` styling, not an external
 template. Read `mkdocs.yml`, `docs/stylesheets/cotopaxi.css`, the target page,
-and `scripts/check_site.py` before changing markup.
+and `.github/docs/scripts/check_site.py` before changing markup.
 
 ## Scope and structure
 
@@ -58,7 +58,7 @@ content wrappers with the Prerequisites / Camps / Guides / Resources topbar.
 ## Verify
 
 Clear a lab `UV_PROJECT_ENVIRONMENT` override before docs commands. Run the
-strict build and then `scripts/check_site.py` using the `docs-site` project.
+strict build and then `.github/docs/scripts/check_site.py` using the `.github/docs/site` project.
 If the approved banner rollout changes, update the checker's scoped page map
 and focused tests together; do not weaken existing navigation/footer checks.
 

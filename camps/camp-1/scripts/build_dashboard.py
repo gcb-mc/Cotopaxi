@@ -1,6 +1,6 @@
 """Pull recent agent spans from Log Analytics and write a local HTML dashboard (Waypoints 2 and 5).
 
-    uv run --locked python scripts/camp1/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
+    uv run --locked python camps/camp-1/scripts/build_dashboard.py --workspace-id <log-analytics-workspace-guid>
 
 Opens outputs/dashboard.html with one visual of the latest request (agent request -> model call ->
 tool.lookup_account -> model call -> response) showing latency, tokens and the tool arguments and

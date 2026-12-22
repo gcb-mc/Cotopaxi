@@ -11,10 +11,10 @@ than assuming the caller's working directory:
 ```powershell
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$checker = Join-Path $root 'scripts\check_site.py'
+$checker = Join-Path $root '.github\docs\scripts\check_site.py'
 Push-Location $root
 try {
-    uv run --locked --project docs-site python $checker
+    uv run --locked --project .github/docs/site python $checker
     if ($LASTEXITCODE -ne 0) {
         throw "Site checker failed with exit code $LASTEXITCODE"
     }
